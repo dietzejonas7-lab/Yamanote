@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { parseParams } from './params.ts';
 
 describe('parseParams', () => {
-  it('defaults to s = 0 and normal mode', () => {
-    expect(parseParams('')).toEqual({ startS: 0, shot: false });
+  it('defaults to no start position and normal mode', () => {
+    expect(parseParams('')).toEqual({ startS: undefined, shot: false });
   });
 
   it('reads the start position and shot flag', () => {
@@ -11,7 +11,9 @@ describe('parseParams', () => {
   });
 
   it('ignores invalid positions', () => {
-    expect(parseParams('?s=abc').startS).toBe(0);
-    expect(parseParams('?s=-5').startS).toBe(0);
+    expect(parseParams('?s=abc').startS).toBeUndefined();
+    expect(parseParams('?s=-5').startS).toBeUndefined();
+    expect(parseParams('?s=').startS).toBeUndefined();
+    expect(parseParams('?s=0').startS).toBe(0);
   });
 });

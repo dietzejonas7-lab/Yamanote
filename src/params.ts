@@ -5,15 +5,17 @@
  *   sets `window.__yamanoteReady` once a few frames are rendered).
  */
 export interface AppParams {
-  startS: number;
+  /** Start position along s; undefined = default start (first station). */
+  startS: number | undefined;
   shot: boolean;
 }
 
 export function parseParams(search: string): AppParams {
   const q = new URLSearchParams(search);
-  const s = Number(q.get('s'));
+  const raw = q.get('s');
+  const s = raw === null || raw.trim() === '' ? Number.NaN : Number(raw);
   return {
-    startS: Number.isFinite(s) && s >= 0 ? s : 0,
+    startS: Number.isFinite(s) && s >= 0 ? s : undefined,
     shot: q.has('shot'),
   };
 }

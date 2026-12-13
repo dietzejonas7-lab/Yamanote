@@ -7,8 +7,10 @@ Im Code markiert mit `// PLACEHOLDER(<id>)`. Erledigte Einträge nach unten in �
 
 | ID | Was fehlt | Gesetzter Wert | Wo | Wie klären |
 |----|-----------|----------------|----|------------|
-| `cab-eye-height` | Augenhöhe des Triebfahrzeugführers über Schienenoberkante (E235, sitzend) | 2,4 m | `src/main.ts` | Fußbodenhöhe Führerstand + Sitz-/Augenhöhe aus Fotos/Zeichnung; Referenzfotos `reference/e235/` |
-| `track-profile` | Schienenprofil (50N oder 60 kg?), Schwellenmaße und -abstand, Schotter-/Fahrbahnhöhe auf dem Viadukt | Kopf 65 mm, Schiene 150 mm hoch, Schwelle 2,0 × 0,24 × 0,17 m, Abstand 0,6 m | `src/world/placeholderTrack.ts` (nur Gerüst) | Fotos vom Gleis an den Bahnsteigen; JR-East-Oberbau (Feste Fahrbahn auf dem Viadukt?) |
+| `cab-eye-position` | Augenposition des Triebfahrzeugführers (E235): Höhe über Schienenoberkante, seitlicher Versatz (Fahrersitz links?), Abstand zur Zugspitze | Höhe 2,4 m, mittig, an der Zugspitze | `src/main.ts` | Fußbodenhöhe Führerstand + Sitz-/Augenhöhe aus Fotos/Zeichnung; Referenzfotos `reference/e235/` |
+| `viaduct-height` | Höhe der Schienenoberkante über Straßenniveau Tokyo–Akihabara (Höhenprofil y(s)); OSM hat nur `layer`/`bridge=viaduct` | 8 m überall, Schienenoberkante waagerecht | `src/world/trackConstants.ts`, `src/world/trackPath.ts` | GSI-Höhenmodell + PLATEAU, Fotos |
+| `viaduct-deck` | Viaduktquerschnitt (Breite für alle Gleise, Dicke, Brüstungen) | 4 m breite Platte nur unter unserem Gleis | `src/world/trackConstants.ts` | PLATEAU, Fotos (Phase 5) |
+| `track-profile` | Schienenprofil (50N oder 60 kg?), Schwellenmaße und -abstand, Oberbau auf dem Viadukt (Schotter oder feste Fahrbahn?) | Kopf 65 mm, Schiene 150 mm hoch, Schwelle 2,0 × 0,24 × 0,17 m, Abstand 0,6 m | `src/world/trackConstants.ts` | Fotos vom Gleis an den Bahnsteigen; JR-East-Oberbau |
 
 ## Offen – noch ohne Code
 
@@ -19,7 +21,6 @@ Im Code markiert mit `// PLACEHOLDER(<id>)`. Erledigte Einträge nach unten in �
 | `platform-length` | Echte Bahnsteiglängen. OSM-Umrisse entlang unseres Gleises: Tokyo 3/4 232 m, Kanda 3/4 207 m, Akihabara 1/2 187 m – Kanda und Akihabara wären kürzer als der 220-m-Zug, die OSM-Umrisse sind also ungenau | OSM-Umriss (Graubox in Schritt 7) | Luftbild/PLATEAU, Fotos der Bahnsteigenden, Bahnhofspläne |
 | `platform-edge-offset` | Abstand Bahnsteigkante – Gleismitte. OSM: 1,06–1,99 m (am Halt 1,6–2,8 m); der 2,95 m breite Wagen braucht mind. ~1,5 m | wird in Schritt 7 gesetzt | Norm/JR-Angabe, Fotos |
 | `stop-marker-11` | Halteposition der Zugspitze für 11 Wagen (Haltetafel „11“). Die OSM-Haltepunkte liegen etwa in Bahnsteigmitte (Tokyo s=1505 bei Bahnsteig 1396–1628) | wird in Schritt 7 gesetzt | Fotos der Haltetafeln vom Bahnsteig oder aus dem Führerstand |
-| `viaduct-height` | Höhe der Schienenoberkante über Gelände Tokyo–Akihabara | wird in Phase 1 Schritt 4 gesetzt | GSI-Höhenmodell + PLATEAU, OSM `layer`/`bridge`, Fotos |
 
 ## Zu prüfen (Angaben aus dem Projektkontext, markiert „prüfen“)
 

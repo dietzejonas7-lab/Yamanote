@@ -1,13 +1,11 @@
 import { Color, DirectionalLight, Fog, HemisphereLight, PerspectiveCamera, Scene } from 'three';
+import { cabVerticalFov } from './cameraFov.ts';
 
 // Overcast-daylight look for the scaffold; real sky/time-of-day comes in phase 6.
 const SKY_COLOR = 0xb9c4cc;
 const GROUND_BOUNCE_COLOR = 0x5a5850;
 const FOG_NEAR_M = 80;
 const FOG_FAR_M = 1200;
-
-/** Vertical field of view of the cab camera in degrees (camera parameter, not a real-world size). */
-export const CAB_FOV_DEG = 60;
 
 export function createScene(): Scene {
   const scene = new Scene();
@@ -23,5 +21,11 @@ export function createScene(): Scene {
 }
 
 export function createCabCamera(): PerspectiveCamera {
-  return new PerspectiveCamera(CAB_FOV_DEG, 1, 0.1, 3000);
+  return new PerspectiveCamera(cabVerticalFov(1), 1, 0.1, 3000);
+}
+
+/** Call after the aspect changed (rotation, resize). */
+export function updateCabFov(camera: PerspectiveCamera): void {
+  camera.fov = cabVerticalFov(camera.aspect);
+  camera.updateProjectionMatrix();
 }

@@ -1,6 +1,6 @@
 # Phase 1 – Fahrbarer Prototyp
 
-Ziel: Tokyo (JY01) → Kanda (JY02) → Akihabara (JY03) auf dem Innenring fahren, auf echter
+Ziel: Tokyo (JY01) → Kanda (JY02) → Akihabara (JY03) auf dem Innenring fahren (Hoch- und Querformat), auf echter
 Gleisgeometrie aus OSM, mit eigener 1D-Fahrphysik, Einhebel-Fahrschalter, HUD und Halten auf den
 Zentimeter. Bahnhöfe nur als Grauboxen (Bahnsteige aus OSM), Zug noch ohne Modell.
 
@@ -17,22 +17,23 @@ Jeder Schritt = ein Pull Request mit Testhinweis fürs Handy.
    `tools/fetch-osm.ts`: Overpass-Abfrage für den Korridor Tokyo–Akihabara (Gleise `railway=rail`,
    Bahnsteige, Haltepositionen, Route-Relationen 山手線 inkl. 内回り) → `data/raw/osm-*.json`,
    mit kurzer Konsolen-Zusammenfassung (`npm run osm:summary`). Rohdaten committen.
-3. **Gleis bestimmen + Debug-Draufsicht** ✅ (dieser PR)
+3. **Gleis bestimmen + Debug-Draufsicht** ✅ (PR #3)
    `tools/build-world.ts`: Innenring-Gleis über Route-Relation und Gleisreihenfolge bestimmen
    (OSM-Falle Tōhoku-Hauptlinie beachten), zu einer Polylinie verbinden, auf 1 m neu abtasten,
    Kilometrierung s. Bahnsteige und Halte den Gleisen zuordnen. Ausgabe nach `data/processed/`.
    `tools/topview.ts`: SVG/PNG-Draufsicht aller Gleise mit markiertem Fahrgleis und Bahnsteigen
    zur Prüfung durch den Nutzer.
-4. **Gleis im Spiel**
+4. **Gleis im Spiel + Hoch-/Querformat** ✅ (dieser PR)
    Gleis aus `data/processed/` laden, Chunks à 250 m entlang s, Schienen + Schwellen (Instancing),
    Kamera folgt dem Gleis (Position/Richtung aus s). Platzhalter-Gleis entfällt.
    Höhenprofil y(s) zunächst als PLACEHOLDER (Hochlage, Wert in OPEN_QUESTIONS).
+   Einstellungen (⚙) mit Schalter Hochformat/Querformat; Kamera-Bildwinkel passt sich an.
 5. **Fahrphysik**
    `src/sim/e235.ts` (Konstanten), `src/sim/train.ts` (1D-Integrator: Zugkraftkennlinie,
    Bremsstufen, Fahrwiderstand, Neigung später), Tests. Keine Three.js-Imports.
 6. **Fahrschalter + HUD**
    Einhebel-Fahrschalter als Touch-Bedienelement (P5…N…B7, EB), Tacho, Stufe,
-   Entfernung zum nächsten Halt, nächster Bahnhof.
+   Entfernung zum nächsten Halt, nächster Bahnhof – je ein Layout für Hoch- und Querformat.
 7. **Bahnhöfe als Grauboxen + Halten**
    Bahnsteige aus OSM als Grauboxen (echte Lage und Länge), Halteposition je Bahnhof,
    Haltegenauigkeit in cm, Türen/Haltezeit vereinfacht (GAMEPLAY), Weiterfahrt zum nächsten Halt.
