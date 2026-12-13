@@ -101,11 +101,17 @@ Calls und 65–78 k Dreiecke je Bild.
   OSM-Hinweis auf dem Startbildschirm, `third-party-licenses.txt` im Build (Vite-Plugin),
   Lizenzhinweise in `README.md` und `data/processed/README.md`.
 
+- Phase 2, Schritt 1: Maßliste `docs/E235_DIMENSIONS.md` aus Wikipedia (ja/en: E235, E233, E231)
+  und freien Commons-Fotos (nur angesehen): Wagenkasten 19 570/19 500 mm, 2 950 × 3 620 mm,
+  Fußboden 1 130 mm, Türen (Abstand 4 940 mm, Lage abgeleitet – prüfen), Front, Führerstand
+  (Pult 1 410 mm, Anzeigen 50°), echte Haltegenauigkeit ±350 mm. `docs/OPEN_QUESTIONS.md` ergänzt.
+
 ## Als Nächstes
 
-- Phase 2 (`docs/PHASE2.md`): zuerst Referenzfotos des Nutzers in `reference/e235/`
-  (Führerstand, Außen, LED-Anzeigen), dann Maßliste und Modell-Pipeline (`.glb`-Generator).
-  Reihenfolge der Schritte mit dem Nutzer abstimmen.
+- Phase 2 (`docs/PHASE2.md`): Schritt 2 Modell-Pipeline (`.glb`-Generator mit `GLTFExporter`).
+  Für Führerstand und LED-Anzeigen weiter eigene Fotos des Nutzers in `reference/e235/` nötig
+  (das einzige freie Führerstandsfoto zeigt die E235-1000).
+- Entscheidung des Nutzers: Haltetoleranz im Spiel von ±1,0 m auf echte ±0,35 m umstellen?
 
 ## Offene Probleme
 

@@ -21,10 +21,12 @@ Vorher mit `npm run thumbs` verkleinern; nur die Verkleinerungen ansehen.
 
 ## Schritte (Entwurf)
 
-1. **Maße + Referenzen sichten**
-   Maßliste Führerstand und Wagenkasten aus Fotos und Quellen (`docs/E235_DIMENSIONS.md`),
-   offene Punkte in `docs/OPEN_QUESTIONS.md` (u. a. `cab-eye-position`, `bogie-spacing`,
-   `check-e235-notches`, `led-matrix-res`).
+1. **Maße + Referenzen sichten** ✅ (Textquellen; Fotos des Nutzers fehlen noch)
+   Maßliste Führerstand und Wagenkasten aus Quellen (`docs/E235_DIMENSIONS.md`): Wagenkasten,
+   Türen (teils abgeleitet), Dach, Drehgestell-Bauart, Front, Führerstandshöhen (1 410 mm, 50°),
+   Haltegenauigkeit ±350 mm. Freie Commons-Fotos nur angesehen, nicht im Repo.
+   Weiter offen: `cab-eye-position`, `bogie-spacing`, `check-e235-notches`, `check-e235-doors`,
+   `led-matrix-res` (`docs/OPEN_QUESTIONS.md`).
 2. **Modell-Pipeline**
    Generator-Skript in `tools/` erzeugt `.glb` nach `public/models/`, das Spiel lädt nur die
    `.glb`. Vorher klären: Export mit `GLTFExporter` aus three (keine neue Abhängigkeit) im
