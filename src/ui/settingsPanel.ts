@@ -8,7 +8,8 @@ const ORIENTATIONS: [OrientationSetting, string][] = [
   ['landscape', 'Querformat'],
 ];
 
-export function createSettingsPanel(root: HTMLElement, settings: Settings): void {
+/** `onRestart` puts the train back to the start (button in the panel). */
+export function createSettingsPanel(root: HTMLElement, settings: Settings, onRestart: () => void): void {
   const button = document.createElement('button');
   button.className = 'settings-button';
   button.type = 'button';
@@ -25,7 +26,8 @@ export function createSettingsPanel(root: HTMLElement, settings: Settings): void
       <div class="segmented" role="radiogroup"></div>
     </div>
     <p class="settings-status" aria-live="polite"></p>
-    <button type="button" class="settings-close">Schließen</button>`;
+    <button type="button" class="settings-action settings-restart">Neu starten in Tokyo</button>
+    <button type="button" class="settings-action settings-close">Schließen</button>`;
   const group = panel.querySelector<HTMLDivElement>('.segmented')!;
   const status = panel.querySelector<HTMLParagraphElement>('.settings-status')!;
 
@@ -59,6 +61,10 @@ export function createSettingsPanel(root: HTMLElement, settings: Settings): void
     status.textContent = '';
   });
   panel.querySelector('.settings-close')!.addEventListener('click', () => {
+    panel.hidden = true;
+  });
+  panel.querySelector('.settings-restart')!.addEventListener('click', () => {
+    onRestart();
     panel.hidden = true;
   });
 

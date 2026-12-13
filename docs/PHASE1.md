@@ -33,14 +33,16 @@ Jeder Schritt = ein Pull Request mit Testhinweis fürs Handy.
    OSM-Linie; ein Bogen bleibt nur, wo eine Gerade mehr als 1,5 m von OSM abweichen würde.
    Krümmungsband `shots/alignment-curvature.png`. Kamera liegt auf der Sehne zwischen den
    Drehgestellen des ersten Wagens (wie ein echter Wagenkasten).
-5. **Fahrphysik** ✅ (dieser PR)
+5. **Fahrphysik** ✅ (PR #6)
    `src/sim/e235.ts` (Konstanten mit Quelle), `src/sim/train.ts` (1D-Integrator: Zugkraftkennlinie,
    Bremsstufen, Fahrwiderstand, Neigung vorbereitet), Tests. Keine Three.js-Imports.
-   Bis zum Fahrschalter fährt ein Demo-Autopilot (`src/sim/autoDriver.ts`, `demoRun.ts`)
-   Tokyo → Kanda → Akihabara und hält auf wenige cm am OSM-Haltepunkt.
-6. **Fahrschalter + HUD**
-   Einhebel-Fahrschalter als Touch-Bedienelement (P5…N…B7, EB), Tacho, Stufe,
-   Entfernung zum nächsten Halt, nächster Bahnhof – je ein Layout für Hoch- und Querformat.
+   Bis zum Fahrschalter fuhr ein Demo-Autopilot (`src/sim/autoDriver.ts`, heute über den AUTO-Knopf)
+   Tokyo → Kanda → Akihabara und hielt auf wenige cm am OSM-Haltepunkt.
+6. **Fahrschalter + HUD** ✅ (dieser PR)
+   Einhebel-Fahrschalter als Touch-Bedienelement (EB, B7…B1, N, P1…P5 von oben nach unten,
+   Ziehen wie am echten Hebel), Tacho, Stufe, Entfernung zum nächsten Halt (cm-genau unter 10 m),
+   nächster Bahnhof – je ein Layout für Hoch- und Querformat. Autopilot per AUTO-Knopf,
+   Neustart in den Einstellungen.
 7. **Bahnhöfe als Grauboxen + Halten**
    Bahnsteige aus OSM als Grauboxen (echte Lage und Länge), Halteposition je Bahnhof,
    Haltegenauigkeit in cm, Türen/Haltezeit vereinfacht (GAMEPLAY), Weiterfahrt zum nächsten Halt.

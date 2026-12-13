@@ -2,9 +2,9 @@ import './ui/base.css';
 import { parseParams } from './params.ts';
 import { createRenderer } from './render/renderer.ts';
 import { createCabCamera, createScene, updateCabFov } from './render/scene.ts';
-import { createDemoRun, stepDemoRun } from './sim/demoRun.ts';
+import { createDriveSession, restartDrive, setAutopilot, setLever, stepDrive } from './sim/drive.ts';
 import { createFixedStepper } from './sim/fixedStep.ts';
-import { notchLabel } from './sim/train.ts';
+import { createDriverHud } from './ui/driverHud.ts';
 import { createDebugHud, createFpsMeter } from './ui/hud.ts';
 import { waitForStart } from './ui/screenMode.ts';
 import { loadSettings } from './ui/settings.ts';
@@ -57,25 +57,30 @@ async function main(): Promise<void> {
   onResize();
   window.addEventListener('resize', onResize);
 
-  // DEMO: the autopilot drives Tokyo → Kanda → Akihabara and starts over.
   // s is the position of the front end of the train.
-  const run = createDemoRun(stops, params.startS ?? stops[0]);
-  let sPrev = run.train.s;
+  const drive = createDriveSession(stops, params.startS ?? stops[0]);
+  setAutopilot(drive, params.auto);
+  let sPrev = drive.train.s;
   let sCurr = sPrev;
   let running = false;
   const stepper = createFixedStepper((dt) => {
     if (!running) return;
     sPrev = sCurr;
-    stepDemoRun(run, dt);
-    sCurr = run.train.s;
-    // Starting over is a jump: do not interpolate across it.
-    if (Math.abs(sCurr - sPrev) > TELEPORT_M) sPrev = sCurr;
+    stepDrive(drive, dt);
+    sCurr = drive.train.s;
   });
   chunks.update(sCurr, Infinity);
 
   const hud = byId('hud');
   const showDebug = createDebugHud(hud);
-  createSettingsPanel(hud, settings);
+  const driverHud = createDriverHud(hud, route.stations, {
+    lever: (n) => setLever(drive, n),
+    autopilot: (on) => setAutopilot(drive, on),
+  });
+  createSettingsPanel(hud, settings, () => {
+    restartDrive(drive);
+    sPrev = sCurr = drive.train.s; // a jump: no interpolation across it
+  });
   const fpsMeter = createFpsMeter();
   const started = waitForStart(byId('start'), params.shot, () => settings.orientation);
 
@@ -96,21 +101,15 @@ async function main(): Promise<void> {
     camera.lookAt(eye.x + eye.dx * 100, eye.y - VIEW_DROP_PER_100_M, eye.z + eye.dz * 100);
     renderer.render(scene, camera);
 
+    driverHud.update(drive, s);
     if (fpsMeter.tick(frameSeconds)) {
-      const station = route.stations[run.stopIndex]!;
-      const where = `${station.nameEn} (${station.id})`;
       showDebug({
         fps: fpsMeter.fps,
         pixelRatio: renderer.getPixelRatio(),
         bufferWidth: renderer.domElement.width,
         bufferHeight: renderer.domElement.height,
         s,
-        speedKmh: run.train.v * 3.6,
-        accelKmhS: run.train.a * 3.6,
-        notch: notchLabel(run.notch),
-        stop: run.driver
-          ? `nächster Halt: ${where} in ${(station.stopS - s).toFixed(1)} m`
-          : `Halt: ${where}, Abfahrt in ${Math.max(0, run.dwell).toFixed(0)} s`,
+        accelKmhS: drive.train.a * 3.6,
       });
     }
     if (params.shot && ++framesRendered === 10) window.__yamanoteReady = true;

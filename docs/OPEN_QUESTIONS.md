@@ -17,7 +17,7 @@ Im Code markiert mit `// PLACEHOLDER(<id>)`. Erledigte Einträge nach unten in �
 | `e235-brake` | Notbremse (EB) und Abstufung B1–B7 | B1–B7 linear bis 4,2 km/h/s, EB = 4,2 km/h/s (Wikipedia nennt nur einen Wert) | `src/sim/e235.ts`, `src/sim/train.ts` | JR-East-Angaben, Fachliteratur |
 | `control-response` | Wie schnell Zugkraft/Bremse dem Fahrschalter folgen | Verzögerung 1. Ordnung, Zeitkonstante 0,5 s | `src/sim/e235.ts` | Führerstandsvideo (Stufe → Beschleunigung), Fachliteratur |
 | `running-resistance` | Fahrwiderstand des E235 (Laufwiderstand + Luftwiderstand) | 0,01 m/s² + 4,8·10⁻⁵·v² (≈ 0,14 km/h/s bei 90 km/h) | `src/sim/e235.ts` | Widerstandsformel aus Fachliteratur für 20-m-Wagen; Auslaufversuch aus Video |
-| `stop-marker-11` | Halteposition der Zugspitze für 11 Wagen (Haltetafel „11“). Die OSM-Haltepunkte liegen etwa in Bahnsteigmitte (Tokyo s=1505 bei Bahnsteig 1396–1628) | Demo-Autopilot hält mit der Zugspitze am OSM-Haltepunkt; echte Halteposition in Schritt 7 | `src/main.ts` | Fotos der Haltetafeln vom Bahnsteig oder aus dem Führerstand |
+| `stop-marker-11` | Halteposition der Zugspitze für 11 Wagen (Haltetafel „11“). Die OSM-Haltepunkte liegen etwa in Bahnsteigmitte (Tokyo s=1505 bei Bahnsteig 1396–1628) | Halt (Spieler und Autopilot) gilt mit der Zugspitze am OSM-Haltepunkt; echte Halteposition in Schritt 7 | `src/main.ts` | Fotos der Haltetafeln vom Bahnsteig oder aus dem Führerstand |
 | `viaduct-deck` | Viaduktquerschnitt (Breite für alle Gleise, Dicke, Brüstungen) | 4 m breite Platte nur unter unserem Gleis | `src/world/trackConstants.ts` | PLATEAU, Fotos (Phase 5) |
 | `track-profile` | Schienenprofil (50N oder 60 kg?), Schwellenmaße und -abstand, Oberbau auf dem Viadukt (Schotter oder feste Fahrbahn?) | Kopf 65 mm, Schiene 150 mm hoch, Schwelle 2,0 × 0,24 × 0,17 m, Abstand 0,6 m | `src/world/trackConstants.ts` | Fotos vom Gleis an den Bahnsteigen; JR-East-Oberbau |
 
@@ -35,7 +35,7 @@ Im Code markiert mit `// PLACEHOLDER(<id>)`. Erledigte Einträge nach unten in �
 | ID | Angabe | Wie prüfen |
 |----|--------|------------|
 | `check-tokyo-chuo-level` | Chūō-Rapid (Gleis 1–2) auf eigener erhöhter Ebene | OSM `layer`/`level`, Fotos |
-| `check-e235-notches` | Fahrschalter P1–P5, N, B1–B7, EB (so in `src/sim/e235.ts` gesetzt) | Führerstandsfotos `reference/e235/` |
+| `check-e235-notches` | Fahrschalter P1–P5, N, B1–B7, EB (so in `src/sim/e235.ts` gesetzt); Einhebel: vom Fahrer weg drücken = Bremse, zu sich ziehen = Fahrt (so im HUD-Hebel: oben EB, unten P5) | Führerstandsfotos `reference/e235/` |
 | `check-tokyo-kanda-alignment` | Strecke Tokyo–Kanda: OSM zeigt keine Gerade, sondern zwei S-Verschwenkungen von je etwa 5° (s ≈ 1565–1855 und 1884–2063, seitlicher Versatz insgesamt rund 20 m) und kleinere Bögen bei s ≈ 2150–2355; eine einzige Gerade läge bis 5,5 m neben OSM. Der Nutzer vermutet eine schnurgerade Strecke | Führerstandsvideo/Fotos (sieht man die Verschwenkungen?), Luftbild |
 
 ## Geklärt

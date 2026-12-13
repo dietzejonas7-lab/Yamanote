@@ -1,0 +1,249 @@
+.driver-hud {
+  --safe-t: max(env(safe-area-inset-top), 8px);
+  --safe-r: max(env(safe-area-inset-right), 8px);
+  --safe-b: max(env(safe-area-inset-bottom), 8px);
+  --safe-l: max(env(safe-area-inset-left), 8px);
+  /* Height of one notch on the lever: fits the screen height in both orientations. */
+  --mc-step: clamp(16px, calc((100dvh - 150px) / 15), 26px);
+  --uguisu: #9acd32;
+  --brake: #ffb347;
+  --emergency: #ff5a4f;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: #fff;
+}
+
+/* Next stop */
+.stop-panel {
+  position: absolute;
+  top: calc(var(--safe-t) + 52px);
+  left: var(--safe-l);
+  min-width: 200px;
+  max-width: calc(100% - var(--safe-l) - var(--safe-r) - 60px);
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.stop-label {
+  font-size: 12px;
+  opacity: 0.75;
+}
+
+.stop-name {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.stop-dist {
+  font: 600 26px/1.2 ui-monospace, 'Roboto Mono', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.stop-panel[data-state='served'] .stop-dist {
+  font-size: 18px;
+  color: var(--uguisu);
+}
+
+.stop-note {
+  font-size: 13px;
+  color: var(--brake);
+}
+
+.stop-dist:empty,
+.stop-note:empty {
+  display: none;
+}
+
+/* Speedometer + autopilot */
+.driver-gauge {
+  position: absolute;
+  left: var(--safe-l);
+  bottom: var(--safe-b);
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.speedo {
+  display: block;
+  width: 168px;
+  height: 168px;
+}
+
+.speedo-face {
+  fill: rgba(0, 0, 0, 0.55);
+  stroke: rgba(255, 255, 255, 0.25);
+  stroke-width: 1.5;
+}
+
+.speedo-tick {
+  stroke: rgba(255, 255, 255, 0.65);
+  stroke-width: 1.5;
+}
+
+.speedo-tick.major {
+  stroke: #fff;
+  stroke-width: 2.5;
+}
+
+.speedo-limit {
+  fill: none;
+  stroke: #e5483d;
+  stroke-width: 5;
+}
+
+.speedo-label,
+.speedo-value,
+.speedo-unit {
+  fill: #fff;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.speedo-label {
+  font-size: 15px;
+}
+
+.speedo-value {
+  font: 600 32px ui-monospace, 'Roboto Mono', monospace;
+}
+
+.speedo-unit {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.speedo-needle {
+  stroke: #ffb020;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.speedo-hub {
+  fill: #ffb020;
+}
+
+.auto-button {
+  min-width: 76px;
+  height: 40px;
+  border: 1.5px solid rgba(255, 255, 255, 0.5);
+  border-radius: 20px;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font: 600 14px system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  pointer-events: auto;
+}
+
+.auto-button[aria-pressed='true'] {
+  border-color: var(--uguisu);
+  background: var(--uguisu);
+  color: #10160f;
+}
+
+/* Master controller */
+.mc {
+  position: absolute;
+  right: var(--safe-r);
+  bottom: var(--safe-b);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px 10px 8px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.45);
+  pointer-events: auto;
+  touch-action: none;
+  cursor: ns-resize;
+}
+
+.mc-readout {
+  text-align: center;
+  font: 700 26px/1.1 ui-monospace, 'Roboto Mono', monospace;
+}
+
+.mc[data-kind='power'] .mc-readout {
+  color: var(--uguisu);
+}
+
+.mc[data-kind='brake'] .mc-readout {
+  color: var(--brake);
+}
+
+.mc[data-kind='eb'] .mc-readout {
+  color: var(--emergency);
+}
+
+.mc-body {
+  display: flex;
+  gap: 6px;
+}
+
+.mc-scale {
+  display: flex;
+  flex-direction: column;
+}
+
+.mc-scale span {
+  min-width: 26px;
+  height: var(--mc-step);
+  line-height: var(--mc-step);
+  text-align: right;
+  font: 600 13px ui-monospace, 'Roboto Mono', monospace;
+}
+
+.mc-scale [data-kind='eb'] {
+  color: var(--emergency);
+}
+
+.mc-scale [data-kind='brake'] {
+  color: #ffd9a3;
+}
+
+.mc-scale [data-kind='power'] {
+  color: #cdeb95;
+}
+
+.mc-slot {
+  position: relative;
+  width: 52px;
+  height: calc(var(--mc-step) * var(--mc-count));
+  border-radius: 8px;
+  background:
+    linear-gradient(to right, transparent 21px, #0d0f0e 21px, #0d0f0e 31px, transparent 31px),
+    rgba(255, 255, 255, 0.07);
+}
+
+.mc-handle {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--mc-index) * var(--mc-step) + 2px);
+  height: calc(var(--mc-step) - 4px);
+  border-radius: 6px;
+  background: linear-gradient(#eef1ef, #b4bab7);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+  transition: top 70ms ease-out;
+}
+
+@media (orientation: landscape) {
+  .stop-panel {
+    top: var(--safe-t);
+    left: 50%;
+    max-width: 45vw;
+    transform: translateX(-50%);
+    text-align: center;
+  }
+
+  .speedo {
+    width: 140px;
+    height: 140px;
+  }
+
+  .mc-readout {
+    font-size: 22px;
+  }
+}
