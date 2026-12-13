@@ -1,0 +1,27 @@
+import { Color, DirectionalLight, Fog, HemisphereLight, PerspectiveCamera, Scene } from 'three';
+
+// Overcast-daylight look for the scaffold; real sky/time-of-day comes in phase 6.
+const SKY_COLOR = 0xb9c4cc;
+const GROUND_BOUNCE_COLOR = 0x5a5850;
+const FOG_NEAR_M = 80;
+const FOG_FAR_M = 1200;
+
+/** Vertical field of view of the cab camera in degrees (camera parameter, not a real-world size). */
+export const CAB_FOV_DEG = 60;
+
+export function createScene(): Scene {
+  const scene = new Scene();
+  scene.background = new Color(SKY_COLOR);
+  scene.fog = new Fog(SKY_COLOR, FOG_NEAR_M, FOG_FAR_M);
+
+  scene.add(new HemisphereLight(SKY_COLOR, GROUND_BOUNCE_COLOR, 1.6));
+  const sun = new DirectionalLight(0xffffff, 1.2);
+  // Three.js axes: x = east, y = up, z = south. Light from the south-west.
+  sun.position.set(-300, 400, 200);
+  scene.add(sun);
+  return scene;
+}
+
+export function createCabCamera(): PerspectiveCamera {
+  return new PerspectiveCamera(CAB_FOV_DEG, 1, 0.1, 3000);
+}

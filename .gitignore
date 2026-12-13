@@ -1,0 +1,10 @@
+node_modules/
+dist/
+# Screenshots and thumbnails are regenerated on demand.
+shots/
+reference/**/thumbs/
+# Large external datasets (PLATEAU, DEM) are never committed; OSM raw data is.
+data/raw/plateau/
+data/raw/dem/
+*.log
+.DS_Store
