@@ -13,7 +13,9 @@ import { createSettingsPanel } from './ui/settingsPanel.ts';
 import { cabView, type CabView } from './world/carBody.ts';
 import { createChunkManager } from './world/chunkManager.ts';
 import { createGround } from './world/ground.ts';
+import { createPlatforms } from './world/platforms.ts';
 import { loadRoute } from './world/route.ts';
+import { stopPositionS } from './world/stopPositions.ts';
 import { createTrackPath } from './world/trackPath.ts';
 
 declare global {
@@ -40,9 +42,7 @@ async function main(): Promise<void> {
   const settings = loadSettings();
   const route = loadRoute();
   const path = createTrackPath(route);
-  // PLACEHOLDER(stop-marker-11): the train front stops at the OSM stop position
-  // until step 7 sets the real stop positions.
-  const stops = route.stations.map((st) => st.stopS);
+  const stops = route.stations.map((st) => stopPositionS(st, route.platforms));
 
   const container = byId('app');
   const { renderer, resize } = createRenderer(container);
@@ -51,6 +51,7 @@ async function main(): Promise<void> {
   const mid = path.sample(route.length / 2);
   scene.add(createGround(mid.x, mid.z));
   const chunks = createChunkManager(scene, path);
+  scene.add(createPlatforms(route, path, stops));
 
   const onResize = () => {
     resize(camera);

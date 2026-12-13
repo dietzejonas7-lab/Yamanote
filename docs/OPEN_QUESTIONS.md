@@ -17,9 +17,13 @@ Im Code markiert mit `// PLACEHOLDER(<id>)`. Erledigte Einträge nach unten in �
 | `e235-brake` | Notbremse (EB) und Abstufung B1–B7 | B1–B7 linear bis 4,2 km/h/s, EB = 4,2 km/h/s (Wikipedia nennt nur einen Wert) | `src/sim/e235.ts`, `src/sim/train.ts` | JR-East-Angaben, Fachliteratur |
 | `control-response` | Wie schnell Zugkraft/Bremse dem Fahrschalter folgen | Verzögerung 1. Ordnung, Zeitkonstante 0,5 s | `src/sim/e235.ts` | Führerstandsvideo (Stufe → Beschleunigung), Fachliteratur |
 | `running-resistance` | Fahrwiderstand des E235 (Laufwiderstand + Luftwiderstand) | 0,01 m/s² + 4,8·10⁻⁵·v² (≈ 0,14 km/h/s bei 90 km/h) | `src/sim/e235.ts` | Widerstandsformel aus Fachliteratur für 20-m-Wagen; Auslaufversuch aus Video |
-| `stop-marker-11` | Halteposition der Zugspitze für 11 Wagen (Haltetafel „11“). Die OSM-Haltepunkte liegen etwa in Bahnsteigmitte (Tokyo s=1505 bei Bahnsteig 1396–1628) | Halt (Spieler und Autopilot) gilt mit der Zugspitze am OSM-Haltepunkt; echte Halteposition in Schritt 7 | `src/main.ts` | Fotos der Haltetafeln vom Bahnsteig oder aus dem Führerstand |
 | `viaduct-deck` | Viaduktquerschnitt (Breite für alle Gleise, Dicke, Brüstungen) | 4 m breite Platte nur unter unserem Gleis | `src/world/trackConstants.ts` | PLATEAU, Fotos (Phase 5) |
 | `track-profile` | Schienenprofil (50N oder 60 kg?), Schwellenmaße und -abstand, Oberbau auf dem Viadukt (Schotter oder feste Fahrbahn?) | Kopf 65 mm, Schiene 150 mm hoch, Schwelle 2,0 × 0,24 × 0,17 m, Abstand 0,6 m | `src/world/trackConstants.ts` | Fotos vom Gleis an den Bahnsteigen; JR-East-Oberbau |
+| `stop-marker-11` | Halteposition der Zugspitze für 11 Wagen (Haltetafel „11“), Aussehen und Ort der Tafel | Zug mittig auf dem OSM-Bahnsteig, Zugspitze aber mind. 5 m vor Bahnsteigende (Tokyo 1622,1 · Kanda 2813,4 · Akihabara 3610,2; OSM-Haltepunkte lagen in Bahnsteigmitte). Gelbe Tafel 0,45 m auf 1,6-m-Pfosten, 0,6 m hinter der Kante, neben dem Führerplatz | `src/world/stopPositions.ts`, `src/world/platforms.ts` | Fotos der Haltetafeln vom Bahnsteig oder aus dem Führerstand |
+| `platform-height` | Bahnsteighöhe über Schienenoberkante | 1,1 m (E235-Fußboden 1,13 m) | `src/world/platformOutline.ts` | Fotos (Spalt/Stufe an der Tür), JR-East-Angaben |
+| `platform-edge-offset` | Abstand Bahnsteigkante – Gleismitte. OSM: 1,0–3,2 m entlang unseres Gleises, zu ungenau | 1,5 m; OSM-Umrisspunkte näher als 3,5 m am Gleis werden auf diese Kante gesetzt, die Kante folgt dem Gleis | `src/world/platformOutline.ts` | Norm/JR-Angabe (Abstand bei 1067 mm Spur), Fotos |
+| `platform-length` | Echte Bahnsteiglängen. OSM: Tokyo 3/4 232 m, Kanda 3/4 207 m, Akihabara 1/2 187 m – Kanda und Akihabara wären kürzer als der 220-m-Zug | OSM-Umriss als Graubox | `src/world/platforms.ts` | Luftbild/PLATEAU, Fotos der Bahnsteigenden, Bahnhofspläne |
+| `stop-tolerance` | Erlaubte Abweichung vom Haltepunkt mit Bahnsteigtüren, Türzeiten, Haltezeit (Spielwerte, GAMEPLAY) | Halt gilt bei ±1,0 m; Bewertung ≤ 10 cm Perfekt, ≤ 35 cm Gut, ≤ 1 m OK; Türen öffnen nach 2 s, 15 s offen, 4 s Schließen; Zugkraft gesperrt bis „戸閉“ | `src/sim/stopTracker.ts` | JR-East-Angaben zu den Bahnsteigtüren, Fahrplan/Beobachtung |
 
 ## Offen – noch ohne Code
 
@@ -27,8 +31,6 @@ Im Code markiert mit `// PLACEHOLDER(<id>)`. Erledigte Einträge nach unten in �
 |----|-----------|--------------------------|------------|
 | `led-matrix-res` | Pixelauflösung der Vollfarb-LED-Anzeigen vorn/hinten | wird bei Phase 2 gesetzt | Nahaufnahmen der Anzeige, Pixel zählen |
 | `flower-switch-speed` | Geschwindigkeit, ab der das Zugende auf die Monatsblume umschaltet | wird bei Phase 2 gesetzt | Video/Beobachtung am Bahnsteig |
-| `platform-length` | Echte Bahnsteiglängen. OSM-Umrisse entlang unseres Gleises: Tokyo 3/4 232 m, Kanda 3/4 207 m, Akihabara 1/2 187 m – Kanda und Akihabara wären kürzer als der 220-m-Zug, die OSM-Umrisse sind also ungenau | OSM-Umriss (Graubox in Schritt 7) | Luftbild/PLATEAU, Fotos der Bahnsteigenden, Bahnhofspläne |
-| `platform-edge-offset` | Abstand Bahnsteigkante – Gleismitte. OSM: 1,06–1,99 m (am Halt 1,6–2,8 m); der 2,95 m breite Wagen braucht mind. ~1,5 m | wird in Schritt 7 gesetzt | Norm/JR-Angabe, Fotos |
 
 ## Zu prüfen (Angaben aus dem Projektkontext, markiert „prüfen“)
 

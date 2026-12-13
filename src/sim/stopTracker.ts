@@ -1,52 +1,104 @@
 /**
- * Which stop the train is heading for, and whether it has stopped there.
- * Plain numbers only; stop positions are positions of the train front.
+ * Station stops: which stop the train heads for, whether it stopped within
+ * the tolerance, and the doors while it stands there. Plain numbers only;
+ * stop positions are positions of the train front.
  */
 
-// GAMEPLAY: a stop counts as made when the train stands within this distance
-// of the stop position. Step 7 sets the real tolerance and the scoring.
-export const STOP_WINDOW_M = 5;
+// GAMEPLAY: stop tolerance, door times and rating (the real values for the
+// Yamanote platform doors are not known; see OPEN_QUESTIONS stop-tolerance).
+export const STOP_TOLERANCE_M = 1.0;
+export const DOOR_OPEN_DELAY_S = 2;
+export const DWELL_S = 15;
+export const DOOR_CLOSE_S = 4;
+const RATINGS: [number, string][] = [
+  [0.1, 'Perfekt'],
+  [0.35, 'Gut'],
+  [STOP_TOLERANCE_M, 'OK'],
+];
+
+/**
+ * approach: heading for stops[index]; arrived → doorsOpen → doorsClosing →
+ * ready (doors closed, may depart); done: no stop left.
+ */
+export type StopPhase = 'approach' | 'arrived' | 'doorsOpen' | 'doorsClosing' | 'ready' | 'done';
+
+export interface StopResult {
+  index: number;
+  /** s − stop position: positive = too far, negative = too short. */
+  error: number;
+}
 
 export interface StopTracker {
   /** Stop positions of the train front, increasing. */
   readonly stops: readonly number[];
-  /** Index of the stop ahead (or the one the train stands at); stops.length = none left. */
   index: number;
-  /** True while the train stands at stops[index]. */
-  served: boolean;
+  phase: StopPhase;
+  /** Remaining time of the current door phase. */
+  timer: number;
   /** Index of the last stop passed without stopping, −1 if none since the last stop made. */
   missed: number;
+  /** The last stop made (kept until the next one). */
+  result: StopResult | null;
 }
 
-/** Starts at `s`; a train created at a stop position stands at that stop. */
+export function rateStop(error: number): string {
+  return RATINGS.find(([limit]) => Math.abs(error) <= limit)?.[1] ?? '';
+}
+
+/** Starts at `s`; a train created at a stop stands there with the doors closed. */
 export function createStopTracker(stops: readonly number[], s: number): StopTracker {
-  let index = stops.findIndex((stop) => stop >= s - STOP_WINDOW_M);
+  let index = stops.findIndex((stop) => stop >= s - STOP_TOLERANCE_M);
   if (index < 0) index = stops.length;
-  const served = index < stops.length && Math.abs(stops[index]! - s) <= STOP_WINDOW_M;
-  return { stops, index, served, missed: -1 };
+  const atStop = index < stops.length && Math.abs(stops[index]! - s) <= STOP_TOLERANCE_M;
+  const phase: StopPhase = index >= stops.length ? 'done' : atStop ? 'ready' : 'approach';
+  return { stops, index, phase, timer: 0, missed: -1, result: null };
+}
+
+/** True while the doors are not closed and locked: traction is cut off. */
+export function doorsLocked(t: StopTracker): boolean {
+  return t.phase === 'arrived' || t.phase === 'doorsOpen' || t.phase === 'doorsClosing';
+}
+
+/** True while the train stands at stops[index] (any phase after arriving). */
+export function atStop(t: StopTracker): boolean {
+  return doorsLocked(t) || t.phase === 'ready';
+}
+
+function next(t: StopTracker): void {
+  t.index++;
+  t.phase = t.index < t.stops.length ? 'approach' : 'done';
 }
 
 /** Call after every simulation step with the new position and speed. */
-export function updateStopTracker(t: StopTracker, s: number, v: number): void {
-  if (t.index >= t.stops.length) return;
-  const stop = t.stops[t.index]!;
-  if (t.served) {
-    if (v > 0) {
-      t.index++;
-      t.served = false;
+export function updateStopTracker(t: StopTracker, s: number, v: number, dt: number): void {
+  t.timer -= dt;
+  switch (t.phase) {
+    case 'approach': {
+      const stop = t.stops[t.index]!;
+      if (v === 0 && Math.abs(s - stop) <= STOP_TOLERANCE_M) {
+        t.phase = 'arrived';
+        t.timer = DOOR_OPEN_DELAY_S;
+        t.result = { index: t.index, error: s - stop };
+        t.missed = -1;
+      } else if (s > stop + STOP_TOLERANCE_M) {
+        t.missed = t.index;
+        next(t);
+      }
+      break;
     }
-    return;
+    case 'arrived':
+      if (t.timer <= 0) [t.phase, t.timer] = ['doorsOpen', DWELL_S];
+      break;
+    case 'doorsOpen':
+      if (t.timer <= 0) [t.phase, t.timer] = ['doorsClosing', DOOR_CLOSE_S];
+      break;
+    case 'doorsClosing':
+      if (t.timer <= 0) t.phase = 'ready';
+      break;
+    case 'ready':
+      if (v > 0) next(t);
+      break;
+    case 'done':
+      break;
   }
-  if (v === 0 && Math.abs(s - stop) <= STOP_WINDOW_M) {
-    t.served = true;
-    t.missed = -1;
-  } else if (s > stop + STOP_WINDOW_M) {
-    t.missed = t.index;
-    t.index++;
-  }
-}
-
-/** Stop position ahead, or undefined after the last stop. */
-export function nextStopS(t: StopTracker): number | undefined {
-  return t.stops[t.index];
 }

@@ -4,7 +4,7 @@
  */
 import { BRAKE_NOTCHES } from './e235.ts';
 import { autopilotNotch, createAutopilot, type Autopilot } from './autopilot.ts';
-import { createStopTracker, updateStopTracker, type StopTracker } from './stopTracker.ts';
+import { createStopTracker, doorsLocked, updateStopTracker, type StopTracker } from './stopTracker.ts';
 import { clampNotch, createTrainState, stepTrain, type Notch, type TrainState } from './train.ts';
 
 /** The train is secured with the full service brake when a drive starts. */
@@ -49,8 +49,13 @@ export function setAutopilot(d: DriveSession, on: boolean): void {
   if (!on) d.autopilot = null;
 }
 
+/** Notch acting on the train: no traction while the doors are not closed (door interlock). */
+export function effectiveNotch(d: DriveSession): Notch {
+  return doorsLocked(d.tracker) && d.lever > 0 ? 0 : d.lever;
+}
+
 export function stepDrive(d: DriveSession, dt: number): void {
-  if (d.autopilot) d.lever = autopilotNotch(d.autopilot, d.train, d.tracker, dt);
-  stepTrain(d.train, d.lever, dt);
-  updateStopTracker(d.tracker, d.train.s, d.train.v);
+  if (d.autopilot) d.lever = autopilotNotch(d.autopilot, d.train, d.tracker);
+  stepTrain(d.train, effectiveNotch(d), dt);
+  updateStopTracker(d.tracker, d.train.s, d.train.v, dt);
 }
