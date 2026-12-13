@@ -4,6 +4,7 @@ import { createRenderer } from './render/renderer.ts';
 import { createCabCamera, createScene, updateCabFov } from './render/scene.ts';
 import { createDriveSession, restartDrive, setAutopilot, setLever, stepDrive } from './sim/drive.ts';
 import { createFixedStepper } from './sim/fixedStep.ts';
+import { startAutoUpdate } from './ui/autoUpdate.ts';
 import { createDriverHud } from './ui/driverHud.ts';
 import { createDebugHud, createFpsMeter } from './ui/hud.ts';
 import { waitForStart } from './ui/screenMode.ts';
@@ -35,6 +36,7 @@ function byId(id: string): HTMLElement {
 
 async function main(): Promise<void> {
   const params = parseParams(window.location.search);
+  startAutoUpdate(!params.shot);
   const settings = loadSettings();
   const route = loadRoute();
   const path = createTrackPath(route);
