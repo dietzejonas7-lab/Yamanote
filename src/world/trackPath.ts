@@ -16,6 +16,7 @@ export interface TrackSample {
 
 export interface TrackPath {
   readonly length: number;
+  /** Position and heading at s; outside [0, length] the end tangent is extended. */
   sample(s: number, out?: TrackSample): TrackSample;
 }
 
@@ -39,7 +40,9 @@ export function createTrackPath(route: Pick<RouteData, 'x' | 'z' | 'stepM' | 'le
   return {
     length,
     sample(s, out = { x: 0, y: 0, z: 0, dx: 0, dz: -1 }) {
+      // Beyond the ends the track continues straight along the end tangent.
       const sc = Math.min(Math.max(s, 0), length);
+      const beyond = s - sc;
       const i = Math.min(Math.floor(sc / stepM), n - 2);
       const s0 = i * stepM;
       const s1 = i + 1 === n - 1 ? length : s0 + stepM;
@@ -53,6 +56,8 @@ export function createTrackPath(route: Pick<RouteData, 'x' | 'z' | 'stepM' | 'le
       const hl = Math.hypot(hx, hz) || 1;
       out.dx = hx / hl;
       out.dz = hz / hl;
+      out.x += out.dx * beyond;
+      out.z += out.dz * beyond;
       return out;
     },
   };

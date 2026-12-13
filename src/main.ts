@@ -7,10 +7,11 @@ import { createDebugHud, createFpsMeter } from './ui/hud.ts';
 import { waitForStart } from './ui/screenMode.ts';
 import { loadSettings } from './ui/settings.ts';
 import { createSettingsPanel } from './ui/settingsPanel.ts';
+import { cabView, type CabView } from './world/carBody.ts';
 import { createChunkManager } from './world/chunkManager.ts';
 import { createGround } from './world/ground.ts';
 import { loadRoute } from './world/route.ts';
-import { createTrackPath, type TrackSample } from './world/trackPath.ts';
+import { createTrackPath } from './world/trackPath.ts';
 
 declare global {
   interface Window {
@@ -19,12 +20,12 @@ declare global {
   }
 }
 
-// PLACEHOLDER(cab-eye-position): driver eye height above top of rail.
-const CAB_EYE_HEIGHT_M = 2.4;
 // SCAFFOLD ONLY: constant test speed until the driving physics exist (step 5).
 const SCAFFOLD_SPEED_MS = 10;
 /** A jump larger than this rebuilds all chunks at once (no pop-in). */
 const TELEPORT_M = 100;
+/** Camera choice (not a real-world value): look 1 m down over 100 m ahead. */
+const VIEW_DROP_PER_100_M = 1;
 
 function byId(id: string): HTMLElement {
   const el = document.getElementById(id);
@@ -56,6 +57,7 @@ async function main(): Promise<void> {
   window.addEventListener('resize', onResize);
 
   // Scaffold motion: Tokyo → Akihabara at constant speed, then back to Tokyo.
+  // s is the position of the front end of the train.
   const speed = params.shot ? 0 : SCAFFOLD_SPEED_MS;
   let sPrev = params.startS ?? firstStop;
   let sCurr = sPrev;
@@ -75,7 +77,7 @@ async function main(): Promise<void> {
   const fpsMeter = createFpsMeter();
   const started = waitForStart(byId('start'), params.shot, () => settings.orientation);
 
-  const smp: TrackSample = { x: 0, y: 0, z: 0, dx: 0, dz: -1 };
+  const eye: CabView = { x: 0, y: 0, z: 0, dx: 0, dz: -1 };
   let lastS = sCurr;
   let last = performance.now();
   let framesRendered = 0;
@@ -87,10 +89,9 @@ async function main(): Promise<void> {
     chunks.update(s, Math.abs(s - lastS) > TELEPORT_M ? Infinity : 1);
     lastS = s;
 
-    path.sample(s, smp);
-    const eyeY = smp.y + CAB_EYE_HEIGHT_M;
-    camera.position.set(smp.x, eyeY, smp.z);
-    camera.lookAt(smp.x + smp.dx * 100, eyeY - 1, smp.z + smp.dz * 100);
+    cabView(path, s, eye);
+    camera.position.set(eye.x, eye.y, eye.z);
+    camera.lookAt(eye.x + eye.dx * 100, eye.y - VIEW_DROP_PER_100_M, eye.z + eye.dz * 100);
     renderer.render(scene, camera);
 
     if (fpsMeter.tick(frameSeconds)) {

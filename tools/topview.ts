@@ -13,10 +13,14 @@ import { projection } from '../src/geo/project.ts';
 import type { RouteData } from '../src/world/routeData.ts';
 import { CORRIDOR_ID, RAW_OSM_FILE } from './lib/corridor.ts';
 import { crossSection, type LineFeature } from './lib/crossSection.ts';
-import { cumulativeLengths, type P2 } from './lib/geom.ts';
+import { straightLineDeviation } from './lib/alignment.ts';
+import { type CurvePoint, renderCurvature } from './lib/curvatureSvg.ts';
+import { catmullRomDensify, cumulativeLengths, pointAt, resample, type P2 } from './lib/geom.ts';
 import { indexElements, loadOverpassFile } from './lib/osm.ts';
 import { collectPlatforms } from './lib/platforms.ts';
 import { loadPlaywright } from './lib/playwright.ts';
+import { relationTrack } from './lib/routeBuild.ts';
+import { INNER_LOOP_RELATION } from './lib/stations.ts';
 import { renderTopview, type RailLine, type View } from './lib/topviewSvg.ts';
 
 const route = JSON.parse(readFileSync(`data/processed/route-${CORRIDOR_ID}.json`, 'utf8')) as RouteData;
@@ -87,6 +91,48 @@ for (const st of route.stations) {
   });
 }
 
+// Curvature band of the playable section: OSM line against the fitted alignment.
+const osmNodes = relationTrack(idx, INNER_LOOP_RELATION).chain.nodes.map(toP2).filter((p): p is P2 => !!p);
+const spline = resample(catmullRomDensify(osmNodes, 0.25).points, 1).points;
+const splineCum = cumulativeLengths(spline);
+const osmCurve: CurvePoint[] = [];
+for (let s = 10; s <= splineCum[splineCum.length - 1]! - 10; s += 2) {
+  const a = pointAt(spline, splineCum, s - 10);
+  const b = pointAt(spline, splineCum, s);
+  const c = pointAt(spline, splineCum, s + 10);
+  const cross = (b.x - a.x) * (c.z - a.z) - (b.z - a.z) * (c.x - a.x);
+  const den = Math.hypot(b.x - a.x, b.z - a.z) * Math.hypot(c.x - b.x, c.z - b.z) * Math.hypot(c.x - a.x, c.z - a.z);
+  osmCurve.push({ s, k: (-2000 * cross) / den }); // left turn = negative cross in x/z
+}
+const fittedCurve = route.alignment.elements.flatMap((e) => [
+  { s: e.s0, k: e.k0 * 1000 },
+  { s: e.s0 + e.length, k: e.k1 * 1000 },
+]);
+const pairNotes = route.stations.slice(1).map((b, k) => {
+  const a = route.stations[k]!;
+  const curves = route.alignment.elements.filter((e) => e.kind === 'arc' && e.s0 > a.stopS && e.s0 < b.stopS).length;
+  const dev = straightLineDeviation(track, route.stepM, a.stopS, b.stopS);
+  return `${a.nameEn} → ${b.nameEn}: ${curves} Bögen; eine einzige Gerade von Halt zu Halt läge bis zu ${dev.toFixed(1).replace('.', ',')} m neben dem Gleis.`;
+});
+const al = route.alignment;
+const curvature = renderCurvature({
+  title: `Krümmungsband Tokyo – Akihabara (Innenring, Fahrtrichtung →)`,
+  s0: 1300,
+  s1: 3700,
+  fitted: fittedCurve,
+  osm: osmCurve,
+  stations: route.stations.map((st) => {
+    const plat = route.platforms.find((p) => p.osm === st.platform);
+    return { label: `${st.nameEn} ${st.id}`, s: st.stopS, ...(plat ? { platform: [plat.s0, plat.s1] as [number, number] } : {}) };
+  }),
+  otherStops: route.stops.filter((st) => !route.stations.some((r) => r.nameJa === st.name)).map((st) => ({ label: st.name, s: st.s })),
+  notes: [
+    ...pairNotes,
+    `Anpassung: OSM-Knoten höchstens ${al.maxDeviationM.toFixed(2).replace('.', ',')} m (RMS ${al.rmsDeviationM.toFixed(2).replace('.', ',')} m) ` +
+      `neben der Trasse, Toleranz ${String(al.toleranceM).replace('.', ',')} m. Grau hinterlegt: unsere Bahnsteige.`,
+  ],
+});
+
 mkdirSync('shots', { recursive: true });
 const browser = await loadPlaywright().chromium.launch();
 try {
@@ -98,6 +144,11 @@ try {
     await page.screenshot({ path: file });
     console.log(`→ ${file}`);
   }
+  const page = await browser.newPage({ viewport: { width: curvature.width, height: curvature.height }, deviceScaleFactor: 2 });
+  await page.setContent(`<html><body style="margin:0">${curvature.svg}</body></html>`);
+  const file = resolve('shots', 'alignment-curvature.png');
+  await page.screenshot({ path: file });
+  console.log(`→ ${file}`);
 } finally {
   await browser.close();
 }

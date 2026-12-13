@@ -7,28 +7,21 @@ import { ORIGIN } from '../../src/geo/origin.ts';
 import { projection } from '../../src/geo/project.ts';
 import type { PlatformData, RouteData, StationData, StopData, WaySpan } from '../../src/world/routeData.ts';
 import { chainWays, type Chain } from './chain.ts';
+import { chainLength, sampleChain } from './alignGeom.ts';
 import {
-  catmullRomDensify,
-  cumulativeLengths,
-  dist,
-  gaussianSmooth,
-  projectOnPolyline,
-  radiusAt,
-  resample,
-  type P2,
-} from './geom.ts';
-import type { OsmIndex } from './osm.ts';
+  ALIGNMENT_TOLERANCE_M,
+  alignmentElements,
+  curveReport,
+  fitAlignment,
+  straightLineDeviation,
+} from './alignment.ts';
+import { maxAbs, rms } from './alignFit.ts';
+import { cumulativeLengths, dist, projectOnPolyline, radiusAt, type P2 } from './geom.ts';
+import type { OsmIndex, OsmWay } from './osm.ts';
 import { collectPlatforms, fitPlatform } from './platforms.ts';
 import type { RouteStation } from './stations.ts';
 
 const STEP_M = 1;
-const DENSE_STEP_M = 0.25;
-/**
- * Smoothing of the OSM centreline. OSM nodes scatter by a few decimetres,
- * which shows up as fake 100 m curves between nodes. A 10 m Gaussian removes
- * that and moves a 350 m curve inwards by only ~0.14 m (sigma² / 2R).
- */
-const SMOOTH_SIGMA_M = 10;
 /** Platforms closer than this (outline to centreline) count as "at our track". */
 const ADJACENT_MAX_M = 3;
 /** Other platforms are kept as context (grey boxes) up to this distance. */
@@ -42,6 +35,22 @@ export interface BuildOptions {
   osmBase: string | null;
 }
 
+/** The longest run of chained member ways of a route relation inside the corridor. */
+export function relationTrack(idx: OsmIndex, relationId: number): { memberWays: OsmWay[]; chains: Chain[]; chain: Chain } {
+  const rel = idx.relations.get(relationId);
+  if (!rel?.members) throw new Error(`relation ${relationId} with members not in data`);
+  const memberWays = rel.members
+    .filter((m) => m.type === 'way' && idx.ways.has(m.ref))
+    .map((m) => idx.ways.get(m.ref)!);
+  const chains = chainWays(memberWays);
+  const chain = chains.reduce<Chain | undefined>(
+    (best, c) => (!best || c.nodes.length > best.nodes.length ? c : best),
+    undefined,
+  );
+  if (!chain) throw new Error('no member ways of the route relation in the corridor');
+  return { memberWays, chains, chain };
+}
+
 export function buildRoute(idx: OsmIndex, opt: BuildOptions): { route: RouteData; report: string[] } {
   const report: string[] = [];
   const rel = idx.relations.get(opt.relationId);
@@ -52,38 +61,25 @@ export function buildRoute(idx: OsmIndex, opt: BuildOptions): { route: RouteData
   };
 
   // 1. Chain the member ways present in the corridor; keep the longest run.
-  const memberWays = rel.members
-    .filter((m) => m.type === 'way' && idx.ways.has(m.ref))
-    .map((m) => idx.ways.get(m.ref)!);
-  const chains = chainWays(memberWays);
-  const chain = chains.reduce<Chain | undefined>(
-    (best, c) => (!best || c.nodes.length > best.nodes.length ? c : best),
-    undefined,
-  );
-  if (!chain) throw new Error('no member ways of the route relation in the corridor');
+  const { memberWays, chains, chain } = relationTrack(idx, opt.relationId);
   report.push(`relation ${rel.id} "${rel.tags?.['name:en'] ?? rel.tags?.name}": ` +
     `${memberWays.length} ways in corridor → ${chains.length} chain(s), using ${chain.spans.length} ways`);
 
-  // 2. Centreline: spline through all OSM nodes, then Gaussian smoothing to
-  //    remove node jitter (decimetres in OSM), then 1 m samples. All s values
-  //    are measured by projecting the OSM nodes onto the final line.
+  // 2. Centreline: straights, transition curves and arcs fitted to the OSM
+  //    nodes, sampled every metre. All s values are measured by projecting
+  //    the OSM nodes onto this line.
   const nodePts = chain.nodes.map((id) => {
     const p = toP2(id);
     if (!p) throw new Error(`node ${id} missing`);
     return p;
   });
-  const dense = catmullRomDensify(nodePts, DENSE_STEP_M);
-  const spline = resample(dense.points, STEP_M).points;
-  const { points, length } = resample(gaussianSmooth(spline, SMOOTH_SIGMA_M / STEP_M), STEP_M);
+  const fit = fitAlignment(nodePts);
+  const length = chainLength(fit.chain);
+  const points = sampleChain(fit.chain, STEP_M);
   const cum = cumulativeLengths(points);
-  const nodeFits = nodePts.map((p) => projectOnPolyline(points, cum, p));
-  const sAtNode = nodeFits.map((f) => f.s);
-  const devs = nodeFits.map((f) => Math.abs(f.offset));
+  const sAtNode = nodePts.map((p) => projectOnPolyline(points, cum, p).s);
   report.push(`track: ${length.toFixed(1)} m, ${chain.nodes.length} OSM nodes → ${points.length} samples`);
-  report.push(
-    `  distance of OSM nodes from the centreline: max ${Math.max(...devs).toFixed(2)} m, ` +
-      `mean ${(devs.reduce((a, b) => a + b, 0) / devs.length).toFixed(2)} m (smoothing sigma ${SMOOTH_SIGMA_M} m)`,
-  );
+  report.push(...fit.log.map((l) => `  ${l}`), ...curveReport(fit.chain));
   report.push(`  ${radiusReport(points, cum, length)}`);
 
   // 3. Way spans with the tags needed later (height profile, speed limits).
@@ -159,8 +155,20 @@ export function buildRoute(idx: OsmIndex, opt: BuildOptions): { route: RouteData
     );
   }
 
+  // 7. Is the track between neighbouring stations straight?
+  for (let k = 1; k < stations.length; k++) {
+    const a = stations[k - 1]!;
+    const b = stations[k]!;
+    const inBetween = alignmentElements(fit.chain).filter((e) => e.kind === 'arc' && e.s0 > a.stopS && e.s0 < b.stopS);
+    const dev = straightLineDeviation(points, STEP_M, a.stopS, b.stopS);
+    report.push(
+      `${a.nameEn} → ${b.nameEn} (${(b.stopS - a.stopS).toFixed(0)} m): ${inBetween.length} curves; ` +
+        `one straight line from stop to stop would be up to ${dev.toFixed(1)} m off the track`,
+    );
+  }
+
   const route: RouteData = {
-    version: 1,
+    version: 2,
     id: opt.id,
     origin: { lat: ORIGIN.lat, lon: ORIGIN.lon },
     source: { osmBase: opt.osmBase, relation: rel.id, license: 'ODbL 1.0 – © OpenStreetMap contributors' },
@@ -168,6 +176,12 @@ export function buildRoute(idx: OsmIndex, opt: BuildOptions): { route: RouteData
     length: round3(length),
     x: points.map((p) => round3(p.x)),
     z: points.map((p) => round3(p.z)),
+    alignment: {
+      toleranceM: ALIGNMENT_TOLERANCE_M,
+      maxDeviationM: round3(maxAbs(fit.nodeOffsets)),
+      rmsDeviationM: round3(rms(fit.nodeOffsets)),
+      elements: alignmentElements(fit.chain),
+    },
     ways,
     stops,
     stations,
