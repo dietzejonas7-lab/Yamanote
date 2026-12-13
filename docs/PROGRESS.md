@@ -4,7 +4,7 @@ Sitzungsstart: diese Datei zuerst lesen. Sitzungsende: aktualisieren.
 
 ## Stand
 
-Phase 1, Schritt 5 (Fahrphysik) fertig – siehe `docs/PHASE1.md`.
+Phase 1, Schritt 6 (Fahrschalter + HUD) fertig – siehe `docs/PHASE1.md`.
 Läuft auf dem Handy: GitHub Pages aktiv, 60 fps bei DPR 2 im Vollbild (Nutzertest, Schritt 1).
 
 ## Fertig
@@ -68,15 +68,21 @@ Läuft auf dem Handy: GitHub Pages aktiv, 60 fps bei DPR 2 im Vollbild (Nutzerte
   Bremsstufen linear, Fahrwiderstand A + C·v², Steigung als Parameter (noch 0, kein Höhenprofil),
   Zugkraft/Bremse folgen der Stufe mit 0,5 s Verzögerung, kein Zurückrollen.
   Platzhalter: `e235-traction`, `e235-brake`, `control-response`, `running-resistance`, `train-load`.
-- Demo-Autopilot (bis der Fahrschalter kommt, GAMEPLAY): `src/sim/autoDriver.ts` (P5 bis 80 km/h,
-  Ausrollen, Bremsstufe nach benötigter Verzögerung mit Hysterese, hält auf ~3 cm genau),
-  `src/sim/demoRun.ts` (5 s Halt in Tokyo, Kanda, Akihabara je 20 s, dann wieder Tokyo).
-  Startet erst nach dem Antippen. Debug-HUD zeigt km/h, km/h/s, Stufe, Abstand zum Halt / Abfahrt in.
-
+- Fahrschalter + HUD (Schritt 6): `src/sim/drive.ts` (Fahrt: Zug, Halte, Hebel oder Autopilot),
+  `src/sim/stopTracker.ts` (nächster Halt; Halt gilt, wenn der Zug ±5 m am Haltepunkt steht –
+  GAMEPLAY, Schritt 7 legt die echte Toleranz fest; vorbeigefahren = „überfahren“),
+  `src/sim/autopilot.ts` + `autoDriver.ts` (Autopilot mit 15 s Haltezeit, hält auf ~3 cm).
+  UI in `src/ui/driverHud.ts` (+ `.css`): Einhebel-Fahrschalter `masterController.ts` (oben EB,
+  B7…B1, N, P1…P5 unten; Ziehen relativ Stufe für Stufe, Vibration je Stufe, ↑/↓ am PC),
+  Tacho `speedometer.ts` (SVG 0–120 km/h, rote Marke ab 90), Haltanzeige `stopPanel.ts`
+  (Name ja/en, Entfernung, unter 10 m in cm, nach dem Halt „x m zu kurz/zu weit“),
+  AUTO-Knopf (Hebel anfassen übernimmt). Layouts per CSS-Media-Query Hoch/Quer.
+  Einstellungen: „Neu starten in Tokyo“. URL `?auto` startet mit Autopilot.
+  Debug-HUD nur noch fps, DPR, Auflösung, s, Beschleunigung.
 ## Als Nächstes
 
-- Phase 1, Schritt 6: Einhebel-Fahrschalter als Touch-Bedienelement + HUD (Tacho, Stufe,
-  Entfernung zum Halt), je ein Layout für Hoch- und Querformat. Autopilot danach nur noch als Option.
+- Phase 1, Schritt 7: Bahnsteige als Grauboxen (OSM-Umrisse), echte Halteposition je Bahnhof
+  (`stop-marker-11`), Haltegenauigkeit in cm, Türen/Haltezeit vereinfacht (GAMEPLAY).
 
 ## Offene Probleme
 
