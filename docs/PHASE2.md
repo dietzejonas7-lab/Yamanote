@@ -46,9 +46,10 @@ Vorher mit `npm run thumbs` verkleinern; nur die Verkleinerungen ansehen.
    `e235-kuha.glb` (クハE235, Wagen 11, führt den Innenring) und `e235-moha.glb` (モハE235 mit
    gesenktem Stromabnehmer). Querschnitt mit senkrechter Seitenwand, Rundung und Dachbogen;
    Fenster und Türen als echte Öffnungen mit zurückgesetztem Glas und Laibung; grüne Türblätter
-   mit Fenstern, grüne Felder über den Türen; Front mit gerundeter Ecke, grüner Maske, schwarzem
-   Band, Frontscheibe, Scheinwerfern, Zielanzeige (Platzhalter-Leuchtband), Punktraster als echte
-   Geometrie, Lippe, Schürze, Kupplung, Wischer; Drehgestelle, Unterflurkästen, Klimagerät,
+   mit Fenstern, grüne Felder über den Türen; Front nach den Fotos des Nutzers (U1, U2): grüne
+   Maske bündig mit den Seiten, schwarzes Band mit Frontscheibe, Trennleiste, Scheinwerfern,
+   Zielanzeige (grüne Leiste, Text folgt in Schritt 7), Halbton-Punktraster in 16 versetzten Reihen,
+   Kinn, Schürze mit Kupplung, Wischer, Antennen; Drehgestelle, Unterflurkästen, Klimagerät,
    Faltenbalg. Maße aus den Textquellen und, wo keine Quelle ein Maß nennt, perspektivisch auf
    den freien Fotos abgemessen (≈, `docs/E235_DIMENSIONS.md`). Modellansicht mit Wagenauswahl
    und Nahansichten vorn/hinten.

@@ -20,6 +20,7 @@ Stand: 13.12.2026.
 | W231 | Wikipedia (ja) „JR東日本E231系電車“, Abschnitt 500番台 (Yamanote-Vorgänger), gelesen 13.12.2026 |
 | NS | newswitch.jp/p/15994: „停止位置の誤差許容範囲 ±35センチ“ (Yamanote, Bahnsteigtüren) |
 | C1–C4 | Fotos auf Wikimedia Commons, siehe unten. Nur angesehen, **nicht** im Repo und nicht im Spiel |
+| U1, U2 | Zwei Fotos der Front, vom Nutzer am 13.12.2026 im Chat geschickt (U1 schräg von vorn, U2 fast gerade von vorn mit Teleobjektiv, Zugnummer 1115G). Nur angesehen und ausgemessen, nicht im Repo |
 
 ## Wagenkasten
 
@@ -138,7 +139,10 @@ Verfahren: In C2 und C4 (Seitenansichten, leicht schräg) wird entlang des Wagen
 Abbildung an die Türmitten angepasst (bekannter Abstand 4 940 mm; Rest der Anpassung ≤ 2 px, die
 vorhergesagten Wagenenden treffen auf 2 px). Höhen über den Fluchtpunkt der waagerechten Kanten,
 Maßstab aus der Fußbodenhöhe 1 130 mm an der Türschwelle. C3 (Front fast gerade von vorn):
-Maßstab aus Dachhöhe 3 620 mm und Schwelle. Im Code: `src/sim/e235Body.ts`, `e235Side.ts`,
+Maßstab aus Dachhöhe 3 620 mm und Schwelle; die daraus abgeleitete Frontbreite 2,77 m war falsch
+(siehe U2). U2 (Teleobjektiv, fast verzerrungsfrei, um 2,46° gerade gedreht): waagerecht Maßstab aus
+der Breite der grünen Front = 2,95 m (U1 zeigt sie bündig mit den Seiten), senkrecht aus Dach 3,62 m
+und Kupplungsmitte 0,88 m; beide Maßstäbe stimmen auf 0,3 % überein (160,7 / 161,2 px/m). Im Code: `src/sim/e235Body.ts`, `e235Side.ts`,
 `e235Front.ts`, `e235Equipment.ts`, jeweils mit `PLACEHOLDER(<id>)`.
 
 | Teil | Maß | ID |
@@ -148,8 +152,8 @@ Maßstab aus Dachhöhe 3 620 mm und Schwelle. Im Code: `src/sim/e235Body.ts`, `e
 | Grünes Feld über der Tür | 1,30 m breit, 3,03–3,31 m | `e235-side-layout` |
 | Fenster Mittelwagen | 1,90–2,86 m hoch; zwischen den Türen 2,08 m breit, mittig; Endfenster 0,17–0,93 m vom Wagenende | `e235-side-layout` |
 | Steuerwagen (ab Front) | Grün greift 0,17 m um die Ecke; Führerstand-Seitenfenster 0,33–1,17 m, 2,35–2,97 m hoch; Führerstandstür 1,20–1,98 m, 1,14–2,97 m, Fenster 2,09–2,83 m; schmales Fenster 5,30–6,05 m; Fenster zwischen den Türen 2,04 m | `e235-side-layout` |
-| Front | Frontfläche 2,77 m breit (Wagen 2,95 m), obere Ecken R ≈ 0,36 m; grüner Rand oben 0,105 m, seitlich 0,06 m; schwarzes Band bis 2,04 m; Frontscheibe 2,235–3,22 m; Zielanzeige 1,05 × 0,15 m bei 3,28–3,43 m; Scheinwerfer Mitte 3,37 m, ±0,89 m, ≈ 0,13 m breit; Punktraster 2,04–1,50 m; Lippe 1,29–1,40 m; Grün bis 1,08 m; Schürze bis 0,45 m, unten 2,50 m breit | `e235-front-geometry` |
-| Kupplung | gemessen ≈ 1,0 m, unsicher (sitzt zurückgesetzt); Platzhalter 0,88 m | `e235-front-geometry` |
+| Front (U2, ersetzt die Werte aus C3) | Maske bündig mit den Seiten, so breit wie der Wagen (2,95 m), Grün ab 0,17 m vor dem Ende; obere Ecken R ≈ 0,36 m, untere R ≈ 0,2 m, Unterkante 1,05 m; grüner Rand seitlich 0,078 m, oben 0,068 m; schwarzes Band (Ecken R 0,30 m) bis zum Punktraster; Frontscheibe 2,195–3,236 m (Trennleiste); Zielanzeige ≈ 1,12 × 0,17 m bei 3,28–3,45 m, grüne Leiste 1,08 m bei 3,30 m; Scheinwerfer Mitte 3,405 m, ±0,944 m, 0,155 × 0,09 m; Punktraster 16 versetzte Reihen 1,937–1,462 m, Raster 0,0585 m (oben grüne Punkte auf Schwarz, unten schwarze auf Grün); Frontfläche bis 1,352 m (Ecken R ≈ 0,22 m), darunter Kinn bis 1,05 m; zwei Wischer, beide nach −x geparkt; Schürze bis 0,22 m, unten 2,68 m breit, Ausschnitt für die Kupplung; Kupplungskopf 0,45 × 0,29 m | `e235-front-geometry` |
+| Kupplung | Mitte 0,88 m angenommen (üblicher JR-Wert, Maßstab für U2); C3 ergab ≈ 1,0 m | `e235-front-geometry` |
 | Klimagerät | ≈ 5,06 m lang, in C2 ≈ 1,6 m außermittig (Richtung unklar, im Modell mittig); Höhe wie AU726A des E233 (4 016,5 mm) | `e235-roof-equipment` |
 | Drehgestelle | Drehzapfenabstand in C4 ≈ 13,3 m (dunkles Foto, unsicher → 13,8 m bleibt), Achsabstand ≈ 2,0–2,1 m | `bogie-spacing`, `e235-bogie` |
 

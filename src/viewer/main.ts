@@ -25,6 +25,13 @@ declare global {
 
 /** Viewer camera choice (not a real-world value). */
 const FOV_DEG = 40;
+/**
+ * The scaffold lights of src/render/scene.ts leave vertical surfaces at about
+ * a third of their colour (three.js divides by π since r155). The viewer
+ * brightens the picture so the model shows its colours; the game's lighting
+ * is redone in phase 6. Viewer choice, not a real-world value.
+ */
+const EXPOSURE = 2.4;
 function toolbar(items: [string, string][], onClick: (key: string) => void): HTMLDivElement {
   const bar = document.createElement('div');
   bar.className = 'viewer-toolbar';
@@ -44,6 +51,7 @@ async function main(): Promise<void> {
   const container = document.getElementById('app')!;
   const ui = document.getElementById('viewer-ui')!;
   const { renderer, resize } = createRenderer(container);
+  renderer.toneMappingExposure = EXPOSURE;
   const scene = createScene();
   const camera = new PerspectiveCamera(FOV_DEG, 1, 0.1, 500);
   const controls = new OrbitControls(camera, renderer.domElement);

@@ -6,7 +6,7 @@
 import { BODY_END_GAP_M, BODY_LENGTH_CAB_CAR_M } from '../../src/sim/e235Body.ts';
 import { BOGIE_CENTRE_DISTANCE_M, CAR_LENGTH_M } from '../../src/sim/e235.ts';
 import { CAB_SIDE_WINDOW, CREW_DOOR, CREW_DOOR_WINDOW, WINDOW_CORNER_M, cabCarSide, middleCarSide, type Opening, type SideLayout } from '../../src/sim/e235Side.ts';
-import { FRONT_CORNER_DEPTH_M } from '../../src/sim/e235Front.ts';
+import { MASK_DEPTH_M } from '../../src/sim/e235Front.ts';
 import type { Group } from 'three';
 import { addEnd, addRoof, addSides, openingOutline, type SideOpenings } from './body.ts';
 import { addBogie } from './bogie.ts';
@@ -58,7 +58,7 @@ export function buildCabCar(): Group {
   const parts = new Parts();
   const s = bodySection();
   const zFace = REAR_END_Z + BODY_LENGTH_CAB_CAR_M;
-  const zCorner = zFace - FRONT_CORNER_DEPTH_M;
+  const zCorner = zFace - MASK_DEPTH_M;
   const fromFront = (o: Opening): Opening => ({ ...o, u0: zFace - o.u1, u1: zFace - o.u0 });
   const side = openings(cabCarSide(), REAR_END_Z);
   side.windows.push(openingOutline(fromFront(CAB_SIDE_WINDOW), (z) => z, WINDOW_CORNER_M));

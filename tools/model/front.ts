@@ -1,127 +1,150 @@
 /**
- * Cab front of the E235 (photo C3): rounded corner from the car side to the
- * flat front face, green mask with black band, windscreen, lamps,
- * destination LED, halftone dots, lip, skirt and coupler.
+ * Cab front of the E235 (photos U1, U2): green mask flush with the car sides,
+ * turning from the body section into the rounder front outline; black band
+ * with windscreen, upper glass, lamps and destination LED; halftone, chin,
+ * skirt with the coupler, wipers, radio antennas.
  */
-import { BufferGeometry, Float32BufferAttribute } from 'three';
 import * as F from '../../src/sim/e235Front.ts';
+import { ROOF_FILLET_M } from '../../src/sim/e235Body.ts';
 import { cap, loft, prism, roundedRect, type Ring } from './loft.ts';
+import { halftone, HALFTONE_BLACK_BOTTOM_M } from './halftone.ts';
+import { archedOutline, inset, rect4 } from './outline.ts';
 import type { Parts } from './parts.ts';
-import { E235_SECTION, bodySection, type BodySection, type Pt } from './profile.ts';
-import { beam, boxFromTo } from './shapes.ts';
+import type { BodySection, Pt } from './profile.ts';
+import { beam, boxFromTo, cylinderY } from './shapes.ts';
 
-const CORNER_STEPS = 6;
 const LAYER_M = 0.005;
-// PLACEHOLDER(e235-front-geometry): skirt depth, wiper position (photo: two
-// wipers parked along the lower windscreen edge, rising towards the sides).
-const SKIRT_BACK_M = 0.3;
-const WIPER_LENGTH_M = 0.7;
-
-/** Section with the same roof circle as the body, narrower and more rounded. */
-function innerSection(halfWidth: number, crown: number, bottom: number, fillet: number): BodySection {
-  const body = E235_SECTION;
-  const rise = body.crown - body.edge;
-  const radius = (body.halfWidth ** 2 + rise * rise) / (2 * rise);
-  const cy = crown - radius;
-  const edge = cy + Math.sqrt(radius * radius - halfWidth * halfWidth);
-  return bodySection({ ...body, halfWidth, crown, bottom, edge, fillet });
-}
+const EDGE_STEPS = 4;
+const MORPH_STEPS = 6;
+// PLACEHOLDER(e235-front-geometry): how far the skirt sits behind the face,
+// the chin profile (depth → inset of the outline).
+const SKIRT_BACK_M = 0.1;
+const CHIN: [number, number, number, number][] = [
+  // depth, top, bottom, side inset
+  [0, F.FACE_BOTTOM_M, F.MASK_BOTTOM_M, 0],
+  [0.045, F.FACE_BOTTOM_M - 0.025, F.MASK_BOTTOM_M + 0.01, 0.01],
+  [0.07, F.FACE_BOTTOM_M - 0.06, F.MASK_BOTTOM_M + 0.03, 0.025],
+  [F.CHIN_DEPTH_M, F.FACE_BOTTOM_M - 0.1, F.MASK_BOTTOM_M + 0.07, 0.04],
+];
 
 function lerp(a: Pt[], b: Pt[], t: number): Pt[] {
   return a.map(([x, y], i): Pt => [x + (b[i]![0] - x) * t, y + (b[i]![1] - y) * t]);
 }
 
-/** Halftone: square dots shrinking from full (top) to nothing (bottom). */
-function halftone(halfWidth: number, z: number): BufferGeometry {
-  const pitch = F.GRADIENT_DOT_PITCH_M;
-  const rows = Math.round((F.GRADIENT_TOP_M - F.GRADIENT_BOTTOM_M) / pitch);
-  const cols = Math.round((2 * halfWidth) / pitch);
-  const px = (2 * halfWidth) / cols;
-  const pos: number[] = [];
-  const index: number[] = [];
-  for (let r = 0; r < rows; r++) {
-    const size = pitch * Math.sqrt(1 - (r + 0.5) / rows);
-    const y = F.GRADIENT_TOP_M - (r + 0.5) * pitch;
-    for (let c = 0; c < cols; c++) {
-      const x = -halfWidth + (c + 0.5) * px;
-      const h = size / 2;
-      const i = pos.length / 3;
-      pos.push(x - h, y - h, z, x + h, y - h, z, x + h, y + h, z, x - h, y + h, z);
-      index.push(i, i + 1, i + 2, i, i + 2, i + 3);
-    }
-  }
-  const g = new BufferGeometry();
-  g.setAttribute('position', new Float32BufferAttribute(pos, 3));
-  g.setIndex(index);
-  g.computeVertexNormals();
-  return g;
-}
-
-/** The front from the end of the flat car side (zStart) to the face at zFace. */
-export function addFront(parts: Parts, body: BodySection, zStart: number, zFace: number): void {
-  const hw = F.FRONT_FACE_WIDTH_M / 2;
-  const face = innerSection(hw, E235_SECTION.crown, E235_SECTION.bottom, F.FRONT_TOP_CORNER_M);
+/**
+ * Green end of the car: from the body section at zBody the outline turns
+ * (quarter ellipse) into the front outline, then the edge rounds off.
+ */
+function mask(parts: Parts, body: BodySection, front: Pt[], zBody: number, zFace: number): void {
+  const w = body.closed[1]![0];
+  // Same point count as the front outline: lower corners with a tiny radius.
+  const section = archedOutline(w, body.heightAt(0), body.closed[0]![1], ROOF_FILLET_M, 0.001);
+  const r = F.MASK_EDGE_RADIUS_M;
+  const zEdge = zFace - r;
   const rings: Ring[] = [];
-  for (let i = 0; i <= CORNER_STEPS; i++) {
-    const phi = ((Math.PI / 2) * i) / CORNER_STEPS;
-    rings.push({ pts: lerp(body.closed, face.closed, 1 - Math.cos(phi)), z: zStart + (zFace - zStart) * Math.sin(phi) });
+  for (let i = 0; i <= MORPH_STEPS; i++) {
+    const phi = ((Math.PI / 2) * i) / MORPH_STEPS;
+    rings.push({ pts: lerp(section, front, 1 - Math.cos(phi)), z: zBody + (zEdge - zBody) * Math.sin(phi) });
+  }
+  for (let i = 1; i <= EDGE_STEPS; i++) {
+    const phi = ((Math.PI / 2) * i) / EDGE_STEPS;
+    rings.push({ pts: inset(front, r * (1 - Math.cos(phi))), z: zEdge + r * Math.sin(phi) });
   }
   parts.add('green', loft(rings), 'green');
-  parts.add('green', cap(face.closed, zFace, 1), 'green');
+  parts.add('green', cap(inset(front, r), zFace, 1), 'green');
+}
 
-  // Black band, inset by the green border; windscreen, LED, lamps on it.
-  const bw = hw - F.FRONT_BORDER_SIDE_M;
-  const band = innerSection(bw, E235_SECTION.crown - F.FRONT_BORDER_TOP_M, F.BLACK_BAND_BOTTOM_M, F.FRONT_TOP_CORNER_M - F.FRONT_BORDER_SIDE_M);
-  parts.add('black', cap(band.closed, zFace + LAYER_M, 1), 'black');
-  const ws = roundedRect(0, (F.WINDSCREEN_BOTTOM_M + F.WINDSCREEN_TOP_M) / 2, 2 * (bw - 0.04), F.WINDSCREEN_TOP_M - F.WINDSCREEN_BOTTOM_M, 0.05);
-  parts.add('glass', cap(ws, zFace + 2 * LAYER_M, 1), 'glass');
-  const led = roundedRect(0, (F.FRONT_LED_BOTTOM_M + F.FRONT_LED_TOP_M) / 2, F.FRONT_LED_WIDTH_M, F.FRONT_LED_TOP_M - F.FRONT_LED_BOTTOM_M, 0.015);
-  parts.add('led', cap(led, zFace + 2 * LAYER_M, 1), 'led');
-  const ledBand = roundedRect(0, (F.FRONT_LED_BOTTOM_M + F.FRONT_LED_TOP_M) / 2, 0.82 * F.FRONT_LED_WIDTH_M, 0.5 * (F.FRONT_LED_TOP_M - F.FRONT_LED_BOTTOM_M), 0);
-  parts.add('ledBand', cap(ledBand, zFace + 3 * LAYER_M, 1), 'ledBand');
+function chin(parts: Parts, hw: number, zFace: number): void {
+  const base = F.MASK_EDGE_RADIUS_M;
+  const rings: Ring[] = CHIN.map(([depth, top, bottom, side]) => ({
+    pts: rect4(
+      -hw + base + side,
+      hw - base - side,
+      bottom,
+      top,
+      Math.max(0.02, F.MASK_BOTTOM_CORNER_M - side),
+      Math.max(0.02, F.FACE_BOTTOM_CORNER_M - side),
+    ),
+    z: zFace + depth,
+  }));
+  parts.add('green', loft(rings), 'green');
+  parts.add('green', cap(rings[rings.length - 1]!.pts, rings[rings.length - 1]!.z, 1), 'green');
+}
+
+function band(parts: Parts, hw: number, crown: number, zFace: number): void {
+  const b = hw - F.MASK_BORDER_SIDE_M;
+  const top = crown - F.MASK_BORDER_TOP_M;
+  parts.add('black', cap(archedOutline(b, top, HALFTONE_BLACK_BOTTOM_M, F.BAND_CORNER_M), zFace + LAYER_M, 1), 'black');
+  const g = b - 0.02;
+  const z2 = zFace + 2 * LAYER_M;
+  parts.add('glass', cap(archedOutline(g, top - 0.02, F.DIVIDER_M + 0.008, F.BAND_CORNER_M - 0.02), z2, 1), 'glass');
+  parts.add('glass', cap(roundedRect(0, (F.WINDSCREEN_BOTTOM_M + F.DIVIDER_M) / 2, 2 * g, F.DIVIDER_M - F.WINDSCREEN_BOTTOM_M - 0.014, 0.03), z2, 1), 'glass');
+  const z3 = zFace + 3 * LAYER_M;
+  for (const y of [F.DIVIDER_M, F.WINDSCREEN_BOTTOM_M]) {
+    parts.add('stainless', cap(roundedRect(0, y, 2 * (b - 0.01), 0.014, 0), z3, 1), 'frame');
+  }
+  const led = roundedRect(0, (F.FRONT_LED_BOTTOM_M + F.FRONT_LED_TOP_M) / 2, F.FRONT_LED_WIDTH_M, F.FRONT_LED_TOP_M - F.FRONT_LED_BOTTOM_M, 0.01);
+  parts.add('led', cap(led, z3, 1), 'led');
+  parts.add('ledBand', cap(roundedRect(0, F.FRONT_LED_BAR_M, F.FRONT_LED_BAR_WIDTH_M, 0.012, 0), zFace + 4 * LAYER_M, 1), 'ledBand');
   for (const sx of [-1, 1]) {
-    const lamp = roundedRect(sx * F.LAMP_OFFSET_M, F.LAMP_CENTRE_M, F.LAMP_WIDTH_M, F.LAMP_HEIGHT_M, 0.02);
-    parts.add('lamp', cap(lamp, zFace + 3 * LAYER_M, 1), 'lamp');
-    const inner = sx * 0.25;
-    const outer = sx * (0.25 + WIPER_LENGTH_M);
-    parts.add('black', beam([inner, F.WINDSCREEN_BOTTOM_M + 0.04, zFace + 0.02], [outer, F.WINDSCREEN_BOTTOM_M + 0.12, zFace + 0.02], 0.02, 0.02), 'black');
+    const lamp = roundedRect(sx * F.LAMP_OFFSET_M, F.LAMP_CENTRE_M, F.LAMP_WIDTH_M, F.LAMP_HEIGHT_M, 0.015);
+    parts.add('lamp', cap(lamp, zFace + 4 * LAYER_M, 1), 'lamp');
   }
-  parts.add('black', halftone(bw, zFace + LAYER_M), 'black');
-
-  // Lip at the lower edge of the mask, black strip below it.
-  const lip: Pt[] = [
-    [0, F.SKIRT_TOP_M],
-    [F.CHIN_DEPTH_M, F.SKIRT_TOP_M],
-    [F.CHIN_DEPTH_M, F.CHIN_BOTTOM_M],
-    [0, F.CHIN_TOP_M],
-  ];
-  for (const g of prism(lip, -(hw - 0.02), hw - 0.02)) {
-    g.rotateY(-Math.PI / 2);
-    g.translate(0, 0, zFace);
-    parts.add('green', g, 'green');
+  for (const [[px, py], [tx, ty]] of F.WIPER_ARMS) {
+    parts.add('wheel', beam([px, py, zFace + 0.02], [tx, ty, zFace + 0.02], 0.022, 0.015), 'wiper');
+    parts.add('wheel', beam([tx - 0.35, ty + 0.005, zFace + 0.03], [tx + 0.35, ty + 0.005, zFace + 0.03], 0.012, 0.02), 'wiper');
   }
-  const strip = roundedRect(0, (E235_SECTION.bottom + F.SKIRT_TOP_M) / 2, 2 * hw, F.SKIRT_TOP_M - E235_SECTION.bottom, 0);
-  parts.add('black', cap(strip, zFace + LAYER_M, 1), 'black');
+  const dots = halftone(b, zFace + LAYER_M, zFace + 2 * LAYER_M);
+  parts.add('black', dots.black, 'black');
+  parts.add('green', dots.green, 'green');
+}
 
-  // Skirt: recessed plate down to the bumper, bumper, coupler.
+function skirt(parts: Parts, hw: number, zFace: number): void {
+  const top = F.MASK_BOTTOM_M - 0.01;
   const sb = F.SKIRT_BOTTOM_WIDTH_M / 2;
-  const plate: Pt[] = [
-    [-sb, F.SKIRT_BOTTOM_M],
-    [sb, F.SKIRT_BOTTOM_M],
-    [hw, E235_SECTION.bottom],
-    [-hw, E235_SECTION.bottom],
+  const c = F.SKIRT_CHAMFER_M;
+  const [cx, cy] = F.SKIRT_CUT_SIDE;
+  const [bx, by] = F.SKIRT_CUT_BOTTOM;
+  const st = hw - 0.06;
+  const outline: Pt[] = [
+    [-sb + c, F.SKIRT_BOTTOM_M],
+    [sb - c, F.SKIRT_BOTTOM_M],
+    [sb, F.SKIRT_BOTTOM_M + c],
+    [st, top],
+    [cx, top],
+    [cx, cy],
+    [bx, by],
+    [-bx, by],
+    [-cx, cy],
+    [-cx, top],
+    [-st, top],
+    [-sb, F.SKIRT_BOTTOM_M + c],
   ];
-  parts.add('black', prism(plate, zFace - SKIRT_BACK_M, zFace - SKIRT_BACK_M + 0.08), 'black');
-  const bumperTop = F.SKIRT_BOTTOM_M + 0.27;
-  const bt = sb + ((hw - sb) * (bumperTop - F.SKIRT_BOTTOM_M)) / (E235_SECTION.bottom - F.SKIRT_BOTTOM_M);
-  const bumper: Pt[] = [
-    [-sb, F.SKIRT_BOTTOM_M],
-    [sb, F.SKIRT_BOTTOM_M],
-    [bt, bumperTop],
-    [-bt, bumperTop],
-  ];
-  parts.add('underfloor', prism(bumper, zFace - SKIRT_BACK_M, zFace + 0.03), 'underfloor');
+  const z1 = zFace - SKIRT_BACK_M;
+  parts.add('underfloor', prism(outline, z1 - 0.06, z1), 'underfloor');
+  // Dark recess behind the cut-out and under the mask.
+  parts.add('black', cap(roundedRect(0, (by + top) / 2, 2 * cx + 0.1, top - by, 0), zFace - 0.55, 1), 'black');
   const y = F.COUPLER_HEIGHT_M;
-  parts.add('bogie', boxFromTo(-0.08, y - 0.08, zFace - SKIRT_BACK_M, 0.08, y + 0.08, zFace - 0.05), 'bogie');
-  parts.add('bogie', boxFromTo(-0.16, y - 0.13, zFace - 0.08, 0.16, y + 0.13, zFace + 0.06), 'bogie');
+  parts.add('bogie', boxFromTo(-0.08, y - 0.08, zFace - 0.9, 0.08, y + 0.08, zFace - 0.15), 'bogie');
+  const w = F.COUPLER_HEAD_WIDTH_M / 2;
+  const h = F.COUPLER_HEAD_HEIGHT_M / 2;
+  parts.add('wheel', boxFromTo(-w, y - h, zFace - 0.16, w, y + h, zFace - 0.01), 'coupler');
+}
+
+// PLACEHOLDER(e235-roof-equipment): two radio antennas behind the mask
+// (photo U2: lateral place; height and distance from the front estimated).
+function antennas(parts: Parts, body: BodySection, zBody: number): void {
+  parts.add('black', cylinderY(0.05, body.heightAt(0.41) - 0.02, body.heightAt(0.41) + 0.26, 0.41, zBody - 0.9, 12), 'black');
+  parts.add('black', cylinderY(0.015, body.heightAt(0.55) - 0.02, body.heightAt(0.55) + 0.3, -0.55, zBody - 1.3, 8), 'black');
+}
+
+/** The front: end of the stainless body at zBody, front face at zFace. */
+export function addFront(parts: Parts, body: BodySection, zBody: number, zFace: number): void {
+  const hw = body.closed[1]![0];
+  const crown = body.heightAt(0);
+  mask(parts, body, archedOutline(hw, crown, F.MASK_BOTTOM_M, F.MASK_TOP_CORNER_M, F.MASK_BOTTOM_CORNER_M), zBody, zFace);
+  chin(parts, hw, zFace);
+  band(parts, hw, crown, zFace);
+  skirt(parts, hw, zFace);
+  antennas(parts, body, zBody);
 }

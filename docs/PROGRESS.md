@@ -119,11 +119,16 @@ Calls und 65–78 k Dreiecke je Bild.
   `src/sim/e235Body.ts`, `e235Side.ts`, `e235Front.ts`, `e235Equipment.ts`; fehlende Maße auf den
   freien Commons-Fotos perspektivisch abgemessen (≈, `docs/E235_DIMENSIONS.md`). Viewer: Wagenwahl
   Steuerwagen/Mittelwagen/Zwei Wagen, Ansichten Schräg/Seite/Vorn/Nah/Hinten, Bild über den Knöpfen
-  zentriert.
+  zentriert, Belichtung angehoben (das Gerüst-Licht lässt senkrechte Flächen bei ≈ 30 % ihrer Farbe).
+  Front danach nach zwei Fotos des Nutzers (U1, U2; nicht im Repo) neu ausgemessen und gebaut
+  (`tools/model/front.ts`, `outline.ts`, `halftone.ts`): Maske bündig, Frontbreite 2,95 m statt 2,77 m.
 
 ## Als Nächstes
 
-- Rückmeldung des Nutzers zum Detailmodell (Viewer auf dem Handy).
+- Rückmeldung des Nutzers zum Detailmodell (Viewer auf dem Handy). Klären, ob U1/U2 eigene Fotos
+  sind (dann nach `reference/e235/`).
+- Licht der Spielszene (`src/render/scene.ts`) ist für three r155+ zu dunkel (Intensitäten ohne π) –
+  spätestens mit dem Zug im Spiel anpassen.
 - Phase 2, Schritt 5b ohne Fotos möglich: übrige Wagentypen, LOD, ganzer Zug auf dem Gleis +
   Außenkamera (Schritt 6).
 - Schritt 3 Führerstand braucht eigene Fotos in `reference/e235/` (das einzige freie
