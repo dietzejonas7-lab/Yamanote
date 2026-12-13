@@ -4,15 +4,18 @@
  * stop positions are positions of the train front.
  */
 
-// GAMEPLAY: stop tolerance, door times and rating (the real values for the
-// Yamanote platform doors are not known; see OPEN_QUESTIONS stop-tolerance).
-export const STOP_TOLERANCE_M = 1.0;
+// Real stop accuracy at the Yamanote platform doors: ±350 mm (car door
+// 1300 mm, platform door 2000 mm; Wikipedia ja E231系 500番台, see
+// docs/E235_DIMENSIONS.md). Overshooting by more counts as a missed stop
+// (GAMEPLAY: no reversing back to the stop).
+export const STOP_TOLERANCE_M = 0.35;
+// GAMEPLAY: door times and rating steps (see OPEN_QUESTIONS stop-tolerance).
 export const DOOR_OPEN_DELAY_S = 2;
 export const DWELL_S = 15;
 export const DOOR_CLOSE_S = 4;
 const RATINGS: [number, string][] = [
   [0.1, 'Perfekt'],
-  [0.35, 'Gut'],
+  [0.2, 'Gut'],
   [STOP_TOLERANCE_M, 'OK'],
 ];
 

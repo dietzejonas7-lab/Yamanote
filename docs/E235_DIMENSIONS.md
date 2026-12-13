@@ -110,7 +110,7 @@ Für die 0er sind eigene Fotos nötig.
 | Größe | Wert | Status | Quelle |
 |-------|------|--------|--------|
 | Erlaubte Halteabweichung (TASC, Yamanote) | ±350 mm | ✅ | W231 (Türweite 1 300 mm, Bahnsteigtür 2 000 mm), NS |
-| Im Spiel | ±1,0 m (GAMEPLAY, `STOP_TOLERANCE_M`) | – | `stop-tolerance` |
+| Im Spiel | ±0,35 m (`STOP_TOLERANCE_M`); Bewertungsstufen GAMEPLAY | – | `stop-tolerance` |
 
 ## Fotos (Wikimedia Commons, nur als Sichtreferenz)
 

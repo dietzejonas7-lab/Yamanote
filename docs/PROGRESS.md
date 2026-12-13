@@ -91,7 +91,7 @@ Calls und 65–78 k Dreiecke je Bild.
   PLACEHOLDER), `src/world/platforms.ts` (Grauboxen als Extrusion, gelbe Haltetafel neben dem
   Führerplatz), `src/world/stopPositions.ts` (Zug mittig auf dem OSM-Bahnsteig, Spitze ≥ 5 m vor
   dem Ende: Tokyo 1622,1 · Kanda 2813,4 · Akihabara 3610,2). `src/sim/stopTracker.ts` jetzt mit
-  Phasen: Anfahrt → angekommen (±1,0 m) → Türen öffnen (2 s) → offen (15 s) → schließen (4 s) →
+  Phasen: Anfahrt → angekommen (±1,0 m, seit Phase 2 ±0,35 m) → Türen öffnen (2 s) → offen (15 s) → schließen (4 s) →
   „戸閉“ Abfahrt frei; Bewertung Perfekt/Gut/OK; mehr als 1 m vorbei = überfahren.
   Zugkraft gesperrt, solange die Türen nicht zu sind (`drive.ts`). Autopilot wartet auf „戸閉“.
 
@@ -105,13 +105,14 @@ Calls und 65–78 k Dreiecke je Bild.
   und freien Commons-Fotos (nur angesehen): Wagenkasten 19 570/19 500 mm, 2 950 × 3 620 mm,
   Fußboden 1 130 mm, Türen (Abstand 4 940 mm, Lage abgeleitet – prüfen), Front, Führerstand
   (Pult 1 410 mm, Anzeigen 50°), echte Haltegenauigkeit ±350 mm. `docs/OPEN_QUESTIONS.md` ergänzt.
+  Haltetoleranz im Spiel auf diese ±0,35 m umgestellt (Wunsch des Nutzers); Bewertung ≤ 10/20/35 cm
+  Perfekt/Gut/OK (GAMEPLAY), mehr als 35 cm vorbei = überfahren.
 
 ## Als Nächstes
 
 - Phase 2 (`docs/PHASE2.md`): Schritt 2 Modell-Pipeline (`.glb`-Generator mit `GLTFExporter`).
   Für Führerstand und LED-Anzeigen weiter eigene Fotos des Nutzers in `reference/e235/` nötig
   (das einzige freie Führerstandsfoto zeigt die E235-1000).
-- Entscheidung des Nutzers: Haltetoleranz im Spiel von ±1,0 m auf echte ±0,35 m umstellen?
 
 ## Offene Probleme
 
