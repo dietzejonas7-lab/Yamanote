@@ -41,9 +41,18 @@
   font-variant-numeric: tabular-nums;
 }
 
-.stop-panel[data-state='served'] .stop-dist {
+.stop-panel:not([data-state='approach']):not([data-state='done']) .stop-dist {
   font-size: 18px;
   color: var(--uguisu);
+}
+
+.stop-doors {
+  font-size: 14px;
+}
+
+.stop-panel[data-state='ready'] .stop-doors {
+  color: var(--brake);
+  font-weight: 600;
 }
 
 .stop-note {
@@ -52,6 +61,7 @@
 }
 
 .stop-dist:empty,
+.stop-doors:empty,
 .stop-note:empty {
   display: none;
 }

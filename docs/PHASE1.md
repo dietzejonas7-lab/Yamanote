@@ -38,14 +38,16 @@ Jeder Schritt = ein Pull Request mit Testhinweis fürs Handy.
    Bremsstufen, Fahrwiderstand, Neigung vorbereitet), Tests. Keine Three.js-Imports.
    Bis zum Fahrschalter fuhr ein Demo-Autopilot (`src/sim/autoDriver.ts`, heute über den AUTO-Knopf)
    Tokyo → Kanda → Akihabara und hielt auf wenige cm am OSM-Haltepunkt.
-6. **Fahrschalter + HUD** ✅ (dieser PR)
+6. **Fahrschalter + HUD** ✅ (PR #7)
    Einhebel-Fahrschalter als Touch-Bedienelement (EB, B7…B1, N, P1…P5 von oben nach unten,
    Ziehen wie am echten Hebel), Tacho, Stufe, Entfernung zum nächsten Halt (cm-genau unter 10 m),
    nächster Bahnhof – je ein Layout für Hoch- und Querformat. Autopilot per AUTO-Knopf,
    Neustart in den Einstellungen.
-7. **Bahnhöfe als Grauboxen + Halten**
-   Bahnsteige aus OSM als Grauboxen (echte Lage und Länge), Halteposition je Bahnhof,
-   Haltegenauigkeit in cm, Türen/Haltezeit vereinfacht (GAMEPLAY), Weiterfahrt zum nächsten Halt.
+7. **Bahnhöfe als Grauboxen + Halten** ✅ (dieser PR)
+   Bahnsteige an unserem Gleis aus OSM als Grauboxen (Umriss aus OSM, Kante auf festen Abstand
+   zur Gleismitte, PLACEHOLDER), Halteposition je Bahnhof (Zug mittig auf dem Bahnsteig, Spitze
+   mind. 5 m vor dem Ende) mit Haltetafel, Haltegenauigkeit in cm mit Bewertung, Türen und
+   Haltezeit vereinfacht (GAMEPLAY), Zugkraftsperre bei offenen Türen, Weiterfahrt zum nächsten Halt.
 8. **Abschluss Phase 1**
    Performance-Prüfung auf dem Handy, `npm run shot` mit festen Positionen, Credits-Screen
    („© OpenStreetMap contributors“), PROGRESS/OPEN_QUESTIONS aufräumen.
