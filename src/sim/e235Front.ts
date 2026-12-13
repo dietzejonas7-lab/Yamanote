@@ -26,7 +26,9 @@ export const MASK_BOTTOM_CORNER_M = 0.08;
 export const MASK_BOTTOM_M = 0.95;
 /** Cut-out in the lower edge of the mask around the coupler: half width, top. */
 export const COUPLER_NOTCH_HALF_WIDTH_M = 0.37;
-export const COUPLER_NOTCH_TOP_M = 1.097;
+export const COUPLER_NOTCH_TOP_M = 1.11;
+/** Small black slot in the mask above the coupler cut-out: half width, bottom, top. */
+export const SLOT: [number, number, number] = [0.085, 1.125, 1.147];
 /** Green border around the black band (sides, top), corner radius of the band. */
 export const MASK_BORDER_SIDE_M = 0.078;
 export const MASK_BORDER_TOP_M = 0.068;
@@ -69,7 +71,7 @@ export const GROOVE_WALL_M = 0.04;
 export const GROOVE_BOTTOM_M = 1.185;
 /** Lower edge of the groove: corner half axis across (up: it meets the panel corner). */
 export const GROOVE_CORNER_M = 0.34;
-export const GROOVE_DEPTH_M = 0.08;
+export const GROOVE_DEPTH_M = 0.05;
 
 /** Wipers, both parked to the −x side: pivot and tip of each arm (x, y). */
 export const WIPER_ARMS: [[number, number], [number, number]][] = [
@@ -83,13 +85,24 @@ export const WIPER_ARMS: [[number, number], [number, number]][] = [
   ],
 ];
 
-/** Skirt: lower edge, its width there, chamfer of the lower corners. */
-export const SKIRT_BOTTOM_M = 0.22;
-export const SKIRT_BOTTOM_WIDTH_M = 2.68;
-export const SKIRT_CHAMFER_M = 0.1;
-/** Cut-out for the coupler: edge at the sides (x, y), flat bottom (x, y). */
-export const SKIRT_CUT_SIDE: [number, number] = [0.6, 0.66];
-export const SKIRT_CUT_BOTTOM: [number, number] = [0.51, 0.48];
+/**
+ * Skirt (photo U2, brightened): a plate well below the mask, its top at
+ * 0.652 m, lower edge 0.217 m, lower corners rounded; in the middle cut out
+ * from the top around the coupler (sides chamfered). Between it and the
+ * mask the coupler, the hose couplings and a bar under the coupler are in
+ * view. Depth and the curve of the plate in plan view not measured.
+ */
+export const SKIRT_TOP_M = 0.652;
+export const SKIRT_BOTTOM_M = 0.217;
+export const SKIRT_HALF_WIDTH_M = 1.29;
+export const SKIRT_CORNER_M = 0.15;
+/** Cut-out: half width at the top, half width and height of its flat bottom. */
+export const SKIRT_CUT_TOP_HALF_M = 0.71;
+export const SKIRT_CUT_BOTTOM: [number, number] = [0.53, 0.483];
+/** Hose couplings left and right of the coupler: |x| from–to, bottom, top. */
+export const HOSE_COUPLINGS: [number, number, number, number] = [0.4, 0.56, 0.57, 0.93];
+/** Bar under the coupler: half width, bottom, top. */
+export const COUPLER_BAR: [number, number, number] = [0.56, 0.56, 0.65];
 /**
  * Coupler centre height: the usual JR value, used as the vertical scale of
  * photo U2 (not yet sourced for the E235); head width and height.

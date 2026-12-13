@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { frameView, parseView, viewDirection } from './views.ts';
+import { frameView, parseCamera, parseView, viewDirection } from './views.ts';
 
 const MIN: [number, number, number] = [-1.475, 0, -10];
 const MAX: [number, number, number] = [1.475, 4, 10];
@@ -31,5 +31,18 @@ describe('viewer views', () => {
     expect(detail.target[2]).toBeGreaterThan(7);
     expect(detail.distance).toBeLessThan(quarter.distance);
     expect(frameView(MIN, MAX, 'rear', 40, 0.5).target[2]).toBeLessThan(-7);
+  });
+});
+
+describe('free camera parameter', () => {
+  it('reads position, target and an optional field of view', () => {
+    expect(parseCamera('8,1.2,16,0,1.8,9.8')).toEqual({ position: [8, 1.2, 16], target: [0, 1.8, 9.8] });
+    expect(parseCamera('8,1.2,16,0,1.8,9.8,33')?.fov).toBe(33);
+  });
+
+  it('ignores missing or malformed values', () => {
+    expect(parseCamera(null)).toBeNull();
+    expect(parseCamera('1,2,3')).toBeNull();
+    expect(parseCamera('1,2,3,4,5,x')).toBeNull();
   });
 });

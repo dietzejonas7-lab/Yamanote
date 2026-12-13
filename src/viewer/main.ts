@@ -15,7 +15,7 @@ import { createScene } from '../render/scene.ts';
 import { loadModel } from '../train/trainModel.ts';
 import { SUBJECTS, parseSubject, subjectCaption, subjectCars, type SubjectName } from './subjects.ts';
 import { createSurroundings } from './surroundings.ts';
-import { VIEWS, frameView, parseView, viewDirection, type ViewName } from './views.ts';
+import { VIEWS, frameView, parseCamera, parseView, viewDirection, type ViewName } from './views.ts';
 
 declare global {
   interface Window {
@@ -89,8 +89,20 @@ async function main(): Promise<void> {
     visible.aspect = w / (h - u);
   };
 
+  // Free camera for comparisons with reference photos (?cam=…), until a view button is used.
+  let free = parseCamera(q.get('cam'));
   const show = (v: ViewName) => {
     view = v;
+    if (free) {
+      if (free.fov) {
+        camera.fov = (360 / Math.PI) * Math.atan((Math.tan((free.fov * Math.PI) / 360) * visible.aspect) / camera.aspect);
+        camera.updateProjectionMatrix();
+      }
+      controls.target.set(...free.target);
+      camera.position.set(...free.position);
+      controls.update();
+      return;
+    }
     const { target, distance } = frameView(bounds.min.toArray(), bounds.max.toArray(), v, visible.fov, visible.aspect);
     const [dx, dy, dz] = viewDirection(v);
     controls.target.set(...target);
@@ -122,7 +134,10 @@ async function main(): Promise<void> {
     back,
     info,
     toolbar(SUBJECTS, (key) => void setSubject(key as SubjectName)),
-    toolbar(VIEWS, (key) => show(key as ViewName)),
+    toolbar(VIEWS, (key) => {
+      free = null;
+      show(key as ViewName);
+    }),
   );
 
   layout();

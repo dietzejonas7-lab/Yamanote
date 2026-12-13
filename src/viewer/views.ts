@@ -83,3 +83,23 @@ export function frameView(min: Vec, max: Vec, view: ViewName, verticalFovDeg: nu
   }
   return { target, distance };
 }
+
+export interface CameraOverride {
+  position: Vec;
+  target: Vec;
+  /** Vertical field of view of the visible picture, degrees. */
+  fov?: number;
+}
+
+/**
+ * Free camera from `?cam=px,py,pz,tx,ty,tz[,fov]` (model metres), to set up
+ * the same view as a reference photo. Null if absent or malformed.
+ */
+export function parseCamera(value: string | null): CameraOverride | null {
+  if (!value) return null;
+  const n = value.split(',').map(Number);
+  if ((n.length !== 6 && n.length !== 7) || n.some((v) => !Number.isFinite(v))) return null;
+  const override: CameraOverride = { position: [n[0]!, n[1]!, n[2]!], target: [n[3]!, n[4]!, n[5]!] };
+  if (n.length === 7 && n[6]! > 1 && n[6]! < 120) override.fov = n[6]!;
+  return override;
+}

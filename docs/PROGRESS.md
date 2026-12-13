@@ -112,8 +112,8 @@ Calls und 65–78 k Dreiecke je Bild.
   ist und sich laden lässt. Laden im Spiel: `src/train/trainModel.ts`. Modellansicht
   `viewer.html` (⚙ → „Zugmodell ansehen“, Drehen per Finger), `npm run shot:model [-- kuha|moha|pair]`.
   Gemeinsamer Vorschau-Server `tools/lib/previewServer.ts`.
-- Phase 2, Schritt 5a (vorgezogen) – Detailmodell außen: `e235-kuha.glb` (クハE235, 9,4 k Dreiecke,
-  16 Meshes) und `e235-moha.glb` (モハE235 mit Stromabnehmer, 6,0 k Dreiecke). Generatoren in
+- Phase 2, Schritt 5a (vorgezogen) – Detailmodell außen: `e235-kuha.glb` (クハE235, 9,7 k Dreiecke,
+  17 Meshes) und `e235-moha.glb` (モハE235 mit Stromabnehmer, 6,0 k Dreiecke). Generatoren in
   `tools/model/` (Querschnitt `profile.ts`, Flächen `loft.ts`/`side.ts`, `body.ts`, `front.ts`,
   `bogie.ts`, `roof.ts`, `underfloor.ts`, Zusammenbau `e235Cars.ts`), je Material ein Mesh. Maße in
   `src/sim/e235Body.ts`, `e235Side.ts`, `e235Front.ts`, `e235Equipment.ts`; fehlende Maße auf den
@@ -128,6 +128,10 @@ Calls und 65–78 k Dreiecke je Bild.
   Unterkante 2,73 m breit). Querschnitt (`SIDE_TAPER_M`), Front, Endwände und Seitenwände folgen dem
   Einzug; Seitenwände dafür in `sideWall.ts` (oben eben, unten entlang des Wagens geloftet, Türen und
   Führerstandstür mit gebogenem Unterteil).
+  Nach zwei weiteren Bildern (U3 Rendering, U4 Kato-Modell, nur angesehen): Schürze neu nach U2
+  (niedriger Balken 0,22–0,65 m statt Block bis zur Maske, `skirt.ts`), darüber sichtbar Kupplung,
+  Leitungskupplungen und Träger; Schlitz über dem Kupplungsausschnitt; Rinne flacher (0,05 m).
+  Modellansicht: freie Kamera `?cam=px,py,pz,tx,ty,tz[,fov]` für Vergleiche mit Fotos.
 
 ## Als Nächstes
 

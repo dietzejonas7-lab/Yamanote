@@ -6,19 +6,18 @@
  */
 import * as F from '../../src/sim/e235Front.ts';
 import { ROOF_FILLET_M } from '../../src/sim/e235Body.ts';
-import { cap, loft, prism, roundedRect, type Ring } from './loft.ts';
+import { cap, loft, roundedRect, type Ring } from './loft.ts';
 import { halftone, HALFTONE_BLACK_BOTTOM_M } from './halftone.ts';
 import { grooveHole, grooveSurfaces } from './groove.ts';
+import { addUnderFront } from './skirt.ts';
 import { archedOutline, inset, withNotch } from './outline.ts';
 import type { Parts } from './parts.ts';
 import type { BodySection, Pt } from './profile.ts';
-import { beam, boxFromTo, cylinderY } from './shapes.ts';
+import { beam, cylinderY } from './shapes.ts';
 
 const LAYER_M = 0.005;
 const EDGE_STEPS = 4;
 const MORPH_STEPS = 6;
-// PLACEHOLDER(e235-front-geometry): how far the skirt sits behind the face.
-const SKIRT_BACK_M = 0.1;
 
 function lerp(a: Pt[], b: Pt[], t: number): Pt[] {
   return a.map(([x, y], i): Pt => [x + (b[i]![0] - x) * t, y + (b[i]![1] - y) * t]);
@@ -47,6 +46,8 @@ function mask(parts: Parts, body: BodySection, front: Pt[], zBody: number, zFace
   const b = w - F.MASK_BORDER_SIDE_M;
   parts.add('green', cap(inset(front, r), zFace, 1, [grooveHole(b)]), 'green');
   parts.add('green', grooveSurfaces(b, zFace), 'green');
+  const [sw, s0, s1] = F.SLOT;
+  parts.add('black', cap(roundedRect(0, (s0 + s1) / 2, 2 * sw, s1 - s0, 0.005), zFace + LAYER_M, 1), 'black');
   // Back of the coupler cut-out, where the mask meets the body.
   const n = F.COUPLER_NOTCH_HALF_WIDTH_M;
   const y0 = body.bottom;
@@ -86,39 +87,6 @@ function band(parts: Parts, hw: number, crown: number, zFace: number): void {
   parts.add('green', dots.green, 'green');
 }
 
-function skirt(parts: Parts, body: BodySection, zFace: number): void {
-  const top = F.MASK_BOTTOM_M - 0.01;
-  const sb = F.SKIRT_BOTTOM_WIDTH_M / 2;
-  const c = F.SKIRT_CHAMFER_M;
-  const [cx, cy] = F.SKIRT_CUT_SIDE;
-  const [bx, by] = F.SKIRT_CUT_BOTTOM;
-  // Sides under the mask, which is narrower at the bottom (photo U2).
-  const st = body.sideX(F.MASK_BOTTOM_M) - 0.02;
-  const outline: Pt[] = [
-    [-sb + c, F.SKIRT_BOTTOM_M],
-    [sb - c, F.SKIRT_BOTTOM_M],
-    [sb, F.SKIRT_BOTTOM_M + c],
-    [st, top],
-    [cx, top],
-    [cx, cy],
-    [bx, by],
-    [-bx, by],
-    [-cx, cy],
-    [-cx, top],
-    [-st, top],
-    [-sb, F.SKIRT_BOTTOM_M + c],
-  ];
-  const z1 = zFace - SKIRT_BACK_M;
-  parts.add('underfloor', prism(outline, z1 - 0.06, z1), 'underfloor');
-  // Dark recess behind the cut-out and under the mask.
-  parts.add('black', cap(roundedRect(0, (by + top) / 2, 2 * cx + 0.1, top - by, 0), zFace - 0.55, 1), 'black');
-  const y = F.COUPLER_HEIGHT_M;
-  parts.add('bogie', boxFromTo(-0.08, y - 0.08, zFace - 0.9, 0.08, y + 0.08, zFace - 0.15), 'bogie');
-  const w = F.COUPLER_HEAD_WIDTH_M / 2;
-  const h = F.COUPLER_HEAD_HEIGHT_M / 2;
-  parts.add('wheel', boxFromTo(-w, y - h, zFace - 0.16, w, y + h, zFace - 0.01), 'coupler');
-}
-
 // PLACEHOLDER(e235-roof-equipment): two radio antennas behind the mask
 // (photo U2: lateral place; height and distance from the front estimated).
 function antennas(parts: Parts, body: BodySection, zBody: number): void {
@@ -133,6 +101,6 @@ export function addFront(parts: Parts, body: BodySection, zBody: number, zFace: 
   const front = notched(archedOutline(hw, crown, F.MASK_BOTTOM_M, F.MASK_TOP_CORNER_M, F.MASK_BOTTOM_CORNER_M));
   mask(parts, body, front, zBody, zFace);
   band(parts, hw, crown, zFace);
-  skirt(parts, body, zFace);
+  addUnderFront(parts, zFace);
   antennas(parts, body, zBody);
 }
