@@ -4,7 +4,7 @@ Sitzungsstart: diese Datei zuerst lesen. Sitzungsende: aktualisieren.
 
 ## Stand
 
-Phase 1, Schritt 4b (Trassierung + Wagenkasten-Kamera, Zwischenschritt) fertig – siehe `docs/PHASE1.md`.
+Phase 1, Schritt 5 (Fahrphysik) fertig – siehe `docs/PHASE1.md`.
 Läuft auf dem Handy: GitHub Pages aktiv, 60 fps bei DPR 2 im Vollbild (Nutzertest, Schritt 1).
 
 ## Fertig
@@ -40,7 +40,7 @@ Läuft auf dem Handy: GitHub Pages aktiv, 60 fps bei DPR 2 im Vollbild (Nutzerte
 - Gleis im Spiel: `src/world/trackPath.ts` (Position/Richtung bei s), `sweep.ts` (Querschnitt entlang
   des Gleises), `trackChunk.ts` + `chunkManager.ts` (250-m-Abschnitte, 300 m hinter / 1300 m vor der
   Kamera, max. 1 Neubau pro Frame), Schienen + instanzierte Schwellen + Platzhalter-Viaduktplatte,
-  Straßenniveau 8 m tiefer (PLACEHOLDER). Testfahrt mit 36 km/h Tokyo → Akihabara, dann zurück.
+  Straßenniveau 8 m tiefer (PLACEHOLDER).
 - Hoch-/Querformat (Wunsch des Nutzers): Einstellungen ⚙ oben rechts, Schalter Hochformat/Querformat
   (localStorage), Orientation-Lock im Vollbild; Kamera-Bildwinkel nach Seitenverhältnis
   (`src/render/cameraFov.ts`); Manifest `orientation: any`. `npm run shot -- --landscape <s>`.
@@ -61,9 +61,22 @@ Läuft auf dem Handy: GitHub Pages aktiv, 60 fps bei DPR 2 im Vollbild (Nutzerte
   Drehgestellen des ersten Wagens, Auge 1,5 m hinter der Zugspitze; s = Position der Zugspitze.
   Gleis wird über die Enden hinaus gerade verlängert (`trackPath.ts`).
 
+- Fahrphysik (Schritt 5): `src/sim/e235.ts` mit Werten aus Wikipedia (ja) E235系 (Infobox 0番台):
+  340,8 t, 3,0 km/h/s Anfahrt, 4,2 km/h/s Bremse, 90/120 km/h, 6M5T mit 24 × 140 kW.
+  `src/sim/train.ts`: Stufen P1–P5/N/B1–B7/EB (ganzzahlig, `notchLabel`), volle Anfahrbeschleunigung
+  bis zur Leistungsgrenze (~43 km/h), darüber konstante Leistung (0→80 km/h in ~34 s),
+  Bremsstufen linear, Fahrwiderstand A + C·v², Steigung als Parameter (noch 0, kein Höhenprofil),
+  Zugkraft/Bremse folgen der Stufe mit 0,5 s Verzögerung, kein Zurückrollen.
+  Platzhalter: `e235-traction`, `e235-brake`, `control-response`, `running-resistance`, `train-load`.
+- Demo-Autopilot (bis der Fahrschalter kommt, GAMEPLAY): `src/sim/autoDriver.ts` (P5 bis 80 km/h,
+  Ausrollen, Bremsstufe nach benötigter Verzögerung mit Hysterese, hält auf ~3 cm genau),
+  `src/sim/demoRun.ts` (5 s Halt in Tokyo, Kanda, Akihabara je 20 s, dann wieder Tokyo).
+  Startet erst nach dem Antippen. Debug-HUD zeigt km/h, km/h/s, Stufe, Abstand zum Halt / Abfahrt in.
+
 ## Als Nächstes
 
-- Phase 1, Schritt 5: Fahrphysik (`src/sim/e235.ts`, `src/sim/train.ts`) mit Tests.
+- Phase 1, Schritt 6: Einhebel-Fahrschalter als Touch-Bedienelement + HUD (Tacho, Stufe,
+  Entfernung zum Halt), je ein Layout für Hoch- und Querformat. Autopilot danach nur noch als Option.
 
 ## Offene Probleme
 
