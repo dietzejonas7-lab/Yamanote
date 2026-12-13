@@ -62,8 +62,10 @@ describe('stop tracker', () => {
   });
 
   it('rates the stop accuracy', () => {
+    expect(STOP_TOLERANCE_M).toBe(0.35);
     expect(rateStop(0.05)).toBe('Perfekt');
-    expect(rateStop(-0.3)).toBe('Gut');
-    expect(rateStop(0.9)).toBe('OK');
+    expect(rateStop(-0.15)).toBe('Gut');
+    expect(rateStop(0.3)).toBe('OK');
+    expect(rateStop(0.5)).toBe('');
   });
 });

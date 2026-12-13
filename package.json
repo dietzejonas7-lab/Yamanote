@@ -18,7 +18,9 @@
     "fetch-osm": "NODE_USE_ENV_PROXY=1 node tools/fetch-osm.ts",
     "osm:summary": "node tools/osm-summary.ts",
     "build-world": "node tools/build-world.ts",
-    "topview": "node tools/topview.ts"
+    "topview": "node tools/topview.ts",
+    "model": "node tools/build-model.ts",
+    "shot:model": "node tools/shot-model.ts"
   },
   "dependencies": {
     "three": "^0.187.0"

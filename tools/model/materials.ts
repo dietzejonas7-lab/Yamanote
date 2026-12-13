@@ -1,0 +1,52 @@
+/**
+ * Materials of the train models: plain colours, no textures
+ * ("detailreich in der Form, schlicht im Material").
+ */
+import { MeshStandardMaterial } from 'three';
+import { LINE_GREEN, STAINLESS } from '../../src/sim/e235Body.ts';
+
+export type MaterialName =
+  | 'stainless'
+  | 'roof'
+  | 'green'
+  | 'black'
+  | 'glass'
+  | 'rubber'
+  | 'underfloor'
+  | 'bogie'
+  | 'wheel'
+  | 'equipment'
+  | 'lamp'
+  | 'led'
+  | 'ledBand';
+
+function standard(name: string, color: number, roughness: number, metalness = 0): MeshStandardMaterial {
+  return new MeshStandardMaterial({ name, color, roughness, metalness });
+}
+
+/** One material object per name, shared by all meshes of one model. */
+export function createMaterials(): Record<MaterialName, MeshStandardMaterial> {
+  // PLACEHOLDER(e235-colors): all colours except the line green.
+  const lamp = standard('lamp', 0xf2efe6, 0.2);
+  lamp.emissive.setHex(0xfff2d8);
+  // PLACEHOLDER(e235-led-display): plain green band where the front LED shows
+  // its line-colour band with text; the real display follows in step 7.
+  const ledBand = standard('ledBand', LINE_GREEN, 0.4);
+  ledBand.emissive.setHex(LINE_GREEN);
+  ledBand.emissiveIntensity = 0.6;
+  return {
+    stainless: standard('stainless', STAINLESS, 0.45),
+    roof: standard('roof', 0x8f9396, 0.8),
+    green: standard('green', LINE_GREEN, 0.45),
+    black: standard('black', 0x141618, 0.45),
+    glass: standard('glass', 0x222c34, 0.1),
+    rubber: standard('rubber', 0x232426, 0.9),
+    underfloor: standard('underfloor', 0x3b3e42, 0.75),
+    bogie: standard('bogie', 0x2b2d30, 0.7),
+    wheel: standard('wheel', 0x5c5e61, 0.5),
+    equipment: standard('equipment', 0xd4d7d9, 0.6),
+    lamp,
+    led: standard('led', 0x0b0c0d, 0.15),
+    ledBand,
+  };
+}

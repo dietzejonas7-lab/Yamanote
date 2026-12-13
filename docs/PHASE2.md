@@ -21,14 +21,20 @@ Vorher mit `npm run thumbs` verkleinern; nur die Verkleinerungen ansehen.
 
 ## Schritte (Entwurf)
 
-1. **Maße + Referenzen sichten**
-   Maßliste Führerstand und Wagenkasten aus Fotos und Quellen (`docs/E235_DIMENSIONS.md`),
-   offene Punkte in `docs/OPEN_QUESTIONS.md` (u. a. `cab-eye-position`, `bogie-spacing`,
-   `check-e235-notches`, `led-matrix-res`).
-2. **Modell-Pipeline**
-   Generator-Skript in `tools/` erzeugt `.glb` nach `public/models/`, das Spiel lädt nur die
-   `.glb`. Vorher klären: Export mit `GLTFExporter` aus three (keine neue Abhängigkeit) im
-   Headless-Browser oder in Node.
+1. **Maße + Referenzen sichten** ✅ (Textquellen; Fotos des Nutzers fehlen noch)
+   Maßliste Führerstand und Wagenkasten aus Quellen (`docs/E235_DIMENSIONS.md`): Wagenkasten,
+   Türen (teils abgeleitet), Dach, Drehgestell-Bauart, Front, Führerstandshöhen (1 410 mm, 50°),
+   Haltegenauigkeit ±350 mm. Freie Commons-Fotos nur angesehen, nicht im Repo.
+   Weiter offen: `cab-eye-position`, `bogie-spacing`, `check-e235-notches`, `check-e235-doors`,
+   `led-matrix-res` (`docs/OPEN_QUESTIONS.md`).
+2. **Modell-Pipeline** ✅
+   `npm run model` (`tools/build-model.ts`) baut die Modelle aus `tools/model/` und schreibt
+   `public/models/*.glb` – in Node mit `GLTFExporter` aus three (keine neue Abhängigkeit, kleiner
+   `FileReader`-Ersatz in `tools/lib/glb.ts`), byte-genau reproduzierbar; ein Test meldet veraltete
+   `.glb`. Das Spiel lädt mit `src/train/trainModel.ts` (GLTFLoader). Modellansicht `viewer.html`
+   (⚙ → „Zugmodell ansehen“) mit Gleis und Bahnsteig zum Vergleich, Screenshots mit
+   `npm run shot:model`. Erstes Modell war ein Platzhalter-Mittelwagen (Hüllquader), in
+   Schritt 5a ersetzt.
 3. **Führerstand: Grundgeometrie**
    Pult, Frontscheibe, Rahmen, Sonnenblende, Seitenfenster; Augenposition nach Fotos.
    Im Hoch- und Querformat immer im Bild (nur der Bildausschnitt unterscheidet sich).
@@ -36,9 +42,19 @@ Vorher mit `npm run thumbs` verkleinern; nur die Verkleinerungen ansehen.
    3D-Einhebel-Fahrschalter synchron zum Touch-Hebel, Tacho/Monitore als Canvas-Texturen,
    Scheibenwischer.
 5. **Außenmodell + LOD**
-   Wagenkasten parametrisch aus den echten Maßen (20,0 m, 2,95 m, 3,62 m), Front mit grünem
-   Verlauf und Schwarz, Türen mit grünen Streifen, Fenster, Drehgestelle, Stromabnehmer;
-   2–3 LOD-Stufen; 11 Wagen folgen dem Gleis (Drehgestelle wie die Kamera).
+   a) **Detailmodell** ✅ (vorgezogen, weil der Platzhalter „viel zu simpel“ aussah):
+   `e235-kuha.glb` (クハE235, Wagen 11, führt den Innenring) und `e235-moha.glb` (モハE235 mit
+   gesenktem Stromabnehmer). Querschnitt mit senkrechter Seitenwand, Rundung und Dachbogen;
+   Fenster und Türen als echte Öffnungen mit zurückgesetztem Glas und Laibung; grüne Türblätter
+   mit Fenstern, grüne Felder über den Türen; Front nach den Fotos des Nutzers (U1, U2): grüne
+   Maske bündig mit den Seiten, schwarzes Band mit Frontscheibe, Trennleiste, Scheinwerfern,
+   Zielanzeige (grüne Leiste, Text folgt in Schritt 7), Halbton-Punktraster in 16 versetzten Reihen,
+   Kinn, Schürze mit Kupplung, Wischer, Antennen; Drehgestelle, Unterflurkästen, Klimagerät,
+   Faltenbalg. Maße aus den Textquellen und, wo keine Quelle ein Maß nennt, perspektivisch auf
+   den freien Fotos abgemessen (≈, `docs/E235_DIMENSIONS.md`). Modellansicht mit Wagenauswahl
+   und Nahansichten vorn/hinten.
+   b) offen: weitere Wagentypen (モハE234, サハ, クハE234 mit Schlusslicht), 2–3 LOD-Stufen,
+   11 Wagen folgen dem Gleis (Drehgestelle wie die Kamera).
 6. **Außenkamera**
    Umschalter Führerstand/außen, Kamera um den Zug.
 7. **LED-Anzeigen**

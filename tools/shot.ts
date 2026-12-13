@@ -8,10 +8,10 @@
  */
 import { mkdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { preview } from 'vite';
 import type { RouteData } from '../src/world/routeData.ts';
 import { stopPositionS } from '../src/world/stopPositions.ts';
 import { loadPlaywright, WEBGL_ARGS } from './lib/playwright.ts';
+import { startPreview } from './lib/previewServer.ts';
 
 const PORTRAIT = { width: 360, height: 780 }; // phone, CSS pixels
 const LANDSCAPE = { width: PORTRAIT.height, height: PORTRAIT.width };
@@ -58,9 +58,8 @@ const chosen: Shot[] = args
 const shots = chosen.length > 0 ? chosen : fixedSet();
 
 mkdirSync(OUT_DIR, { recursive: true });
-const server = await preview({ preview: { port: 4173, strictPort: false }, logLevel: 'warn' });
-const baseUrl = server.resolvedUrls?.local[0];
-if (!baseUrl) throw new Error('vite preview did not report a URL (did you run npm run build?)');
+const server = await startPreview();
+const baseUrl = server.baseUrl;
 
 const browser = await loadPlaywright().chromium.launch({ args: WEBGL_ARGS });
 try {

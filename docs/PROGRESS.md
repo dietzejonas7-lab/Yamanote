@@ -91,7 +91,7 @@ Calls und 65–78 k Dreiecke je Bild.
   PLACEHOLDER), `src/world/platforms.ts` (Grauboxen als Extrusion, gelbe Haltetafel neben dem
   Führerplatz), `src/world/stopPositions.ts` (Zug mittig auf dem OSM-Bahnsteig, Spitze ≥ 5 m vor
   dem Ende: Tokyo 1622,1 · Kanda 2813,4 · Akihabara 3610,2). `src/sim/stopTracker.ts` jetzt mit
-  Phasen: Anfahrt → angekommen (±1,0 m) → Türen öffnen (2 s) → offen (15 s) → schließen (4 s) →
+  Phasen: Anfahrt → angekommen (±1,0 m, seit Phase 2 ±0,35 m) → Türen öffnen (2 s) → offen (15 s) → schließen (4 s) →
   „戸閉“ Abfahrt frei; Bewertung Perfekt/Gut/OK; mehr als 1 m vorbei = überfahren.
   Zugkraft gesperrt, solange die Türen nicht zu sind (`drive.ts`). Autopilot wartet auf „戸閉“.
 
@@ -101,11 +101,49 @@ Calls und 65–78 k Dreiecke je Bild.
   OSM-Hinweis auf dem Startbildschirm, `third-party-licenses.txt` im Build (Vite-Plugin),
   Lizenzhinweise in `README.md` und `data/processed/README.md`.
 
+- Phase 2, Schritt 1: Maßliste `docs/E235_DIMENSIONS.md` aus Wikipedia (ja/en: E235, E233, E231)
+  und freien Commons-Fotos (nur angesehen): Wagenkasten 19 570/19 500 mm, 2 950 × 3 620 mm,
+  Fußboden 1 130 mm, Türen (Abstand 4 940 mm, Lage abgeleitet – prüfen), Front, Führerstand
+  (Pult 1 410 mm, Anzeigen 50°), echte Haltegenauigkeit ±350 mm. `docs/OPEN_QUESTIONS.md` ergänzt.
+  Haltetoleranz im Spiel auf diese ±0,35 m umgestellt (Wunsch des Nutzers); Bewertung ≤ 10/20/35 cm
+  Perfekt/Gut/OK (GAMEPLAY), mehr als 35 cm vorbei = überfahren.
+- Phase 2, Schritt 2 – Modell-Pipeline: `npm run model` erzeugt `public/models/*.glb` aus
+  `tools/model/` (Node + GLTFExporter, `tools/lib/glb.ts`); Test prüft, dass die `.glb` aktuell
+  ist und sich laden lässt. Laden im Spiel: `src/train/trainModel.ts`. Modellansicht
+  `viewer.html` (⚙ → „Zugmodell ansehen“, Drehen per Finger), `npm run shot:model [-- kuha|moha|pair]`.
+  Gemeinsamer Vorschau-Server `tools/lib/previewServer.ts`.
+- Phase 2, Schritt 5a (vorgezogen) – Detailmodell außen: `e235-kuha.glb` (クハE235, 9,7 k Dreiecke,
+  17 Meshes) und `e235-moha.glb` (モハE235 mit Stromabnehmer, 6,0 k Dreiecke). Generatoren in
+  `tools/model/` (Querschnitt `profile.ts`, Flächen `loft.ts`/`side.ts`, `body.ts`, `front.ts`,
+  `bogie.ts`, `roof.ts`, `underfloor.ts`, Zusammenbau `e235Cars.ts`), je Material ein Mesh. Maße in
+  `src/sim/e235Body.ts`, `e235Side.ts`, `e235Front.ts`, `e235Equipment.ts`; fehlende Maße auf den
+  freien Commons-Fotos perspektivisch abgemessen (≈, `docs/E235_DIMENSIONS.md`). Viewer: Wagenwahl
+  Steuerwagen/Mittelwagen/Zwei Wagen, Ansichten Schräg/Seite/Vorn/Nah/Hinten, Bild über den Knöpfen
+  zentriert, Belichtung angehoben (das Gerüst-Licht lässt senkrechte Flächen bei ≈ 30 % ihrer Farbe).
+  Front danach nach zwei Fotos des Nutzers (U1, U2; nicht im Repo) neu ausgemessen und gebaut
+  (`tools/model/front.ts`, `outline.ts`, `halftone.ts`): Maske bündig, Frontbreite 2,95 m statt 2,77 m.
+  Nach Rückmeldung des Nutzers („unten geht es rein, nicht raus“): statt vorstehendem Kinn eine Rinne
+  unter dem Punktraster, die nach innen geht (`groove.ts`), Unterkante 0,95 m mit Kupplungsausschnitt.
+  Dabei auf U2 gefunden: Der Wagenkasten zieht unterhalb von ≈ 1,7 m nach innen ein (裾絞り, an der
+  Unterkante 2,73 m breit). Querschnitt (`SIDE_TAPER_M`), Front, Endwände und Seitenwände folgen dem
+  Einzug; Seitenwände dafür in `sideWall.ts` (oben eben, unten entlang des Wagens geloftet, Türen und
+  Führerstandstür mit gebogenem Unterteil).
+  Nach zwei weiteren Bildern (U3 Rendering, U4 Kato-Modell, nur angesehen): Schürze neu nach U2
+  (niedriger Balken 0,22–0,65 m statt Block bis zur Maske, `skirt.ts`), darüber sichtbar Kupplung,
+  Leitungskupplungen und Träger; Schlitz über dem Kupplungsausschnitt. Rinne nach Hinweis des Nutzers
+  umgedreht: oben Schräge nach innen, unten waagerechte Stufe nach vorn (Tiefe 0,08 m, Platzhalter).
+  Modellansicht: freie Kamera `?cam=px,py,pz,tx,ty,tz[,fov]` für Vergleiche mit Fotos.
+
 ## Als Nächstes
 
-- Phase 2 (`docs/PHASE2.md`): zuerst Referenzfotos des Nutzers in `reference/e235/`
-  (Führerstand, Außen, LED-Anzeigen), dann Maßliste und Modell-Pipeline (`.glb`-Generator).
-  Reihenfolge der Schritte mit dem Nutzer abstimmen.
+- Rückmeldung des Nutzers zum Detailmodell (Viewer auf dem Handy). Klären, ob U1/U2 eigene Fotos
+  sind (dann nach `reference/e235/`).
+- Licht der Spielszene (`src/render/scene.ts`) ist für three r155+ zu dunkel (Intensitäten ohne π) –
+  spätestens mit dem Zug im Spiel anpassen.
+- Phase 2, Schritt 5b ohne Fotos möglich: übrige Wagentypen, LOD, ganzer Zug auf dem Gleis +
+  Außenkamera (Schritt 6).
+- Schritt 3 Führerstand braucht eigene Fotos in `reference/e235/` (das einzige freie
+  Führerstandsfoto zeigt die E235-1000).
 
 ## Offene Probleme
 
