@@ -1,1 +1,2 @@
 data/raw/*.json linguist-generated=true -diff
+data/processed/*.json linguist-generated=true -diff
