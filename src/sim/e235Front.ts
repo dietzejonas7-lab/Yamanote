@@ -22,8 +22,11 @@ export const MASK_DEPTH_M = 0.17;
 export const MASK_EDGE_RADIUS_M = 0.04;
 /** Corner radii of the mask outline (front view), lower edge of the mask. */
 export const MASK_TOP_CORNER_M = 0.36;
-export const MASK_BOTTOM_CORNER_M = 0.2;
-export const MASK_BOTTOM_M = 1.05;
+export const MASK_BOTTOM_CORNER_M = 0.08;
+export const MASK_BOTTOM_M = 0.95;
+/** Cut-out in the lower edge of the mask around the coupler: half width, top. */
+export const COUPLER_NOTCH_HALF_WIDTH_M = 0.37;
+export const COUPLER_NOTCH_TOP_M = 1.097;
 /** Green border around the black band (sides, top), corner radius of the band. */
 export const MASK_BORDER_SIDE_M = 0.078;
 export const MASK_BORDER_TOP_M = 0.068;
@@ -53,10 +56,20 @@ export const HALFTONE_BOTTOM_ROW_M = 1.462;
 export const HALFTONE_ROWS = 16;
 export const HALFTONE_PITCH_M = 0.0585;
 
-/** Flat face down to here; below it the chin bulges out to the mask bottom. */
-export const FACE_BOTTOM_M = 1.352;
-export const FACE_BOTTOM_CORNER_M = 0.22;
-export const CHIN_DEPTH_M = 0.08;
+/**
+ * The panel with the band and the halftone ends here, its lower corners
+ * rounded as quarter ellipses (half axes across, up). Below it a groove runs
+ * into the front (user: it goes in, not out): a shadowed wall at the back,
+ * then a face sloping forward again to GROOVE_BOTTOM_M; under it the flat
+ * lower part of the mask. Groove depth not measured.
+ */
+export const PANEL_BOTTOM_M = 1.345;
+export const PANEL_CORNER_M: [number, number] = [0.28, 0.17];
+export const GROOVE_WALL_M = 0.04;
+export const GROOVE_BOTTOM_M = 1.185;
+/** Lower edge of the groove: corner half axis across (up: it meets the panel corner). */
+export const GROOVE_CORNER_M = 0.34;
+export const GROOVE_DEPTH_M = 0.08;
 
 /** Wipers, both parked to the −x side: pivot and tip of each arm (x, y). */
 export const WIPER_ARMS: [[number, number], [number, number]][] = [

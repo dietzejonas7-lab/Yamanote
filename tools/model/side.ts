@@ -37,11 +37,13 @@ function centroid(pts: Pt[]): Pt {
 
 /**
  * The inner faces of an opening: a strip along `outline` from |x| = `x`
- * inwards by `depth`, facing the middle of the opening.
+ * (a constant, or a function of the height) inwards by `depth`, facing the
+ * middle of the opening.
  */
-export function reveal(outline: Pt[], side: Side, x: number, depth: number): BufferGeometry {
+export function reveal(outline: Pt[], side: Side, x: number | ((y: number) => number), depth: number): BufferGeometry {
+  const xOf = typeof x === 'number' ? () => x : x;
   const pos: number[] = [];
-  for (const [z, y] of outline) pos.push(side * x, y, z, side * (x - depth), y, z);
+  for (const [z, y] of outline) pos.push(side * xOf(y), y, z, side * (xOf(y) - depth), y, z);
   const n = outline.length;
   const index: number[] = [];
   for (let i = 0; i < n; i++) {
@@ -90,4 +92,15 @@ export function grow(pts: Pt[], d: number): Pt[] {
   const sz = (zMax - zMin + 2 * d) / (zMax - zMin);
   const sy = (yMax - yMin + 2 * d) / (yMax - yMin);
   return pts.map(([z, y]): Pt => [cz + (z - cz) * sz, cy + (y - cy) * sy]);
+}
+
+/** Outline with extra points on every edge longer than `step`. */
+export function subdivide(pts: Pt[], step: number): Pt[] {
+  const out: Pt[] = [];
+  pts.forEach((a, i) => {
+    const b = pts[(i + 1) % pts.length]!;
+    const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / step);
+    for (let k = 0; k < n; k++) out.push([a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]);
+  });
+  return out;
 }

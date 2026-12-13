@@ -14,8 +14,9 @@ function arc(cx: number, cy: number, r: number, a0: number, a1: number, steps = 
 
 /**
  * Counter-clockwise outline under the body's roof circle (shifted to
- * `crown`): vertical sides at ±halfWidth, rounded top corners, flat bottom
- * with optionally rounded corners.
+ * `crown`): sides at ±halfWidth (narrowing at the bottom like the body
+ * when `tapered`), rounded top corners, flat bottom with optionally
+ * rounded corners. The point count depends only on whether bottomCorner > 0.
  */
 export function archedOutline(
   halfWidth: number,
@@ -23,20 +24,29 @@ export function archedOutline(
   bottom: number,
   topCorner: number,
   bottomCorner = 0,
+  tapered = true,
 ): Pt[] {
   const body = E235_SECTION;
   const rise = body.crown - body.edge;
   const radius = (body.halfWidth ** 2 + rise * rise) / (2 * rise);
   const edge = crown - radius + Math.sqrt(radius * radius - halfWidth * halfWidth);
-  const s = bodySection({ ...body, halfWidth, crown, bottom, edge, fillet: topCorner });
-  const upper = s.closed.slice(2);
-  if (bottomCorner <= 0) return s.closed;
-  const w = halfWidth;
   const r = bottomCorner;
+  const s = bodySection({
+    ...body,
+    halfWidth,
+    crown,
+    bottom: bottom + Math.max(r, 0),
+    edge,
+    fillet: topCorner,
+    taper: tapered ? body.taper : [],
+  });
+  if (r <= 0) return s.closed;
+  // The section starts at bottom + r; its two lowest points become the corners.
+  const x = s.closed[1]![0];
   return [
-    ...arc(-w + r, bottom + r, r, Math.PI, 1.5 * Math.PI),
-    ...arc(w - r, bottom + r, r, 1.5 * Math.PI, 2 * Math.PI),
-    ...upper,
+    ...arc(-x + r, bottom + r, r, Math.PI, 1.5 * Math.PI),
+    ...arc(x - r, bottom + r, r, 1.5 * Math.PI, 2 * Math.PI),
+    ...s.closed.slice(2),
   ];
 }
 
@@ -72,4 +82,20 @@ export function inset(pts: Pt[], d: number): Pt[] {
     const k = d / (mx * n1[0] + my * n1[1]);
     return [p[0] + mx * k, p[1] + my * k];
   });
+}
+
+/**
+ * Inserts a rectangular cut-out into the lower edge of an outline made by
+ * archedOutline with rounded lower corners.
+ */
+export function withNotch(pts: Pt[], halfWidth: number, top: number): Pt[] {
+  const at = CORNER_STEPS + 1;
+  const y = pts[at - 1]![1];
+  const notch: Pt[] = [
+    [-halfWidth, y],
+    [-halfWidth, top],
+    [halfWidth, top],
+    [halfWidth, y],
+  ];
+  return [...pts.slice(0, at), ...notch, ...pts.slice(at)];
 }

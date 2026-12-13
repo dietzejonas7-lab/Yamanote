@@ -1,14 +1,15 @@
 /**
  * Cab front of the E235 (photos U1, U2): green mask flush with the car sides,
  * turning from the body section into the rounder front outline; black band
- * with windscreen, upper glass, lamps and destination LED; halftone, chin,
- * skirt with the coupler, wipers, radio antennas.
+ * with windscreen, upper glass, lamps and destination LED; halftone, the
+ * groove under the panel, skirt with the coupler, wipers, radio antennas.
  */
 import * as F from '../../src/sim/e235Front.ts';
 import { ROOF_FILLET_M } from '../../src/sim/e235Body.ts';
 import { cap, loft, prism, roundedRect, type Ring } from './loft.ts';
 import { halftone, HALFTONE_BLACK_BOTTOM_M } from './halftone.ts';
-import { archedOutline, inset, rect4 } from './outline.ts';
+import { grooveHole, grooveSurfaces } from './groove.ts';
+import { archedOutline, inset, withNotch } from './outline.ts';
 import type { Parts } from './parts.ts';
 import type { BodySection, Pt } from './profile.ts';
 import { beam, boxFromTo, cylinderY } from './shapes.ts';
@@ -16,16 +17,8 @@ import { beam, boxFromTo, cylinderY } from './shapes.ts';
 const LAYER_M = 0.005;
 const EDGE_STEPS = 4;
 const MORPH_STEPS = 6;
-// PLACEHOLDER(e235-front-geometry): how far the skirt sits behind the face,
-// the chin profile (depth → inset of the outline).
+// PLACEHOLDER(e235-front-geometry): how far the skirt sits behind the face.
 const SKIRT_BACK_M = 0.1;
-const CHIN: [number, number, number, number][] = [
-  // depth, top, bottom, side inset
-  [0, F.FACE_BOTTOM_M, F.MASK_BOTTOM_M, 0],
-  [0.045, F.FACE_BOTTOM_M - 0.025, F.MASK_BOTTOM_M + 0.01, 0.01],
-  [0.07, F.FACE_BOTTOM_M - 0.06, F.MASK_BOTTOM_M + 0.03, 0.025],
-  [F.CHIN_DEPTH_M, F.FACE_BOTTOM_M - 0.1, F.MASK_BOTTOM_M + 0.07, 0.04],
-];
 
 function lerp(a: Pt[], b: Pt[], t: number): Pt[] {
   return a.map(([x, y], i): Pt => [x + (b[i]![0] - x) * t, y + (b[i]![1] - y) * t]);
@@ -36,9 +29,9 @@ function lerp(a: Pt[], b: Pt[], t: number): Pt[] {
  * (quarter ellipse) into the front outline, then the edge rounds off.
  */
 function mask(parts: Parts, body: BodySection, front: Pt[], zBody: number, zFace: number): void {
-  const w = body.closed[1]![0];
+  const w = body.halfWidth;
   // Same point count as the front outline: lower corners with a tiny radius.
-  const section = archedOutline(w, body.heightAt(0), body.closed[0]![1], ROOF_FILLET_M, 0.001);
+  const section = notched(archedOutline(w, body.heightAt(0), body.bottom, ROOF_FILLET_M, 0.001));
   const r = F.MASK_EDGE_RADIUS_M;
   const zEdge = zFace - r;
   const rings: Ring[] = [];
@@ -51,33 +44,27 @@ function mask(parts: Parts, body: BodySection, front: Pt[], zBody: number, zFace
     rings.push({ pts: inset(front, r * (1 - Math.cos(phi))), z: zEdge + r * Math.sin(phi) });
   }
   parts.add('green', loft(rings), 'green');
-  parts.add('green', cap(inset(front, r), zFace, 1), 'green');
+  const b = w - F.MASK_BORDER_SIDE_M;
+  parts.add('green', cap(inset(front, r), zFace, 1, [grooveHole(b)]), 'green');
+  parts.add('green', grooveSurfaces(b, zFace), 'green');
+  // Back of the coupler cut-out, where the mask meets the body.
+  const n = F.COUPLER_NOTCH_HALF_WIDTH_M;
+  const y0 = body.bottom;
+  parts.add('black', cap(roundedRect(0, (y0 + F.COUPLER_NOTCH_TOP_M) / 2, 2 * n, F.COUPLER_NOTCH_TOP_M - y0, 0), zBody, 1), 'black');
 }
 
-function chin(parts: Parts, hw: number, zFace: number): void {
-  const base = F.MASK_EDGE_RADIUS_M;
-  const rings: Ring[] = CHIN.map(([depth, top, bottom, side]) => ({
-    pts: rect4(
-      -hw + base + side,
-      hw - base - side,
-      bottom,
-      top,
-      Math.max(0.02, F.MASK_BOTTOM_CORNER_M - side),
-      Math.max(0.02, F.FACE_BOTTOM_CORNER_M - side),
-    ),
-    z: zFace + depth,
-  }));
-  parts.add('green', loft(rings), 'green');
-  parts.add('green', cap(rings[rings.length - 1]!.pts, rings[rings.length - 1]!.z, 1), 'green');
+/** Outline with the cut-out around the coupler. */
+function notched(pts: Pt[]): Pt[] {
+  return withNotch(pts, F.COUPLER_NOTCH_HALF_WIDTH_M, F.COUPLER_NOTCH_TOP_M);
 }
 
 function band(parts: Parts, hw: number, crown: number, zFace: number): void {
   const b = hw - F.MASK_BORDER_SIDE_M;
   const top = crown - F.MASK_BORDER_TOP_M;
-  parts.add('black', cap(archedOutline(b, top, HALFTONE_BLACK_BOTTOM_M, F.BAND_CORNER_M), zFace + LAYER_M, 1), 'black');
+  parts.add('black', cap(archedOutline(b, top, HALFTONE_BLACK_BOTTOM_M, F.BAND_CORNER_M, 0, false), zFace + LAYER_M, 1), 'black');
   const g = b - 0.02;
   const z2 = zFace + 2 * LAYER_M;
-  parts.add('glass', cap(archedOutline(g, top - 0.02, F.DIVIDER_M + 0.008, F.BAND_CORNER_M - 0.02), z2, 1), 'glass');
+  parts.add('glass', cap(archedOutline(g, top - 0.02, F.DIVIDER_M + 0.008, F.BAND_CORNER_M - 0.02, 0, false), z2, 1), 'glass');
   parts.add('glass', cap(roundedRect(0, (F.WINDSCREEN_BOTTOM_M + F.DIVIDER_M) / 2, 2 * g, F.DIVIDER_M - F.WINDSCREEN_BOTTOM_M - 0.014, 0.03), z2, 1), 'glass');
   const z3 = zFace + 3 * LAYER_M;
   for (const y of [F.DIVIDER_M, F.WINDSCREEN_BOTTOM_M]) {
@@ -99,13 +86,14 @@ function band(parts: Parts, hw: number, crown: number, zFace: number): void {
   parts.add('green', dots.green, 'green');
 }
 
-function skirt(parts: Parts, hw: number, zFace: number): void {
+function skirt(parts: Parts, body: BodySection, zFace: number): void {
   const top = F.MASK_BOTTOM_M - 0.01;
   const sb = F.SKIRT_BOTTOM_WIDTH_M / 2;
   const c = F.SKIRT_CHAMFER_M;
   const [cx, cy] = F.SKIRT_CUT_SIDE;
   const [bx, by] = F.SKIRT_CUT_BOTTOM;
-  const st = hw - 0.06;
+  // Sides under the mask, which is narrower at the bottom (photo U2).
+  const st = body.sideX(F.MASK_BOTTOM_M) - 0.02;
   const outline: Pt[] = [
     [-sb + c, F.SKIRT_BOTTOM_M],
     [sb - c, F.SKIRT_BOTTOM_M],
@@ -140,11 +128,11 @@ function antennas(parts: Parts, body: BodySection, zBody: number): void {
 
 /** The front: end of the stainless body at zBody, front face at zFace. */
 export function addFront(parts: Parts, body: BodySection, zBody: number, zFace: number): void {
-  const hw = body.closed[1]![0];
+  const hw = body.halfWidth;
   const crown = body.heightAt(0);
-  mask(parts, body, archedOutline(hw, crown, F.MASK_BOTTOM_M, F.MASK_TOP_CORNER_M, F.MASK_BOTTOM_CORNER_M), zBody, zFace);
-  chin(parts, hw, zFace);
+  const front = notched(archedOutline(hw, crown, F.MASK_BOTTOM_M, F.MASK_TOP_CORNER_M, F.MASK_BOTTOM_CORNER_M));
+  mask(parts, body, front, zBody, zFace);
   band(parts, hw, crown, zFace);
-  skirt(parts, hw, zFace);
+  skirt(parts, body, zFace);
   antennas(parts, body, zBody);
 }

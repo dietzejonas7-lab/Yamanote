@@ -31,6 +31,24 @@ export const BODY_BOTTOM_M = 1.0;
 export const ROOF_EDGE_M = 3.41;
 export const ROOF_FILLET_M = 0.15;
 
+/**
+ * Lower body narrowing (裾絞り, as on all widened JR East bodies): how far
+ * the side wall lies inside the full half width, by height (height, inset).
+ * Measured on the silhouette of the front in photo U2 (±1 cm), both sides
+ * averaged; above 1.7 m the side is vertical.
+ */
+export const SIDE_TAPER_M: readonly (readonly [number, number])[] = [
+  [0.95, 0.118],
+  [1.0, 0.11],
+  [1.1, 0.09],
+  [1.2, 0.075],
+  [1.3, 0.058],
+  [1.4, 0.038],
+  [1.5, 0.022],
+  [1.6, 0.01],
+  [1.7, 0],
+];
+
 /** Passenger doors per side and car (Wikipedia ja E235系). */
 export const DOORS_PER_SIDE = 4;
 // PLACEHOLDER(check-e235-doors): pitch 4940 mm as on the E233, first door

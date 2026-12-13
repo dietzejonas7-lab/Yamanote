@@ -112,8 +112,8 @@ Calls und 65–78 k Dreiecke je Bild.
   ist und sich laden lässt. Laden im Spiel: `src/train/trainModel.ts`. Modellansicht
   `viewer.html` (⚙ → „Zugmodell ansehen“, Drehen per Finger), `npm run shot:model [-- kuha|moha|pair]`.
   Gemeinsamer Vorschau-Server `tools/lib/previewServer.ts`.
-- Phase 2, Schritt 5a (vorgezogen) – Detailmodell außen: `e235-kuha.glb` (クハE235, 7,4 k Dreiecke,
-  13 Meshes) und `e235-moha.glb` (モハE235 mit Stromabnehmer, 4,6 k Dreiecke). Generatoren in
+- Phase 2, Schritt 5a (vorgezogen) – Detailmodell außen: `e235-kuha.glb` (クハE235, 9,4 k Dreiecke,
+  16 Meshes) und `e235-moha.glb` (モハE235 mit Stromabnehmer, 6,0 k Dreiecke). Generatoren in
   `tools/model/` (Querschnitt `profile.ts`, Flächen `loft.ts`/`side.ts`, `body.ts`, `front.ts`,
   `bogie.ts`, `roof.ts`, `underfloor.ts`, Zusammenbau `e235Cars.ts`), je Material ein Mesh. Maße in
   `src/sim/e235Body.ts`, `e235Side.ts`, `e235Front.ts`, `e235Equipment.ts`; fehlende Maße auf den
@@ -122,6 +122,12 @@ Calls und 65–78 k Dreiecke je Bild.
   zentriert, Belichtung angehoben (das Gerüst-Licht lässt senkrechte Flächen bei ≈ 30 % ihrer Farbe).
   Front danach nach zwei Fotos des Nutzers (U1, U2; nicht im Repo) neu ausgemessen und gebaut
   (`tools/model/front.ts`, `outline.ts`, `halftone.ts`): Maske bündig, Frontbreite 2,95 m statt 2,77 m.
+  Nach Rückmeldung des Nutzers („unten geht es rein, nicht raus“): statt vorstehendem Kinn eine Rinne
+  unter dem Punktraster, die nach innen geht (`groove.ts`), Unterkante 0,95 m mit Kupplungsausschnitt.
+  Dabei auf U2 gefunden: Der Wagenkasten zieht unterhalb von ≈ 1,7 m nach innen ein (裾絞り, an der
+  Unterkante 2,73 m breit). Querschnitt (`SIDE_TAPER_M`), Front, Endwände und Seitenwände folgen dem
+  Einzug; Seitenwände dafür in `sideWall.ts` (oben eben, unten entlang des Wagens geloftet, Türen und
+  Führerstandstür mit gebogenem Unterteil).
 
 ## Als Nächstes
 
