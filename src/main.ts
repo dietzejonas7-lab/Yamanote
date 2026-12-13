@@ -2,7 +2,9 @@ import './ui/base.css';
 import { parseParams } from './params.ts';
 import { createRenderer } from './render/renderer.ts';
 import { createCabCamera, createScene, updateCabFov } from './render/scene.ts';
+import { createDemoRun, stepDemoRun } from './sim/demoRun.ts';
 import { createFixedStepper } from './sim/fixedStep.ts';
+import { notchLabel } from './sim/train.ts';
 import { createDebugHud, createFpsMeter } from './ui/hud.ts';
 import { waitForStart } from './ui/screenMode.ts';
 import { loadSettings } from './ui/settings.ts';
@@ -20,8 +22,6 @@ declare global {
   }
 }
 
-// SCAFFOLD ONLY: constant test speed until the driving physics exist (step 5).
-const SCAFFOLD_SPEED_MS = 10;
 /** A jump larger than this rebuilds all chunks at once (no pop-in). */
 const TELEPORT_M = 100;
 /** Camera choice (not a real-world value): look 1 m down over 100 m ahead. */
@@ -38,8 +38,9 @@ async function main(): Promise<void> {
   const settings = loadSettings();
   const route = loadRoute();
   const path = createTrackPath(route);
-  const firstStop = route.stations[0]!.stopS;
-  const lastStop = route.stations[route.stations.length - 1]!.stopS;
+  // PLACEHOLDER(stop-marker-11): the train front stops at the OSM stop position
+  // until step 7 sets the real stop positions.
+  const stops = route.stations.map((st) => st.stopS);
 
   const container = byId('app');
   const { renderer, resize } = createRenderer(container);
@@ -56,18 +57,19 @@ async function main(): Promise<void> {
   onResize();
   window.addEventListener('resize', onResize);
 
-  // Scaffold motion: Tokyo → Akihabara at constant speed, then back to Tokyo.
+  // DEMO: the autopilot drives Tokyo → Kanda → Akihabara and starts over.
   // s is the position of the front end of the train.
-  const speed = params.shot ? 0 : SCAFFOLD_SPEED_MS;
-  let sPrev = params.startS ?? firstStop;
+  const run = createDemoRun(stops, params.startS ?? stops[0]);
+  let sPrev = run.train.s;
   let sCurr = sPrev;
+  let running = false;
   const stepper = createFixedStepper((dt) => {
+    if (!running) return;
     sPrev = sCurr;
-    sCurr += speed * dt;
-    if (sCurr > lastStop + 100) {
-      sCurr = firstStop;
-      sPrev = sCurr;
-    }
+    stepDemoRun(run, dt);
+    sCurr = run.train.s;
+    // Starting over is a jump: do not interpolate across it.
+    if (Math.abs(sCurr - sPrev) > TELEPORT_M) sPrev = sCurr;
   });
   chunks.update(sCurr, Infinity);
 
@@ -95,21 +97,28 @@ async function main(): Promise<void> {
     renderer.render(scene, camera);
 
     if (fpsMeter.tick(frameSeconds)) {
-      const next = route.stations.find((st) => st.stopS > s + 0.5);
+      const station = route.stations[run.stopIndex]!;
+      const where = `${station.nameEn} (${station.id})`;
       showDebug({
         fps: fpsMeter.fps,
         pixelRatio: renderer.getPixelRatio(),
         bufferWidth: renderer.domElement.width,
         bufferHeight: renderer.domElement.height,
         s,
-        speedKmh: speed * 3.6,
-        nextStop: next ? `${next.nameEn} (${next.id}) in ${(next.stopS - s).toFixed(0)} m` : undefined,
+        speedKmh: run.train.v * 3.6,
+        accelKmhS: run.train.a * 3.6,
+        notch: notchLabel(run.notch),
+        stop: run.driver
+          ? `nächster Halt: ${where} in ${(station.stopS - s).toFixed(1)} m`
+          : `Halt: ${where}, Abfahrt in ${Math.max(0, run.dwell).toFixed(0)} s`,
       });
     }
     if (params.shot && ++framesRendered === 10) window.__yamanoteReady = true;
   });
 
   await started;
+  // The train waits for the start tap and stays put in screenshot mode.
+  running = !params.shot;
 }
 
 void main();

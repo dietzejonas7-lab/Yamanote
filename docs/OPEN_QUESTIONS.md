@@ -8,10 +8,16 @@ Im Code markiert mit `// PLACEHOLDER(<id>)`. Erledigte Einträge nach unten in �
 | ID | Was fehlt | Gesetzter Wert | Wo | Wie klären |
 |----|-----------|----------------|----|------------|
 | `cab-eye-position` | Augenposition des Triebfahrzeugführers (E235): Höhe über Schienenoberkante, seitlicher Versatz (Fahrersitz links?), Abstand hinter der Zugspitze | Höhe 2,4 m, mittig, 1,5 m hinter der Zugspitze | `src/sim/e235.ts` | Fußbodenhöhe Führerstand + Sitz-/Augenhöhe aus Fotos/Zeichnung; Referenzfotos `reference/e235/` |
-| `bogie-spacing` | Drehzapfenabstand des E235 (Abstand der Drehgestellmitten) und Abstand Zugspitze – erstes Drehgestell (der Steuerwagen kann vorn länger sein) | 13,8 m (üblich bei JR-East-20-m-Wagen); erstes Drehgestell (20,0 − 13,8)/2 = 3,1 m hinter der Zugspitze | `src/sim/e235.ts` | Wikipedia (ja) E235系 / JR-East-Typenblatt, Fotos der Seitenansicht |
+| `bogie-spacing` | Drehzapfenabstand des E235 (Abstand der Drehgestellmitten) und Abstand Zugspitze – erstes Drehgestell (der Steuerwagen kann vorn länger sein) | 13,8 m (üblich bei JR-East-20-m-Wagen); erstes Drehgestell (20,0 − 13,8)/2 = 3,1 m hinter der Zugspitze | `src/sim/e235.ts` | Steht nicht in Wikipedia (ja) E235系 (geprüft 13.12.2026); JR-East-Typenblatt/Fachliteratur, Fotos der Seitenansicht |
 | `alignment-tolerance` | Wie genau OSM die Gleislage wiedergibt; davon hängt ab, welche kleinen Bögen echt sind | Trasse darf höchstens 1,5 m von jedem OSM-Knoten abweichen (erreicht: max. 1,00 m, RMS 0,26 m) | `tools/lib/alignment.ts` | Luftbild/PLATEAU, Fotos aus dem Führerstand (gerade oder Bogen?), Gleispläne |
 | `min-curve-radius` | Kleinster Bogenhalbmesser der Strecke | Anpassung nutzt keine Bögen unter 200 m (sonst werden OSM-Knicke zu Mini-Bögen); kleinster angepasster Radius 304 m bei s ≈ 2350 | `tools/lib/alignFit.ts` | JR-Angaben, Gleispläne; kurze Bögen mit R ≈ 300 m bei s ≈ 2350 und 2980–3030 mit Fotos prüfen (evtl. nur Knicke in OSM) |
 | `viaduct-height` | Höhe der Schienenoberkante über Straßenniveau Tokyo–Akihabara (Höhenprofil y(s)); OSM hat nur `layer`/`bridge=viaduct` | 8 m überall, Schienenoberkante waagerecht | `src/world/trackConstants.ts`, `src/world/trackPath.ts` | GSI-Höhenmodell + PLATEAU, Fotos |
+| `train-load` | Besetzung (Fahrgastmasse) | leer: 0 kg zusätzlich zu 340,8 t | `src/sim/e235.ts` | später Spielmechanik (Tageszeit); Anfahr- und Bremswerte gelten lastunabhängig (Lastausgleich angenommen) |
+| `e235-traction` | Zugkraftkennlinie des E235: bis zu welcher Geschwindigkeit volle Anfahrbeschleunigung, Leistung darüber, Wirkung der Stufen P1–P4 | 3,0 km/h/s bis zur Leistungsgrenze, darüber konstante Leistung = Nennleistung 24 × 140 kW = 3,36 MW (ergibt 0→80 km/h in ~34 s); Stufen anteilig n/5 | `src/sim/e235.ts`, `src/sim/train.ts` | Zugkraftdiagramm (Fachliteratur, JR-East-Angaben), Führerstandsvideo mit Tacho + Stufenanzeige |
+| `e235-brake` | Notbremse (EB) und Abstufung B1–B7 | B1–B7 linear bis 4,2 km/h/s, EB = 4,2 km/h/s (Wikipedia nennt nur einen Wert) | `src/sim/e235.ts`, `src/sim/train.ts` | JR-East-Angaben, Fachliteratur |
+| `control-response` | Wie schnell Zugkraft/Bremse dem Fahrschalter folgen | Verzögerung 1. Ordnung, Zeitkonstante 0,5 s | `src/sim/e235.ts` | Führerstandsvideo (Stufe → Beschleunigung), Fachliteratur |
+| `running-resistance` | Fahrwiderstand des E235 (Laufwiderstand + Luftwiderstand) | 0,01 m/s² + 4,8·10⁻⁵·v² (≈ 0,14 km/h/s bei 90 km/h) | `src/sim/e235.ts` | Widerstandsformel aus Fachliteratur für 20-m-Wagen; Auslaufversuch aus Video |
+| `stop-marker-11` | Halteposition der Zugspitze für 11 Wagen (Haltetafel „11“). Die OSM-Haltepunkte liegen etwa in Bahnsteigmitte (Tokyo s=1505 bei Bahnsteig 1396–1628) | Demo-Autopilot hält mit der Zugspitze am OSM-Haltepunkt; echte Halteposition in Schritt 7 | `src/main.ts` | Fotos der Haltetafeln vom Bahnsteig oder aus dem Führerstand |
 | `viaduct-deck` | Viaduktquerschnitt (Breite für alle Gleise, Dicke, Brüstungen) | 4 m breite Platte nur unter unserem Gleis | `src/world/trackConstants.ts` | PLATEAU, Fotos (Phase 5) |
 | `track-profile` | Schienenprofil (50N oder 60 kg?), Schwellenmaße und -abstand, Oberbau auf dem Viadukt (Schotter oder feste Fahrbahn?) | Kopf 65 mm, Schiene 150 mm hoch, Schwelle 2,0 × 0,24 × 0,17 m, Abstand 0,6 m | `src/world/trackConstants.ts` | Fotos vom Gleis an den Bahnsteigen; JR-East-Oberbau |
 
@@ -23,16 +29,14 @@ Im Code markiert mit `// PLACEHOLDER(<id>)`. Erledigte Einträge nach unten in �
 | `flower-switch-speed` | Geschwindigkeit, ab der das Zugende auf die Monatsblume umschaltet | wird bei Phase 2 gesetzt | Video/Beobachtung am Bahnsteig |
 | `platform-length` | Echte Bahnsteiglängen. OSM-Umrisse entlang unseres Gleises: Tokyo 3/4 232 m, Kanda 3/4 207 m, Akihabara 1/2 187 m – Kanda und Akihabara wären kürzer als der 220-m-Zug, die OSM-Umrisse sind also ungenau | OSM-Umriss (Graubox in Schritt 7) | Luftbild/PLATEAU, Fotos der Bahnsteigenden, Bahnhofspläne |
 | `platform-edge-offset` | Abstand Bahnsteigkante – Gleismitte. OSM: 1,06–1,99 m (am Halt 1,6–2,8 m); der 2,95 m breite Wagen braucht mind. ~1,5 m | wird in Schritt 7 gesetzt | Norm/JR-Angabe, Fotos |
-| `stop-marker-11` | Halteposition der Zugspitze für 11 Wagen (Haltetafel „11“). Die OSM-Haltepunkte liegen etwa in Bahnsteigmitte (Tokyo s=1505 bei Bahnsteig 1396–1628) | wird in Schritt 7 gesetzt | Fotos der Haltetafeln vom Bahnsteig oder aus dem Führerstand |
 
 ## Zu prüfen (Angaben aus dem Projektkontext, markiert „prüfen“)
 
 | ID | Angabe | Wie prüfen |
 |----|--------|------------|
 | `check-tokyo-chuo-level` | Chūō-Rapid (Gleis 1–2) auf eigener erhöhter Ebene | OSM `layer`/`level`, Fotos |
-| `check-e235-notches` | Fahrschalter P1–P5, N, B1–B7, EB | Führerstandsfotos `reference/e235/` |
+| `check-e235-notches` | Fahrschalter P1–P5, N, B1–B7, EB (so in `src/sim/e235.ts` gesetzt) | Führerstandsfotos `reference/e235/` |
 | `check-tokyo-kanda-alignment` | Strecke Tokyo–Kanda: OSM zeigt keine Gerade, sondern zwei S-Verschwenkungen von je etwa 5° (s ≈ 1565–1855 und 1884–2063, seitlicher Versatz insgesamt rund 20 m) und kleinere Bögen bei s ≈ 2150–2355; eine einzige Gerade läge bis 5,5 m neben OSM. Der Nutzer vermutet eine schnurgerade Strecke | Führerstandsvideo/Fotos (sieht man die Verschwenkungen?), Luftbild |
-| `check-e235-performance` | Anfahrbeschleunigung 3,0 km/h/s, max. Betriebsbremse 4,2 km/h/s | JR-East-Angaben / Wikipedia (ja) E235系 |
 
 ## Geklärt
 
@@ -41,3 +45,4 @@ Im Code markiert mit `// PLACEHOLDER(<id>)`. Erledigte Einträge nach unten in �
 | `check-track-order` | Bestätigt an allen drei Bahnhöfen (West → Ost): Tokyo Chūō 1 · Bst 1/2 · Chūō 2 · KT 3 · Bst 3/4 · **Y 4 (innen)** · Y 5 · Bst 5/6 · KT 6 · Tōkaidō 7; Kanda Chūō · Bst 5/6 · Chūō · KT · Bst 3/4 · **Y innen** · Y außen · Bst 1/2 · KT; Akihabara KT · Bst 1/2 · **Y innen** · Y außen · Bst 3/4 · KT | OSM 13.12.2026, Querschnitte aus `npm run topview` |
 | `check-platform-side` | Bahnsteig links in Fahrtrichtung an Tokyo 3/4, Kanda 3/4, Akihabara 1/2; Gleisnummern 4/3/2 stimmen mit `ref` der Bahnsteige bzw. `railway:track_ref` überein | OSM 13.12.2026 (`npm run build-world`) |
 | `check-e235-vmax` | Streckenhöchstgeschwindigkeit 90 km/h auf allen Innenring-Ways zwischen Yūrakuchō und Okachimachi | OSM `maxspeed=90` |
+| `check-e235-performance` | Bestätigt: 起動加速度 3,0 km/h/s, 減速度 4,2 km/h/s, 最高運転速度 90 km/h (設計最高速度 120 km/h), 編成重量 340,8 t (6M5T), 主電動機 MT79 140 kW × 4 je Triebwagen | Wikipedia (ja) „JR東日本E235系電車“, Infobox 0番台, gelesen 13.12.2026 |

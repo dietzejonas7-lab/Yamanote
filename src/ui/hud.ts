@@ -7,8 +7,11 @@ export interface DebugInfo {
   bufferHeight: number;
   s: number;
   speedKmh: number;
-  /** e.g. "Kanda (JY02) in 1234 m" */
-  nextStop?: string;
+  accelKmhS: number;
+  /** Controller position, e.g. "P5", "N", "B3". */
+  notch: string;
+  /** e.g. "nächster Halt: Kanda (JY02) in 1234.5 m" */
+  stop: string;
 }
 
 /** Debug overlay (HTML, not WebGL). Updated a few times per second only. */
@@ -18,12 +21,18 @@ export function createDebugHud(root: HTMLElement): (info: DebugInfo) => void {
   root.appendChild(box);
   return (info) => {
     box.textContent =
-      `Testfahrt (noch ohne Fahrphysik)\n` +
-      `${info.fps.toFixed(0)} fps · DPR ${info.pixelRatio.toFixed(2)}\n` +
+      `Autopilot-Testfahrt\n` +
+      `${info.fps.toFixed(0)} fps · DPR ${info.pixelRatio.toFixed(2)} · ` +
       `${info.bufferWidth}×${info.bufferHeight} px\n` +
-      `s = ${info.s.toFixed(1)} m · ${info.speedKmh.toFixed(0)} km/h` +
-      (info.nextStop ? `\nnächster Halt: ${info.nextStop}` : '');
+      `s = ${info.s.toFixed(1)} m\n` +
+      `${info.speedKmh.toFixed(1)} km/h · ${signed(info.accelKmhS)} km/h/s · ${info.notch}\n` +
+      info.stop;
   };
+}
+
+function signed(x: number): string {
+  const r = Math.abs(x) < 0.05 ? 0 : x;
+  return (r > 0 ? '+' : r < 0 ? '−' : '±') + Math.abs(r).toFixed(1);
 }
 
 /** Counts rendered frames and reports frames per second over a sliding window. */
