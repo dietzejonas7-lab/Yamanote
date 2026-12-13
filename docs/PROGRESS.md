@@ -136,6 +136,7 @@ Calls und 65–78 k Dreiecke je Bild.
   Nach Hinweis des Nutzers („die Lichter berühren fast das Grün“): Oberkante von Maske und schwarzem
   Band gerade statt im Dachbogen (U2: Grün 3,62 m, Band 3,555 m, Ecken R 0,45/0,36 m); an den Seiten
   steht die Maske nun über dem Dach wie auf U3/U4. Scheinwerfer ≈ 0,1 m unter dem Grün.
+  Zielanzeige nach Hinweis des Nutzers neu auf U2 abgemessen: 1,40 × 0,225 m statt 1,12 × 0,17 m.
 
 ## Als Nächstes
 

@@ -43,10 +43,14 @@ export const BAND_CORNER_M = 0.36;
 /** Windscreen between its lower frame and the divider bar. */
 export const WINDSCREEN_BOTTOM_M = 2.195;
 export const DIVIDER_M = 3.236;
-/** Destination LED behind the upper glass, and its line-colour bar. */
-export const FRONT_LED_WIDTH_M = 1.12;
-export const FRONT_LED_BOTTOM_M = 3.28;
-export const FRONT_LED_TOP_M = 3.45;
+/**
+ * Destination LED behind the upper glass, and its line-colour bar. The
+ * panel (unlit pixels slightly lighter than the band, photo U2) reaches
+ * from x ≈ −0.70 to +0.70 m and from 3.275 to 3.50 m, wider than the text.
+ */
+export const FRONT_LED_WIDTH_M = 1.4;
+export const FRONT_LED_BOTTOM_M = 3.275;
+export const FRONT_LED_TOP_M = 3.5;
 export const FRONT_LED_BAR_M = 3.302;
 export const FRONT_LED_BAR_WIDTH_M = 1.08;
 /** Head/tail lamps: centre height, lateral offset of the centres, size. */
