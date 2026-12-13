@@ -8,15 +8,15 @@ Jeder Schritt = ein Pull Request mit Testhinweis fürs Handy.
 
 ## Schritte
 
-1. **Projektgerüst** ✅ (dieser PR)
+1. **Projektgerüst** ✅ (PR #1)
    Vite + TypeScript + Three.js, Vollbild-Start im Hochformat, PWA-Manifest, `devicePixelRatio` ≤ 2,
    fester Zeitschritt 1/60 s, Debug-HUD (fps), Platzhalter-Gleis, GitHub-Pages-Workflow,
    Hilfsskripte `shot`, `thumbs`, `icons`, Docs.
-2. **Geo-Grundlagen + OSM-Abruf**
+2. **Geo-Grundlagen + OSM-Abruf** ✅ (dieser PR)
    `src/geo/origin.ts` (fester WGS84-Ursprung), ENU-Projektion mit Tests.
    `tools/fetch-osm.ts`: Overpass-Abfrage für den Korridor Tokyo–Akihabara (Gleise `railway=rail`,
    Bahnsteige, Haltepositionen, Route-Relationen 山手線 inkl. 内回り) → `data/raw/osm-*.json`,
-   mit kurzer Konsolen-Zusammenfassung. Rohdaten committen.
+   mit kurzer Konsolen-Zusammenfassung (`npm run osm:summary`). Rohdaten committen.
 3. **Gleis bestimmen + Debug-Draufsicht**
    `tools/build-world.ts`: Innenring-Gleis über Route-Relation und Gleisreihenfolge bestimmen
    (OSM-Falle Tōhoku-Hauptlinie beachten), zu einer Polylinie verbinden, auf 1 m neu abtasten,

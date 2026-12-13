@@ -14,7 +14,9 @@
     "test": "vitest run",
     "shot": "node tools/shot.ts",
     "icons": "node tools/make-icons.ts",
-    "thumbs": "node tools/thumbs.ts"
+    "thumbs": "node tools/thumbs.ts",
+    "fetch-osm": "NODE_USE_ENV_PROXY=1 node tools/fetch-osm.ts",
+    "osm:summary": "node tools/osm-summary.ts"
   },
   "dependencies": {
     "three": "^0.187.0"
