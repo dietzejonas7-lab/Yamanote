@@ -80,3 +80,11 @@
 .settings-action + .settings-action {
   margin-top: 8px;
 }
+
+a.settings-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  text-decoration: none;
+}

@@ -34,6 +34,7 @@ export function createSettingsPanel(root: HTMLElement, settings: Settings, actio
     <p class="settings-status" aria-live="polite"></p>
     <button type="button" class="settings-action settings-restart">Neu starten in Tokyo</button>
     <button type="button" class="settings-action settings-credits">Credits &amp; Lizenzen</button>
+    <a class="settings-action settings-link" href="${import.meta.env.BASE_URL}viewer.html">Zugmodell ansehen</a>
     <button type="button" class="settings-action settings-close">Schließen</button>`;
   const group = panel.querySelector<HTMLDivElement>('.segmented')!;
   const status = panel.querySelector<HTMLParagraphElement>('.settings-status')!;

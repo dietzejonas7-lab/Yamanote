@@ -27,12 +27,13 @@ Stand: 13.12.2026.
 |-------|------|--------|--------|---------|
 | Abstand der Kupplungsebenen (連結面間距離) | 20 000 mm | ✅ | W235 | `CAR_LENGTH_M` |
 | Zuglänge, 11 Wagen | 220 m | ✅ (11 × 20 m) | W235 | `TRAIN_LENGTH_M` |
-| Wagenkastenlänge Steuerwagen / Mittelwagen | 19 570 / 19 500 mm | ✅ | W235 | – |
-| Überstand Kupplungsebene – Wagenkasten (Mittelwagen) | 250 mm je Ende ((20 000 − 19 500) / 2) | ≈ | abgeleitet | – |
-| Wagenkastenbreite | 2 950 mm | ✅ | W235 | – |
-| Höhe über Schienenoberkante | 3 620 mm | ✅ | W235 | – |
+| Wagenkastenlänge Steuerwagen / Mittelwagen | 19 570 / 19 500 mm | ✅ | W235 | `BODY_LENGTH_CAB_CAR_M`, `BODY_LENGTH_M` |
+| Überstand Kupplungsebene – Wagenkasten (Mittelwagen) | 250 mm je Ende ((20 000 − 19 500) / 2) | ≈ | abgeleitet | `BODY_END_GAP_M` |
+| Wagenkastenbreite | 2 950 mm | ✅ | W235 | `BODY_WIDTH_M` |
+| Höhe über Schienenoberkante (全高) | 3 620 mm; beim E233 ist derselbe Wert als 車体高 bis Dachoberkante (屋根上面) angegeben, also hier als Dach genommen | ✅ (Bezug ≈) | W235, W233 | `ROOF_TOP_M` |
 | Höhe mit gesenktem Stromabnehmer (折りたたみ高さ) | 3 950 mm | ✅ | W235 | – |
-| Fußbodenhöhe über Schienenoberkante | 1 130 mm | ✅ | W235en; W233 (gleicher Wert, E233 = E531) | – |
+| Fußbodenhöhe über Schienenoberkante | 1 130 mm | ✅ | W235en; W233 (gleicher Wert, E233 = E531) | `FLOOR_HEIGHT_M` |
+| Unterkante Seitenwand | – (Platzhalter 1,0 m) | ❓ `e235-body-section` | – | `BODY_BOTTOM_M` |
 | Querschnitt | Seitenwand oberhalb der Brüstung senkrecht, Regenrinne integriert (kein Einzug nach innen wie bei E231/E233) | ✅ | W235 | – |
 | Material | Edelstahl (sustina), außen klare Schutzfolie | ✅ | W235 | – |
 | Dach | ohne Laufbretter, außer am Klimagerät | ✅ | W235 | – |
@@ -49,6 +50,8 @@ Stand: 13.12.2026.
 | Wagen 10 | Tür zum Wagen 11 hin nach innen versetzt, passend zu Wagen 10 des E233-1000 (Keihin-Tōhoku), wegen der Bahnsteigtüren | ✅ (Betrag ≈ 690 mm wie bei E231-500, prüfen) | W235, W231 |
 | Türen im Steuerwagen | Lage bezogen auf die Zugspitze unbekannt (Wagenkasten 70 mm länger) | ❓ | Foto C4 |
 | Farbe an der Seite | Türen und das Feld über den Türen (幕板) in Uguisu-Grün (黄緑6号), mit Punktraster-Verlauf zur Taschenseite hin; kein Längsstreifen unter den Fenstern | ✅ | W235 |
+| 黄緑6号 | Munsell 7.5GY 6.5/7.8 (Quelle dort: 鉄道ジャーナル 217), sRGB #7BAB4F; ob die Folie des E235 genauso aussieht: `e235-colors` | ✅ / ❓ | Wikipedia (ja) „黄緑6号“ |
+| Lichte Türhöhe | – (Platzhalter 1,85 m) | ❓ `door-height` | – |
 | Seitenfenster | zwischen den Türen je ein großes Fenster, an den Wagenenden kleinere | ≈ | Fotos C2, C4 |
 | Führerstand-Schiebefenster | höher und breiter als beim E233 | ✅ (Maße ❓) | W235 |
 
@@ -95,7 +98,7 @@ Stand: 13.12.2026.
 | Stufen | P1–P5 (E231: 5 Fahrstufen); B1–B7 (E231-500: Handbremse 7 Stufen, TASC 28 Stufen) | ≈ | W231 |
 | Anzeigen | drei Bildschirme (Glas-Cockpit) beim E233 | ≈ | W233, Foto C1 |
 | Augenposition | 2,4 m über Schienenoberkante, 1,5 m hinter der Zugspitze, mittig | ❓ `cab-eye-position` | eigene Fotos |
-| Fußbodenhöhe im Führerstand | – | ❓ | – |
+| Fußbodenhöhe im Führerstand | E231 近郊タイプ: Boden am Fahrerplatz von 335 mm auf 520 mm angehoben; E233: Pult und Sitz 185 mm höher als beim E231 通勤タイプ (335 + 185 = 520). Bezug (über Fahrgastraumboden?) unklar | ≈ | W231, W233 |
 
 Foto C1 zeigt den Führerstand einer **E235-1000** (クハE234-1012, Yokosuka-Linie), nicht der Yamanote-0er.
 Darauf zu sehen:

@@ -45,6 +45,10 @@ export default defineConfig({
     target: 'es2022',
     // three.js alone is ~700 kB minified; one chunk is fine for now.
     chunkSizeWarningLimit: 1500,
+    rolldownOptions: {
+      // The game and the model viewer (phase 2) are separate pages.
+      input: { main: 'index.html', viewer: 'viewer.html' },
+    },
   },
   test: {
     include: ['src/**/*.test.ts', 'tools/**/*.test.ts'],

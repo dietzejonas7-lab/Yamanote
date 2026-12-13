@@ -1,0 +1,49 @@
+#viewer-ui {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 8px 12px max(env(safe-area-inset-bottom), 12px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.55));
+  pointer-events: none;
+}
+
+#viewer-ui > * {
+  pointer-events: auto;
+}
+
+.viewer-info {
+  margin: 0;
+  font-size: 0.8rem;
+  text-shadow: 0 1px 2px #000;
+}
+
+.viewer-toolbar {
+  display: flex;
+  gap: 8px;
+}
+
+.viewer-toolbar button {
+  flex: 1;
+  padding: 10px 0;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.5);
+  color: #fff;
+  font: inherit;
+}
+
+.viewer-back {
+  position: fixed;
+  top: max(env(safe-area-inset-top), 12px);
+  left: 12px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.5);
+  color: #fff;
+  text-decoration: none;
+  font-size: 0.85rem;
+}

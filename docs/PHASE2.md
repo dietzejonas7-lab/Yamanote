@@ -27,10 +27,14 @@ Vorher mit `npm run thumbs` verkleinern; nur die Verkleinerungen ansehen.
    Haltegenauigkeit ±350 mm. Freie Commons-Fotos nur angesehen, nicht im Repo.
    Weiter offen: `cab-eye-position`, `bogie-spacing`, `check-e235-notches`, `check-e235-doors`,
    `led-matrix-res` (`docs/OPEN_QUESTIONS.md`).
-2. **Modell-Pipeline**
-   Generator-Skript in `tools/` erzeugt `.glb` nach `public/models/`, das Spiel lädt nur die
-   `.glb`. Vorher klären: Export mit `GLTFExporter` aus three (keine neue Abhängigkeit) im
-   Headless-Browser oder in Node.
+2. **Modell-Pipeline** ✅
+   `npm run model` (`tools/build-model.ts`) baut die Modelle aus `tools/model/` und schreibt
+   `public/models/*.glb` – in Node mit `GLTFExporter` aus three (keine neue Abhängigkeit, kleiner
+   `FileReader`-Ersatz in `tools/lib/glb.ts`), byte-genau reproduzierbar; ein Test meldet veraltete
+   `.glb`. Das Spiel lädt mit `src/train/trainModel.ts` (GLTFLoader). Modellansicht `viewer.html`
+   (⚙ → „Zugmodell ansehen“) mit Gleis und Bahnsteig zum Vergleich, Screenshots mit
+   `npm run shot:model`. Erstes Modell: Platzhalter-Mittelwagen (Hüllquader 19,50 × 2,95 m,
+   Dach 3,62 m, grüne Türflächen an den abgeleiteten Türpositionen), Maße in `src/sim/e235Body.ts`.
 3. **Führerstand: Grundgeometrie**
    Pult, Frontscheibe, Rahmen, Sonnenblende, Seitenfenster; Augenposition nach Fotos.
    Im Hoch- und Querformat immer im Bild (nur der Bildausschnitt unterscheidet sich).
