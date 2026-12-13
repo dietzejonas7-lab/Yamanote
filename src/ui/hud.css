@@ -1,0 +1,17 @@
+#hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  padding: max(env(safe-area-inset-top), 8px) max(env(safe-area-inset-right), 8px)
+    max(env(safe-area-inset-bottom), 8px) max(env(safe-area-inset-left), 8px);
+  z-index: 5;
+}
+
+.hud-debug {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.45);
+  font: 12px/1.35 ui-monospace, 'Roboto Mono', monospace;
+  white-space: pre;
+}
