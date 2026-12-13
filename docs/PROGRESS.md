@@ -18,6 +18,10 @@ Läuft auf dem Handy: GitHub Pages aktiv, 60 fps bei DPR 2 im Vollbild (Nutzerte
 - Platzhalter-Gleis aus Schritt 1 – in Schritt 4 durch das echte Gleis ersetzt.
 - GitHub-Actions-Workflow: Typecheck, Tests, Build bei PRs; bei Push auf `main` zusätzlich
   Deploy auf GitHub Pages.
+- Automatisches Update (`src/ui/autoUpdate.ts`): GitHub Pages lässt Browser die Seite bis zu 10 min
+  zwischenspeichern. Der Build schreibt `version.json` (Commit-Kennung, `vite.config.ts`); die App
+  fragt sie beim Start und bei jeder Rückkehr in den Vordergrund ab und öffnet sich bei neuer Version
+  mit `?v=<build>` neu (einmal je Version und Tab, keine Schleife). Im Screenshot-Modus aus.
 - Hilfsskripte: `npm run shot -- <s…>` (Screenshots nach `shots/`, benötigt vorher `npm run build`),
   `npm run thumbs [-- <ordner>]` (Referenzfotos → `reference/**/thumbs/`, 640 px).
 - `CLAUDE.md` mit dem Projektkontext.
