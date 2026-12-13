@@ -1,8 +1,9 @@
 /**
- * Groove under the front panel (photo U2; user: it goes in, not out). The
- * panel ends with rounded lower corners; below it the face steps back (a
- * wall in shadow) and slopes forward again to the lower edge of the groove.
- * Seen from the front a crescent that runs out at the panel sides.
+ * Groove under the front panel (photo U2; shape as the user describes it
+ * from photos U3/U4). The panel ends with rounded lower corners; from there
+ * a face slopes inwards and down, and a level step leads straight forward
+ * again at the lower edge of the groove. Seen from the front a crescent
+ * that runs out at the panel sides.
  */
 import { BufferGeometry, Float32BufferAttribute, Vector3 } from 'three';
 import * as F from '../../src/sim/e235Front.ts';
@@ -49,10 +50,10 @@ export function grooveHole(b: number): Pt[] {
 }
 
 /**
- * Strip between two rows that share their first and last point, facing +z
- * (forwards).
+ * Strip between two rows that share their first and last point, its normal
+ * in the middle on the side of `facing`.
  */
-function strip(a: Vector3[], b: Vector3[]): BufferGeometry {
+function strip(a: Vector3[], b: Vector3[], facing: Vector3): BufferGeometry {
   const n = a.length;
   const pos: number[] = [];
   for (const p of a) pos.push(p.x, p.y, p.z);
@@ -61,7 +62,7 @@ function strip(a: Vector3[], b: Vector3[]): BufferGeometry {
   const mid = Math.floor(n / 2);
   const e1 = b[mid]!.clone().sub(a[mid]!);
   const e2 = a[mid + 1]!.clone().sub(a[mid]!);
-  const flip = e1.cross(e2).z < 0;
+  const flip = e1.cross(e2).dot(facing) < 0;
   const index: number[] = [];
   const tri = (i: number, j: number, k: number): void => {
     if (i === j || j === k || i === k) return;
@@ -78,17 +79,18 @@ function strip(a: Vector3[], b: Vector3[]): BufferGeometry {
   return g;
 }
 
-/** Wall and slope of the groove; their depth runs out towards the panel sides. */
+/**
+ * Sloping face and level step of the groove; the depth runs out towards the
+ * panel sides, where the groove gets narrow.
+ */
 export function grooveSurfaces(b: number, zFace: number): BufferGeometry[] {
   const { panel, lower } = edges(b);
   const height = F.PANEL_BOTTOM_M - F.GROOVE_BOTTOM_M;
-  const t = F.GROOVE_WALL_M / height;
   const at = ([x, y]: Pt, z: number): Vector3 => new Vector3(x, y, z);
-  const deepest = panel.map(([x, y], i) => {
-    const [lx, ly] = lower[i]!;
-    const depth = (F.GROOVE_DEPTH_M * Math.hypot(lx - x, ly - y)) / height;
-    return at([x + (lx - x) * t, y + (ly - y) * t], zFace - depth);
+  const deepest = lower.map(([x, y], i) => {
+    const [px, py] = panel[i]!;
+    return at([x, y], zFace - (F.GROOVE_DEPTH_M * Math.hypot(px - x, py - y)) / height);
   });
   const front = (pts: Pt[]): Vector3[] => pts.map((p) => at(p, zFace));
-  return [strip(front(panel), deepest), strip(deepest, front(lower))];
+  return [strip(front(panel), deepest, new Vector3(0, 0, 1)), strip(deepest, front(lower), new Vector3(0, 1, 0))];
 }

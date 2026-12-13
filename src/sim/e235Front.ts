@@ -61,17 +61,17 @@ export const HALFTONE_PITCH_M = 0.0585;
 /**
  * The panel with the band and the halftone ends here, its lower corners
  * rounded as quarter ellipses (half axes across, up). Below it a groove runs
- * into the front (user: it goes in, not out): a shadowed wall at the back,
- * then a face sloping forward again to GROOVE_BOTTOM_M; under it the flat
- * lower part of the mask. Groove depth not measured.
+ * into the front (user, after photos U3/U4): from the panel edge a face
+ * slopes inwards and down to GROOVE_BOTTOM_M, from there a level step leads
+ * straight forward to the flat lower part of the mask (its upper edge is
+ * the bright line on photo U2). Groove depth not measured.
  */
 export const PANEL_BOTTOM_M = 1.345;
 export const PANEL_CORNER_M: [number, number] = [0.28, 0.17];
-export const GROOVE_WALL_M = 0.04;
 export const GROOVE_BOTTOM_M = 1.185;
 /** Lower edge of the groove: corner half axis across (up: it meets the panel corner). */
 export const GROOVE_CORNER_M = 0.34;
-export const GROOVE_DEPTH_M = 0.05;
+export const GROOVE_DEPTH_M = 0.08;
 
 /** Wipers, both parked to the −x side: pivot and tip of each arm (x, y). */
 export const WIPER_ARMS: [[number, number], [number, number]][] = [

@@ -130,7 +130,8 @@ Calls und 65–78 k Dreiecke je Bild.
   Führerstandstür mit gebogenem Unterteil).
   Nach zwei weiteren Bildern (U3 Rendering, U4 Kato-Modell, nur angesehen): Schürze neu nach U2
   (niedriger Balken 0,22–0,65 m statt Block bis zur Maske, `skirt.ts`), darüber sichtbar Kupplung,
-  Leitungskupplungen und Träger; Schlitz über dem Kupplungsausschnitt; Rinne flacher (0,05 m).
+  Leitungskupplungen und Träger; Schlitz über dem Kupplungsausschnitt. Rinne nach Hinweis des Nutzers
+  umgedreht: oben Schräge nach innen, unten waagerechte Stufe nach vorn (Tiefe 0,08 m, Platzhalter).
   Modellansicht: freie Kamera `?cam=px,py,pz,tx,ty,tz[,fov]` für Vergleiche mit Fotos.
 
 ## Als Nächstes
