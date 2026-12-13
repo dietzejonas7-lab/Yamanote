@@ -20,8 +20,14 @@
 export const MASK_DEPTH_M = 0.17;
 /** Rounded vertical edges of the front (plan view; not measured). */
 export const MASK_EDGE_RADIUS_M = 0.04;
-/** Corner radii of the mask outline (front view), lower edge of the mask. */
-export const MASK_TOP_CORNER_M = 0.36;
+/**
+ * Corner radii of the mask outline (front view), lower edge of the mask.
+ * The top of the mask and of the black band is straight across (photo U2:
+ * green top edge 3.62–3.64 m and band top 3.555 m from x = −1.0 to +1.0 m),
+ * not following the roof arc, so at the sides the mask stands above the
+ * roof (as on photos U3/U4).
+ */
+export const MASK_TOP_CORNER_M = 0.45;
 export const MASK_BOTTOM_CORNER_M = 0.08;
 export const MASK_BOTTOM_M = 0.95;
 /** Cut-out in the lower edge of the mask around the coupler: half width, top. */
@@ -31,8 +37,8 @@ export const COUPLER_NOTCH_TOP_M = 1.11;
 export const SLOT: [number, number, number] = [0.085, 1.125, 1.147];
 /** Green border around the black band (sides, top), corner radius of the band. */
 export const MASK_BORDER_SIDE_M = 0.078;
-export const MASK_BORDER_TOP_M = 0.068;
-export const BAND_CORNER_M = 0.3;
+export const MASK_BORDER_TOP_M = 0.065;
+export const BAND_CORNER_M = 0.36;
 
 /** Windscreen between its lower frame and the divider bar. */
 export const WINDSCREEN_BOTTOM_M = 2.195;
@@ -44,8 +50,8 @@ export const FRONT_LED_TOP_M = 3.45;
 export const FRONT_LED_BAR_M = 3.302;
 export const FRONT_LED_BAR_WIDTH_M = 1.08;
 /** Head/tail lamps: centre height, lateral offset of the centres, size. */
-export const LAMP_CENTRE_M = 3.405;
-export const LAMP_OFFSET_M = 0.944;
+export const LAMP_CENTRE_M = 3.4;
+export const LAMP_OFFSET_M = 0.94;
 export const LAMP_WIDTH_M = 0.155;
 export const LAMP_HEIGHT_M = 0.09;
 

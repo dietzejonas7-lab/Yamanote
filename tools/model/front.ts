@@ -30,7 +30,7 @@ function lerp(a: Pt[], b: Pt[], t: number): Pt[] {
 function mask(parts: Parts, body: BodySection, front: Pt[], zBody: number, zFace: number): void {
   const w = body.halfWidth;
   // Same point count as the front outline: lower corners with a tiny radius.
-  const section = notched(archedOutline(w, body.heightAt(0), body.bottom, ROOF_FILLET_M, 0.001));
+  const section = notched(archedOutline({ halfWidth: w, crown: body.heightAt(0), bottom: body.bottom, topCorner: ROOF_FILLET_M, bottomCorner: 0.001 }));
   const r = F.MASK_EDGE_RADIUS_M;
   const zEdge = zFace - r;
   const rings: Ring[] = [];
@@ -62,10 +62,12 @@ function notched(pts: Pt[]): Pt[] {
 function band(parts: Parts, hw: number, crown: number, zFace: number): void {
   const b = hw - F.MASK_BORDER_SIDE_M;
   const top = crown - F.MASK_BORDER_TOP_M;
-  parts.add('black', cap(archedOutline(b, top, HALFTONE_BLACK_BOTTOM_M, F.BAND_CORNER_M, 0, false), zFace + LAYER_M, 1), 'black');
+  const flat = { tapered: false, flatTop: true };
+  parts.add('black', cap(archedOutline({ halfWidth: b, crown: top, bottom: HALFTONE_BLACK_BOTTOM_M, topCorner: F.BAND_CORNER_M, ...flat }), zFace + LAYER_M, 1), 'black');
   const g = b - 0.02;
   const z2 = zFace + 2 * LAYER_M;
-  parts.add('glass', cap(archedOutline(g, top - 0.02, F.DIVIDER_M + 0.008, F.BAND_CORNER_M - 0.02, 0, false), z2, 1), 'glass');
+  const upper = archedOutline({ halfWidth: g, crown: top - 0.02, bottom: F.DIVIDER_M + 0.008, topCorner: F.BAND_CORNER_M - 0.02, ...flat });
+  parts.add('glass', cap(upper, z2, 1), 'glass');
   parts.add('glass', cap(roundedRect(0, (F.WINDSCREEN_BOTTOM_M + F.DIVIDER_M) / 2, 2 * g, F.DIVIDER_M - F.WINDSCREEN_BOTTOM_M - 0.014, 0.03), z2, 1), 'glass');
   const z3 = zFace + 3 * LAYER_M;
   for (const y of [F.DIVIDER_M, F.WINDSCREEN_BOTTOM_M]) {
@@ -98,7 +100,9 @@ function antennas(parts: Parts, body: BodySection, zBody: number): void {
 export function addFront(parts: Parts, body: BodySection, zBody: number, zFace: number): void {
   const hw = body.halfWidth;
   const crown = body.heightAt(0);
-  const front = notched(archedOutline(hw, crown, F.MASK_BOTTOM_M, F.MASK_TOP_CORNER_M, F.MASK_BOTTOM_CORNER_M));
+  const front = notched(
+    archedOutline({ halfWidth: hw, crown, bottom: F.MASK_BOTTOM_M, topCorner: F.MASK_TOP_CORNER_M, bottomCorner: F.MASK_BOTTOM_CORNER_M, flatTop: true }),
+  );
   mask(parts, body, front, zBody, zFace);
   band(parts, hw, crown, zFace);
   addUnderFront(parts, zFace);

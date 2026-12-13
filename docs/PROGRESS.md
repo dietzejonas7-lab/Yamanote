@@ -133,11 +133,19 @@ Calls und 65–78 k Dreiecke je Bild.
   Leitungskupplungen und Träger; Schlitz über dem Kupplungsausschnitt. Rinne nach Hinweis des Nutzers
   umgedreht: oben Schräge nach innen, unten waagerechte Stufe nach vorn (Tiefe 0,08 m, Platzhalter).
   Modellansicht: freie Kamera `?cam=px,py,pz,tx,ty,tz[,fov]` für Vergleiche mit Fotos.
+  Nach Hinweis des Nutzers („die Lichter berühren fast das Grün“): Oberkante von Maske und schwarzem
+  Band gerade statt im Dachbogen (U2: Grün 3,62 m, Band 3,555 m, Ecken R 0,45/0,36 m); an den Seiten
+  steht die Maske nun über dem Dach wie auf U3/U4. Scheinwerfer ≈ 0,1 m unter dem Grün.
 
 ## Als Nächstes
 
 - Rückmeldung des Nutzers zum Detailmodell (Viewer auf dem Handy). Klären, ob U1/U2 eigene Fotos
   sind (dann nach `reference/e235/`).
+- Der Nutzer schickt Bilder aus einem Transport-Fever-3-Mod der E235 (frei bewegliche Kamera). Nur
+  ansehen und abmessen, nicht ins Repo, nichts nachzeichnen; Werte als „TF3-Mod“, ≈ und PLACEHOLDER,
+  echte Fotos haben Vorrang. Ziel: Tiefen der Front (Rinne, Schürze, Wölbung) von der Seite.
+- Monatsblumen (Schritt 8): eigene Pixelmotive zeichnen. Bilder von Mod-Texturen nur für allgemeine
+  Fakten (zwei Animationsbilder je Monat, Blumen am unteren Rand auf Schwarz), nichts übernehmen.
 - Licht der Spielszene (`src/render/scene.ts`) ist für three r155+ zu dunkel (Intensitäten ohne π) –
   spätestens mit dem Zug im Spiel anpassen.
 - Phase 2, Schritt 5b ohne Fotos möglich: übrige Wagentypen, LOD, ganzer Zug auf dem Gleis +

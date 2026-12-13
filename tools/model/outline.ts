@@ -1,4 +1,4 @@
-/** Outlines in the x/y plane for the cab front: arched tops, rounded corners, insets. */
+/** Outlines in the x/y plane for the cab front: arched or straight tops, rounded corners, insets. */
 import { E235_SECTION, bodySection, type Pt } from './profile.ts';
 
 const CORNER_STEPS = 5;
@@ -12,33 +12,44 @@ function arc(cx: number, cy: number, r: number, a0: number, a1: number, steps = 
   return pts;
 }
 
+export interface OutlineSpec {
+  halfWidth: number;
+  /** Highest point, on the centre line. */
+  crown: number;
+  bottom: number;
+  topCorner: number;
+  /** Radius of the lower corners; 0 for square corners. */
+  bottomCorner?: number;
+  /** Sides narrowing at the bottom like the body (default true). */
+  tapered?: boolean;
+  /** Straight top instead of the body's roof arc (default false). */
+  flatTop?: boolean;
+}
+
+/** A straight top is a roof arc with (almost) no rise. */
+const FLAT_RISE_M = 1e-4;
+
 /**
- * Counter-clockwise outline under the body's roof circle (shifted to
- * `crown`): sides at ±halfWidth (narrowing at the bottom like the body
- * when `tapered`), rounded top corners, flat bottom with optionally
- * rounded corners. The point count depends only on whether bottomCorner > 0.
+ * Counter-clockwise outline: the body's roof circle shifted to `crown` (or
+ * a straight top), rounded top corners, sides at ±halfWidth, flat bottom
+ * with optionally rounded corners. The point count depends only on whether
+ * bottomCorner > 0, so outlines can be morphed into each other.
  */
-export function archedOutline(
-  halfWidth: number,
-  crown: number,
-  bottom: number,
-  topCorner: number,
-  bottomCorner = 0,
-  tapered = true,
-): Pt[] {
+export function archedOutline(o: OutlineSpec): Pt[] {
   const body = E235_SECTION;
-  const rise = body.crown - body.edge;
+  const { halfWidth, crown, bottom } = o;
+  const r = o.bottomCorner ?? 0;
+  const rise = o.flatTop ? FLAT_RISE_M : body.crown - body.edge;
   const radius = (body.halfWidth ** 2 + rise * rise) / (2 * rise);
   const edge = crown - radius + Math.sqrt(radius * radius - halfWidth * halfWidth);
-  const r = bottomCorner;
   const s = bodySection({
     ...body,
     halfWidth,
     crown,
     bottom: bottom + Math.max(r, 0),
     edge,
-    fillet: topCorner,
-    taper: tapered ? body.taper : [],
+    fillet: o.topCorner,
+    taper: (o.tapered ?? true) ? body.taper : [],
   });
   if (r <= 0) return s.closed;
   // The section starts at bottom + r; its two lowest points become the corners.
