@@ -2,27 +2,60 @@
  * Visual check: renders the production build headless at low resolution and
  * saves one screenshot per track position into shots/.
  *
- *   npm run build && npm run shot -- 1505 2740
- *   npm run shot -- --landscape 1505
- *
- * Positions are metres along s (default: the first station).
+ *   npm run build && npm run shot          # fixed set: every stop, approaches, midway
+ *   npm run shot -- --landscape            # the same in landscape (--both: both)
+ *   npm run shot -- 1505 2740              # chosen positions (metres along s)
  */
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { preview } from 'vite';
+import type { RouteData } from '../src/world/routeData.ts';
+import { stopPositionS } from '../src/world/stopPositions.ts';
 import { loadPlaywright, WEBGL_ARGS } from './lib/playwright.ts';
 
 const PORTRAIT = { width: 360, height: 780 }; // phone, CSS pixels
-const landscape = process.argv.includes('--landscape');
-const VIEWPORT = landscape ? { width: PORTRAIT.height, height: PORTRAIT.width } : PORTRAIT;
+const LANDSCAPE = { width: PORTRAIT.height, height: PORTRAIT.width };
+const ROUTE_FILE = 'data/processed/route-tokyo-akihabara.json';
+/** Approach shots this far before each stop. */
+const APPROACH_M = 150;
 const OUT_DIR = resolve('shots');
 
-const positions: (number | undefined)[] = process.argv
-  .slice(2)
+interface Shot {
+  name: string;
+  s: number;
+}
+
+/** Each stop, its approach, and the middle between two stops. */
+function fixedSet(): Shot[] {
+  const route = JSON.parse(readFileSync(ROUTE_FILE, 'utf8')) as RouteData;
+  const shots: Shot[] = [];
+  route.stations.forEach((st, i) => {
+    const s = stopPositionS(st, route.platforms);
+    const id = st.id.toLowerCase();
+    if (i > 0) {
+      const prev = route.stations[i - 1]!;
+      const sPrev = stopPositionS(prev, route.platforms);
+      shots.push({ name: `${prev.id.toLowerCase()}-${id}`, s: (sPrev + s) / 2 });
+      shots.push({ name: `${id}-approach`, s: s - APPROACH_M });
+    }
+    shots.push({ name: `${id}-stop`, s });
+  });
+  return shots;
+}
+
+const args = process.argv.slice(2);
+const both = args.includes('--both');
+const viewports = both
+  ? [PORTRAIT, LANDSCAPE]
+  : args.includes('--landscape')
+    ? [LANDSCAPE]
+    : [PORTRAIT];
+const chosen: Shot[] = args
   .filter((a) => !a.startsWith('--'))
   .map(Number)
-  .filter((n) => Number.isFinite(n) && n >= 0);
-if (positions.length === 0) positions.push(undefined);
+  .filter((n) => Number.isFinite(n) && n >= 0)
+  .map((s) => ({ name: `s${String(Math.round(s)).padStart(5, '0')}`, s }));
+const shots = chosen.length > 0 ? chosen : fixedSet();
 
 mkdirSync(OUT_DIR, { recursive: true });
 const server = await preview({ preview: { port: 4173, strictPort: false }, logLevel: 'warn' });
@@ -31,15 +64,18 @@ if (!baseUrl) throw new Error('vite preview did not report a URL (did you run np
 
 const browser = await loadPlaywright().chromium.launch({ args: WEBGL_ARGS });
 try {
-  const page = await browser.newPage({ viewport: VIEWPORT, deviceScaleFactor: 1 });
-  page.on('pageerror', (e) => console.error('page error:', e.message));
-  for (const s of positions) {
-    await page.goto(`${baseUrl}?shot${s === undefined ? '' : `&s=${s}`}`);
-    await page.waitForFunction('window.__yamanoteReady === true', undefined, { timeout: 30_000 });
-    const name = s === undefined ? 'start' : `s${String(Math.round(s)).padStart(5, '0')}`;
-    const file = resolve(OUT_DIR, `${name}${landscape ? '-landscape' : ''}.png`);
-    await page.screenshot({ path: file });
-    console.log(`shot s=${s} → ${file}`);
+  for (const viewport of viewports) {
+    const suffix = viewport === LANDSCAPE ? '-landscape' : '';
+    const page = await browser.newPage({ viewport, deviceScaleFactor: 1 });
+    page.on('pageerror', (e) => console.error('page error:', e.message));
+    for (const { name, s } of shots) {
+      await page.goto(`${baseUrl}?shot&s=${s.toFixed(2)}`);
+      await page.waitForFunction('window.__yamanoteReady === true', undefined, { timeout: 30_000 });
+      const file = resolve(OUT_DIR, `${name}${suffix}.png`);
+      await page.screenshot({ path: file });
+      console.log(`shot ${name} (s=${s.toFixed(1)}) → ${file}`);
+    }
+    await page.close();
   }
 } finally {
   await browser.close();

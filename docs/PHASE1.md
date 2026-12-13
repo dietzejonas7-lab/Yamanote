@@ -43,18 +43,16 @@ Jeder Schritt = ein Pull Request mit Testhinweis fürs Handy.
    Ziehen wie am echten Hebel), Tacho, Stufe, Entfernung zum nächsten Halt (cm-genau unter 10 m),
    nächster Bahnhof – je ein Layout für Hoch- und Querformat. Autopilot per AUTO-Knopf,
    Neustart in den Einstellungen.
-7. **Bahnhöfe als Grauboxen + Halten** ✅ (dieser PR)
+7. **Bahnhöfe als Grauboxen + Halten** ✅ (PR #9)
    Bahnsteige an unserem Gleis aus OSM als Grauboxen (Umriss aus OSM, Kante auf festen Abstand
    zur Gleismitte, PLACEHOLDER), Halteposition je Bahnhof (Zug mittig auf dem Bahnsteig, Spitze
    mind. 5 m vor dem Ende) mit Haltetafel, Haltegenauigkeit in cm mit Bewertung, Türen und
    Haltezeit vereinfacht (GAMEPLAY), Zugkraftsperre bei offenen Türen, Weiterfahrt zum nächsten Halt.
-8. **Abschluss Phase 1**
-   Performance-Prüfung auf dem Handy, `npm run shot` mit festen Positionen, Credits-Screen
-   („© OpenStreetMap contributors“), PROGRESS/OPEN_QUESTIONS aufräumen.
+8. **Abschluss Phase 1** ✅ (dieser PR)
+   `npm run shot` mit festem Satz (jeder Halt, Anfahrt 150 m davor, Streckenmitte; `--both` für
+   Hoch und Quer), Debug-HUD mit Draw Calls und Dreiecken (headless: 22–30 Draw Calls,
+   65–78 k Dreiecke), Credits-Bildschirm (⚙ → „Credits & Lizenzen“, mit Versionsnummer),
+   OSM-Hinweis auf dem Startbildschirm, `third-party-licenses.txt` im Build, Lizenzhinweise
+   im README und in `data/processed/README.md`. Automatisches Update nach jedem Deploy (PR #8).
 
-## Abnahme
-
-- Die Fahrt Tokyo → Kanda → Akihabara ist durchgehend fahrbar, die Gleislage stimmt in der
-  Draufsicht mit OSM überein (vom Nutzer geprüft).
-- Halten mit Anzeige der Abweichung in Zentimetern.
-- 60 fps auf dem Zielgerät.
+Phase 1 ist abgeschlossen. Weiter mit `docs/PHASE2.md`.

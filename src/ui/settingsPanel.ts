@@ -8,8 +8,14 @@ const ORIENTATIONS: [OrientationSetting, string][] = [
   ['landscape', 'Querformat'],
 ];
 
-/** `onRestart` puts the train back to the start (button in the panel). */
-export function createSettingsPanel(root: HTMLElement, settings: Settings, onRestart: () => void): void {
+export interface SettingsActions {
+  /** Puts the train back to the start. */
+  restart(): void;
+  /** Opens the credits and licenses. */
+  credits(): void;
+}
+
+export function createSettingsPanel(root: HTMLElement, settings: Settings, actions: SettingsActions): void {
   const button = document.createElement('button');
   button.className = 'settings-button';
   button.type = 'button';
@@ -27,6 +33,7 @@ export function createSettingsPanel(root: HTMLElement, settings: Settings, onRes
     </div>
     <p class="settings-status" aria-live="polite"></p>
     <button type="button" class="settings-action settings-restart">Neu starten in Tokyo</button>
+    <button type="button" class="settings-action settings-credits">Credits &amp; Lizenzen</button>
     <button type="button" class="settings-action settings-close">Schließen</button>`;
   const group = panel.querySelector<HTMLDivElement>('.segmented')!;
   const status = panel.querySelector<HTMLParagraphElement>('.settings-status')!;
@@ -64,7 +71,11 @@ export function createSettingsPanel(root: HTMLElement, settings: Settings, onRes
     panel.hidden = true;
   });
   panel.querySelector('.settings-restart')!.addEventListener('click', () => {
-    onRestart();
+    actions.restart();
+    panel.hidden = true;
+  });
+  panel.querySelector('.settings-credits')!.addEventListener('click', () => {
+    actions.credits();
     panel.hidden = true;
   });
 

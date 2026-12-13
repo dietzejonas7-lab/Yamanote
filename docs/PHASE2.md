@@ -1,0 +1,50 @@
+# Phase 2 – Zug 1:1 (Entwurf)
+
+Ziel: Führerstand, Außenmodell mit LOD, Außenkamera, LED-Anzeigen inkl. Monatsblumen –
+nach echten Maßen und Referenzfotos (`reference/e235/`). Führerstand zuerst.
+
+Jeder Schritt = ein Pull Request mit Testhinweis fürs Handy. Reihenfolge und Zuschnitt werden
+mit dem Nutzer abgestimmt, sobald Referenzmaterial vorliegt.
+
+## Voraussetzung: Referenzmaterial
+
+Der Ordner `reference/e235/` ist noch leer. Gebraucht werden (eigene Fotos oder selbst
+aufgenommene Videostandbilder, keine fremden Bilder ins Repo):
+
+- Führerstand: Pult von vorn und schräg, Fahrschalter (Stufen, Beschriftung), Tacho und
+  Monitore, Frontscheibe mit Rahmen, Scheibenwischer, Sonnenblende, Fahrersitz (Augenhöhe).
+- Außen: Front gerade und schräg, Seitenansicht eines ganzen Wagens (Türen, Fenster,
+  Drehgestelle), Dach mit Stromabnehmer.
+- LED-Anzeigen vorn/hinten: Nahaufnahme (Pixel zählen), Ablauf der Texte, Monatsblumen.
+
+Vorher mit `npm run thumbs` verkleinern; nur die Verkleinerungen ansehen.
+
+## Schritte (Entwurf)
+
+1. **Maße + Referenzen sichten**
+   Maßliste Führerstand und Wagenkasten aus Fotos und Quellen (`docs/E235_DIMENSIONS.md`),
+   offene Punkte in `docs/OPEN_QUESTIONS.md` (u. a. `cab-eye-position`, `bogie-spacing`,
+   `check-e235-notches`, `led-matrix-res`).
+2. **Modell-Pipeline**
+   Generator-Skript in `tools/` erzeugt `.glb` nach `public/models/`, das Spiel lädt nur die
+   `.glb`. Vorher klären: Export mit `GLTFExporter` aus three (keine neue Abhängigkeit) im
+   Headless-Browser oder in Node.
+3. **Führerstand: Grundgeometrie**
+   Pult, Frontscheibe, Rahmen, Sonnenblende, Seitenfenster; Augenposition nach Fotos.
+   Im Hoch- und Querformat immer im Bild (nur der Bildausschnitt unterscheidet sich).
+4. **Führerstand: Bedienelemente + Anzeigen**
+   3D-Einhebel-Fahrschalter synchron zum Touch-Hebel, Tacho/Monitore als Canvas-Texturen,
+   Scheibenwischer.
+5. **Außenmodell + LOD**
+   Wagenkasten parametrisch aus den echten Maßen (20,0 m, 2,95 m, 3,62 m), Front mit grünem
+   Verlauf und Schwarz, Türen mit grünen Streifen, Fenster, Drehgestelle, Stromabnehmer;
+   2–3 LOD-Stufen; 11 Wagen folgen dem Gleis (Drehgestelle wie die Kamera).
+6. **Außenkamera**
+   Umschalter Führerstand/außen, Kamera um den Zug.
+7. **LED-Anzeigen**
+   Pixelmatrix als Canvas-Textur mit Leuchteffekt: Band in Uguisu-Grün, „山手線“ und
+   „上野・池袋方面“ im Wechsel, jeweils mit englischer Zeile.
+8. **Monatsblumen**
+   Zwölf selbst gezeichnete Pixelmotive (gleiche Blume pro Monat, keine Kopie fremder Bilder),
+   3-s-Animation, Umschalten am Zugende ab einer Geschwindigkeit (`flower-switch-speed`),
+   Monat vom Gerät, in den Einstellungen überschreibbar.
