@@ -7,6 +7,9 @@ export interface DebugInfo {
   bufferHeight: number;
   s: number;
   accelKmhS: number;
+  /** Of the last rendered frame. */
+  drawCalls: number;
+  triangles: number;
 }
 
 /** Debug overlay (HTML, not WebGL). Updated a few times per second only. */
@@ -18,6 +21,7 @@ export function createDebugHud(root: HTMLElement): (info: DebugInfo) => void {
     box.textContent =
       `${info.fps.toFixed(0)} fps · DPR ${info.pixelRatio.toFixed(2)} · ` +
       `${info.bufferWidth}×${info.bufferHeight}\n` +
+      `${info.drawCalls} draw calls · ${(info.triangles / 1000).toFixed(0)}k tris\n` +
       `s = ${info.s.toFixed(1)} m · ${signed(info.accelKmhS)} km/h/s`;
   };
 }

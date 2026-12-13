@@ -5,6 +5,7 @@ import { createCabCamera, createScene, updateCabFov } from './render/scene.ts';
 import { createDriveSession, restartDrive, setAutopilot, setLever, stepDrive } from './sim/drive.ts';
 import { createFixedStepper } from './sim/fixedStep.ts';
 import { startAutoUpdate } from './ui/autoUpdate.ts';
+import { createCreditsPanel } from './ui/credits.ts';
 import { createDriverHud } from './ui/driverHud.ts';
 import { createDebugHud, createFpsMeter } from './ui/hud.ts';
 import { waitForStart } from './ui/screenMode.ts';
@@ -80,9 +81,13 @@ async function main(): Promise<void> {
     lever: (n) => setLever(drive, n),
     autopilot: (on) => setAutopilot(drive, on),
   });
-  createSettingsPanel(hud, settings, () => {
-    restartDrive(drive);
-    sPrev = sCurr = drive.train.s; // a jump: no interpolation across it
+  const credits = createCreditsPanel(hud, __BUILD_ID__);
+  createSettingsPanel(hud, settings, {
+    restart() {
+      restartDrive(drive);
+      sPrev = sCurr = drive.train.s; // a jump: no interpolation across it
+    },
+    credits: () => credits.open(),
   });
   const fpsMeter = createFpsMeter();
   const started = waitForStart(byId('start'), params.shot, () => settings.orientation);
@@ -113,6 +118,8 @@ async function main(): Promise<void> {
         bufferHeight: renderer.domElement.height,
         s,
         accelKmhS: drive.train.a * 3.6,
+        drawCalls: renderer.info.render.calls,
+        triangles: renderer.info.render.triangles,
       });
     }
     if (params.shot && ++framesRendered === 10) window.__yamanoteReady = true;

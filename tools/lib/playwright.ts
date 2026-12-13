@@ -13,6 +13,7 @@ export interface PwPage {
   setContent(html: string): Promise<void>;
   evaluate<T, A>(fn: (arg: A) => T | Promise<T>, arg: A): Promise<T>;
   on(event: 'console' | 'pageerror', handler: (msg: { text?: () => string; message?: string }) => void): void;
+  close(): Promise<void>;
 }
 
 export interface PwBrowser {

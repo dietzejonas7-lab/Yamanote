@@ -4,8 +4,11 @@ Sitzungsstart: diese Datei zuerst lesen. Sitzungsende: aktualisieren.
 
 ## Stand
 
-Phase 1, Schritt 7 (Bahnsteige als Grauboxen + Halten) fertig – siehe `docs/PHASE1.md`.
-Läuft auf dem Handy: GitHub Pages aktiv, 60 fps bei DPR 2 im Vollbild (Nutzertest, Schritt 1).
+**Phase 1 abgeschlossen** (Schritte 1–8, siehe `docs/PHASE1.md`): fahrbarer Prototyp Tokyo → Kanda →
+Akihabara mit echter Trasse aus OSM, Fahrphysik, Einhebel-Fahrschalter, HUD, Bahnsteigen als
+Grauboxen und Halten auf den Zentimeter. Nächste Phase: `docs/PHASE2.md` (Entwurf, braucht Fotos).
+Läuft auf dem Handy: GitHub Pages, 60 fps bei DPR 2 im Vollbild (Nutzertest); headless 22–30 Draw
+Calls und 65–78 k Dreiecke je Bild.
 
 ## Fertig
 
@@ -92,10 +95,17 @@ Läuft auf dem Handy: GitHub Pages aktiv, 60 fps bei DPR 2 im Vollbild (Nutzerte
   „戸閉“ Abfahrt frei; Bewertung Perfekt/Gut/OK; mehr als 1 m vorbei = überfahren.
   Zugkraft gesperrt, solange die Türen nicht zu sind (`drive.ts`). Autopilot wartet auf „戸閉“.
 
+- Abschluss Phase 1 (Schritt 8): `npm run shot` mit festem Satz (jeder Halt, Anfahrt 150 m davor,
+  Streckenmitte; `--landscape`, `--both`), Debug-HUD mit Draw Calls/Dreiecken, Credits-Bildschirm
+  (⚙ → „Credits & Lizenzen“ mit OSM/ODbL, Wikipedia, three.js/MIT, Versionsnummer),
+  OSM-Hinweis auf dem Startbildschirm, `third-party-licenses.txt` im Build (Vite-Plugin),
+  Lizenzhinweise in `README.md` und `data/processed/README.md`.
+
 ## Als Nächstes
 
-- Phase 1, Schritt 8: Abschluss – Performance auf dem Handy prüfen, `npm run shot` mit festen
-  Positionen, Credits-Screen („© OpenStreetMap contributors“), PROGRESS/OPEN_QUESTIONS aufräumen.
+- Phase 2 (`docs/PHASE2.md`): zuerst Referenzfotos des Nutzers in `reference/e235/`
+  (Führerstand, Außen, LED-Anzeigen), dann Maßliste und Modell-Pipeline (`.glb`-Generator).
+  Reihenfolge der Schritte mit dem Nutzer abstimmen.
 
 ## Offene Probleme
 
