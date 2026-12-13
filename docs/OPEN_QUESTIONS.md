@@ -7,7 +7,10 @@ Im Code markiert mit `// PLACEHOLDER(<id>)`. Erledigte Einträge nach unten in �
 
 | ID | Was fehlt | Gesetzter Wert | Wo | Wie klären |
 |----|-----------|----------------|----|------------|
-| `cab-eye-position` | Augenposition des Triebfahrzeugführers (E235): Höhe über Schienenoberkante, seitlicher Versatz (Fahrersitz links?), Abstand zur Zugspitze | Höhe 2,4 m, mittig, an der Zugspitze | `src/main.ts` | Fußbodenhöhe Führerstand + Sitz-/Augenhöhe aus Fotos/Zeichnung; Referenzfotos `reference/e235/` |
+| `cab-eye-position` | Augenposition des Triebfahrzeugführers (E235): Höhe über Schienenoberkante, seitlicher Versatz (Fahrersitz links?), Abstand hinter der Zugspitze | Höhe 2,4 m, mittig, 1,5 m hinter der Zugspitze | `src/sim/e235.ts` | Fußbodenhöhe Führerstand + Sitz-/Augenhöhe aus Fotos/Zeichnung; Referenzfotos `reference/e235/` |
+| `bogie-spacing` | Drehzapfenabstand des E235 (Abstand der Drehgestellmitten) und Abstand Zugspitze – erstes Drehgestell (der Steuerwagen kann vorn länger sein) | 13,8 m (üblich bei JR-East-20-m-Wagen); erstes Drehgestell (20,0 − 13,8)/2 = 3,1 m hinter der Zugspitze | `src/sim/e235.ts` | Wikipedia (ja) E235系 / JR-East-Typenblatt, Fotos der Seitenansicht |
+| `alignment-tolerance` | Wie genau OSM die Gleislage wiedergibt; davon hängt ab, welche kleinen Bögen echt sind | Trasse darf höchstens 1,5 m von jedem OSM-Knoten abweichen (erreicht: max. 1,00 m, RMS 0,26 m) | `tools/lib/alignment.ts` | Luftbild/PLATEAU, Fotos aus dem Führerstand (gerade oder Bogen?), Gleispläne |
+| `min-curve-radius` | Kleinster Bogenhalbmesser der Strecke | Anpassung nutzt keine Bögen unter 200 m (sonst werden OSM-Knicke zu Mini-Bögen); kleinster angepasster Radius 304 m bei s ≈ 2350 | `tools/lib/alignFit.ts` | JR-Angaben, Gleispläne; kurze Bögen mit R ≈ 300 m bei s ≈ 2350 und 2980–3030 mit Fotos prüfen (evtl. nur Knicke in OSM) |
 | `viaduct-height` | Höhe der Schienenoberkante über Straßenniveau Tokyo–Akihabara (Höhenprofil y(s)); OSM hat nur `layer`/`bridge=viaduct` | 8 m überall, Schienenoberkante waagerecht | `src/world/trackConstants.ts`, `src/world/trackPath.ts` | GSI-Höhenmodell + PLATEAU, Fotos |
 | `viaduct-deck` | Viaduktquerschnitt (Breite für alle Gleise, Dicke, Brüstungen) | 4 m breite Platte nur unter unserem Gleis | `src/world/trackConstants.ts` | PLATEAU, Fotos (Phase 5) |
 | `track-profile` | Schienenprofil (50N oder 60 kg?), Schwellenmaße und -abstand, Oberbau auf dem Viadukt (Schotter oder feste Fahrbahn?) | Kopf 65 mm, Schiene 150 mm hoch, Schwelle 2,0 × 0,24 × 0,17 m, Abstand 0,6 m | `src/world/trackConstants.ts` | Fotos vom Gleis an den Bahnsteigen; JR-East-Oberbau |
@@ -28,6 +31,7 @@ Im Code markiert mit `// PLACEHOLDER(<id>)`. Erledigte Einträge nach unten in �
 |----|--------|------------|
 | `check-tokyo-chuo-level` | Chūō-Rapid (Gleis 1–2) auf eigener erhöhter Ebene | OSM `layer`/`level`, Fotos |
 | `check-e235-notches` | Fahrschalter P1–P5, N, B1–B7, EB | Führerstandsfotos `reference/e235/` |
+| `check-tokyo-kanda-alignment` | Strecke Tokyo–Kanda: OSM zeigt keine Gerade, sondern zwei S-Verschwenkungen von je etwa 5° (s ≈ 1565–1855 und 1884–2063, seitlicher Versatz insgesamt rund 20 m) und kleinere Bögen bei s ≈ 2150–2355; eine einzige Gerade läge bis 5,5 m neben OSM. Der Nutzer vermutet eine schnurgerade Strecke | Führerstandsvideo/Fotos (sieht man die Verschwenkungen?), Luftbild |
 | `check-e235-performance` | Anfahrbeschleunigung 3,0 km/h/s, max. Betriebsbremse 4,2 km/h/s | JR-East-Angaben / Wikipedia (ja) E235系 |
 
 ## Geklärt

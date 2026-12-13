@@ -23,11 +23,16 @@ Jeder Schritt = ein Pull Request mit Testhinweis fürs Handy.
    Kilometrierung s. Bahnsteige und Halte den Gleisen zuordnen. Ausgabe nach `data/processed/`.
    `tools/topview.ts`: SVG/PNG-Draufsicht aller Gleise mit markiertem Fahrgleis und Bahnsteigen
    zur Prüfung durch den Nutzer.
-4. **Gleis im Spiel + Hoch-/Querformat** ✅ (dieser PR)
+4. **Gleis im Spiel + Hoch-/Querformat** ✅ (PR #4)
    Gleis aus `data/processed/` laden, Chunks à 250 m entlang s, Schienen + Schwellen (Instancing),
    Kamera folgt dem Gleis (Position/Richtung aus s). Platzhalter-Gleis entfällt.
    Höhenprofil y(s) zunächst als PLACEHOLDER (Hochlage, Wert in OPEN_QUESTIONS).
    Einstellungen (⚙) mit Schalter Hochformat/Querformat; Kamera-Bildwinkel passt sich an.
+4b. **Trassierung + Wagenkasten-Kamera** ✅ (dieser PR, Zwischenschritt auf Wunsch des Nutzers)
+   Gleis als echte Trasse aus Geraden, Übergangsbögen (Klothoiden) und Kreisbögen statt geglätteter
+   OSM-Linie; ein Bogen bleibt nur, wo eine Gerade mehr als 1,5 m von OSM abweichen würde.
+   Krümmungsband `shots/alignment-curvature.png`. Kamera liegt auf der Sehne zwischen den
+   Drehgestellen des ersten Wagens (wie ein echter Wagenkasten).
 5. **Fahrphysik**
    `src/sim/e235.ts` (Konstanten), `src/sim/train.ts` (1D-Integrator: Zugkraftkennlinie,
    Bremsstufen, Fahrwiderstand, Neigung später), Tests. Keine Three.js-Imports.

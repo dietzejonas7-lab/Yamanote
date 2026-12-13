@@ -5,7 +5,7 @@
  */
 
 export interface RouteData {
-  version: 1;
+  version: 2;
   id: string;
   origin: { lat: number; lon: number };
   source: { osmBase: string | null; relation: number; license: string };
@@ -13,9 +13,11 @@ export interface RouteData {
   stepM: number;
   /** Track length in metres (s runs from 0 to length in the direction of travel). */
   length: number;
-  /** Centreline at s = i * stepM (the last sample is at s = length). */
+  /** Centreline at s = i * stepM (the last sample is at s = length), sampled from `alignment`. */
   x: number[];
   z: number[];
+  /** The track as straights, transition curves and arcs, fitted to OSM. */
+  alignment: AlignmentData;
   /** OSM ways along the track with the tags relevant for the world. */
   ways: WaySpan[];
   /** All stops of the OSM route relation inside the data window. */
@@ -23,6 +25,23 @@ export interface RouteData {
   /** Stations of the playable route in travel order. */
   stations: StationData[];
   platforms: PlatformData[];
+}
+
+export interface AlignmentData {
+  /** Fit tolerance and achieved distance of the OSM nodes from the track (m). */
+  toleranceM: number;
+  maxDeviationM: number;
+  rmsDeviationM: number;
+  elements: AlignmentElement[];
+}
+
+export interface AlignmentElement {
+  kind: 'straight' | 'transition' | 'arc';
+  s0: number;
+  length: number;
+  /** Curvature (1 / radius, positive = turning left) at the start and end; linear in between. */
+  k0: number;
+  k1: number;
 }
 
 export interface WaySpan {
