@@ -16,7 +16,9 @@
     "icons": "node tools/make-icons.ts",
     "thumbs": "node tools/thumbs.ts",
     "fetch-osm": "NODE_USE_ENV_PROXY=1 node tools/fetch-osm.ts",
-    "osm:summary": "node tools/osm-summary.ts"
+    "osm:summary": "node tools/osm-summary.ts",
+    "build-world": "node tools/build-world.ts",
+    "topview": "node tools/topview.ts"
   },
   "dependencies": {
     "three": "^0.187.0"

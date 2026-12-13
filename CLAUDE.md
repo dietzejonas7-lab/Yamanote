@@ -175,6 +175,9 @@ docs/           PHASE*.md, PROGRESS.md, OPEN_QUESTIONS.md
   `https://maps.mail.ru/osm/tools/overpass/api/interpreter` (austauschbar über `OVERPASS_URL`).
   Der Server antwortet gelegentlich mit 504; `tools/fetch-osm.ts` wiederholt dann automatisch.
   Node-`fetch` braucht in der Cloud `NODE_USE_ENV_PROXY=1` (steht im npm-Skript).
+- Datenpipeline: `npm run fetch-osm` (Cache) → `npm run osm:summary` → `npm run build-world`
+  (`data/processed/route-*.json`, Format `src/world/routeData.ts`) → `npm run topview`
+  (Draufsicht + Querschnitte zur Prüfung, `shots/topview-*.png`).
 - Playwright ist in der Cloud-Umgebung global vorinstalliert und wird nicht als Abhängigkeit installiert;
   `tools/lib/playwright.ts` lädt es über `createRequire`.
 

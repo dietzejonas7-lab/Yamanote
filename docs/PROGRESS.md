@@ -4,7 +4,7 @@ Sitzungsstart: diese Datei zuerst lesen. Sitzungsende: aktualisieren.
 
 ## Stand
 
-Phase 1, Schritt 2 (Geo-Grundlagen + OSM-Abruf) fertig – siehe `docs/PHASE1.md`.
+Phase 1, Schritt 3 (Gleis bestimmen + Debug-Draufsicht) fertig – siehe `docs/PHASE1.md`.
 Läuft auf dem Handy: GitHub Pages aktiv, 60 fps bei DPR 2 im Vollbild (Nutzertest, Schritt 1).
 
 ## Fertig
@@ -29,14 +29,24 @@ Läuft auf dem Handy: GitHub Pages aktiv, 60 fps bei DPR 2 im Vollbild (Nutzerte
   `railway:track_ref` wie „4 山手線 : 内回り“; Relation 1972960 „JR Yamanote Line (Inner)“
   (41 Ways im Korridor), Keihin-Tōhoku-Relationen mit Mitgliedern, alle anderen Linien nur mit Tags.
 
+- Gleis: `npm run build-world` → `data/processed/route-tokyo-akihabara.json` (96 KB, Format
+  `src/world/routeData.ts`). Innenring aus Relation 1972960 (41 Ways, eine durchgehende Kette),
+  Catmull-Rom durch alle OSM-Knoten + Gauß-Glättung σ = 10 m (OSM-Knoten im Mittel 6 cm, max. 37 cm
+  von der Mittellinie), 1-m-Abtastung, 4962,9 m. Halte: Yūrakuchō 718 · **Tokyo 1505** · **Kanda 2740**
+  · **Akihabara 3498** · Okachimachi 4463. Way-Abschnitte mit `layer`, `bridge`, `maxspeed`, `track_ref`.
+  18 Bahnsteige (7 direkt an unserem Gleis) mit Umriss, s-Bereich, Seite, Kantenabstand.
+- Prüfung: Gleisnummern 4/3/2 ✓, Bahnsteig links ✓, Gleisreihenfolge an allen drei Bahnhöfen ✓
+  (Querschnitte), `maxspeed=90` ✓ – siehe `docs/OPEN_QUESTIONS.md` → Geklärt.
+- Debug-Draufsicht: `npm run topview` → `shots/topview-overview.png` und `shots/topview-JY0x.png`.
+
 ## Als Nächstes
 
-- Phase 1, Schritt 3: `tools/build-world.ts` – Innenring-Gleis aus Relation 1972960 + `railway:track_ref`
-  zu einer Polylinie verbinden, auf 1 m abtasten, s; Bahnsteige/Halte zuordnen; Debug-Draufsicht.
+- Phase 1, Schritt 4: Gleis aus `data/processed/` im Spiel (Chunks à 250 m, Schienen + Schwellen
+  instanziert), Kamera folgt dem Gleis über s. Platzhalter-Gleis entfällt.
 
 ## Offene Probleme
 
 - **Overpass**: `overpass-api.de` sperrt die Cloud-IP dauerhaft. Abruf über `maps.mail.ru`
   (Entscheidung des Nutzers); kumi.systems und private.coffee hatten am 13.12.2026 Serverfehler.
-- Die Datei enthält auch U-Bahn-Bahnsteige (railway=platform ohne Gleisfilter); die Auswahl
-  passiert erst in `build-world`.
+- OSM-Bahnsteige sind ungenau (Länge, Kantenabstand), OSM-Haltepunkte liegen in Bahnsteigmitte →
+  `platform-length`, `platform-edge-offset`, `stop-marker-11` in `docs/OPEN_QUESTIONS.md`.
