@@ -4,7 +4,7 @@ Sitzungsstart: diese Datei zuerst lesen. Sitzungsende: aktualisieren.
 
 ## Stand
 
-Phase 1, Schritt 3 (Gleis bestimmen + Debug-Draufsicht) fertig – siehe `docs/PHASE1.md`.
+Phase 1, Schritt 4 (Gleis im Spiel + Hoch-/Querformat) fertig – siehe `docs/PHASE1.md`.
 Läuft auf dem Handy: GitHub Pages aktiv, 60 fps bei DPR 2 im Vollbild (Nutzertest, Schritt 1).
 
 ## Fertig
@@ -38,11 +38,17 @@ Läuft auf dem Handy: GitHub Pages aktiv, 60 fps bei DPR 2 im Vollbild (Nutzerte
 - Prüfung: Gleisnummern 4/3/2 ✓, Bahnsteig links ✓, Gleisreihenfolge an allen drei Bahnhöfen ✓
   (Querschnitte), `maxspeed=90` ✓ – siehe `docs/OPEN_QUESTIONS.md` → Geklärt.
 - Debug-Draufsicht: `npm run topview` → `shots/topview-overview.png` und `shots/topview-JY0x.png`.
+- Gleis im Spiel: `src/world/trackPath.ts` (Position/Richtung bei s), `sweep.ts` (Querschnitt entlang
+  des Gleises), `trackChunk.ts` + `chunkManager.ts` (250-m-Abschnitte, 300 m hinter / 1300 m vor der
+  Kamera, max. 1 Neubau pro Frame), Schienen + instanzierte Schwellen + Platzhalter-Viaduktplatte,
+  Straßenniveau 8 m tiefer (PLACEHOLDER). Testfahrt mit 36 km/h Tokyo → Akihabara, dann zurück.
+- Hoch-/Querformat (Wunsch des Nutzers): Einstellungen ⚙ oben rechts, Schalter Hochformat/Querformat
+  (localStorage), Orientation-Lock im Vollbild; Kamera-Bildwinkel nach Seitenverhältnis
+  (`src/render/cameraFov.ts`); Manifest `orientation: any`. `npm run shot -- --landscape <s>`.
 
 ## Als Nächstes
 
-- Phase 1, Schritt 4: Gleis aus `data/processed/` im Spiel (Chunks à 250 m, Schienen + Schwellen
-  instanziert), Kamera folgt dem Gleis über s. Platzhalter-Gleis entfällt.
+- Phase 1, Schritt 5: Fahrphysik (`src/sim/e235.ts`, `src/sim/train.ts`) mit Tests.
 
 ## Offene Probleme
 

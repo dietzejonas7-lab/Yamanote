@@ -1,11 +1,16 @@
 import './ui/base.css';
 import { parseParams } from './params.ts';
 import { createRenderer } from './render/renderer.ts';
-import { createCabCamera, createScene } from './render/scene.ts';
+import { createCabCamera, createScene, updateCabFov } from './render/scene.ts';
 import { createFixedStepper } from './sim/fixedStep.ts';
 import { createDebugHud, createFpsMeter } from './ui/hud.ts';
-import { waitForStart } from './ui/fullscreen.ts';
-import { createPlaceholderTrack, PLACEHOLDER_TRACK_LENGTH_M } from './world/placeholderTrack.ts';
+import { waitForStart } from './ui/screenMode.ts';
+import { loadSettings } from './ui/settings.ts';
+import { createSettingsPanel } from './ui/settingsPanel.ts';
+import { createChunkManager } from './world/chunkManager.ts';
+import { createGround } from './world/ground.ts';
+import { loadRoute } from './world/route.ts';
+import { createTrackPath, type TrackSample } from './world/trackPath.ts';
 
 declare global {
   interface Window {
@@ -14,10 +19,12 @@ declare global {
   }
 }
 
-// PLACEHOLDER(cab-eye-height): driver eye height above top of rail.
+// PLACEHOLDER(cab-eye-position): driver eye height above top of rail.
 const CAB_EYE_HEIGHT_M = 2.4;
-// SCAFFOLD ONLY: constant test speed until the driving physics exist.
+// SCAFFOLD ONLY: constant test speed until the driving physics exist (step 5).
 const SCAFFOLD_SPEED_MS = 10;
+/** A jump larger than this rebuilds all chunks at once (no pop-in). */
+const TELEPORT_M = 100;
 
 function byId(id: string): HTMLElement {
   const el = document.getElementById(id);
@@ -27,34 +34,49 @@ function byId(id: string): HTMLElement {
 
 async function main(): Promise<void> {
   const params = parseParams(window.location.search);
+  const settings = loadSettings();
+  const route = loadRoute();
+  const path = createTrackPath(route);
+  const firstStop = route.stations[0]!.stopS;
+  const lastStop = route.stations[route.stations.length - 1]!.stopS;
+
   const container = byId('app');
   const { renderer, resize } = createRenderer(container);
   const scene = createScene();
   const camera = createCabCamera();
-  scene.add(createPlaceholderTrack());
+  const mid = path.sample(route.length / 2);
+  scene.add(createGround(mid.x, mid.z));
+  const chunks = createChunkManager(scene, path);
 
-  resize(camera);
-  window.addEventListener('resize', () => resize(camera));
+  const onResize = () => {
+    resize(camera);
+    updateCabFov(camera);
+  };
+  onResize();
+  window.addEventListener('resize', onResize);
 
-  // Simulation state: position along the (placeholder) track in metres.
-  const wrapLength = PLACEHOLDER_TRACK_LENGTH_M - 200;
+  // Scaffold motion: Tokyo → Akihabara at constant speed, then back to Tokyo.
   const speed = params.shot ? 0 : SCAFFOLD_SPEED_MS;
-  let sPrev = params.startS;
-  let sCurr = params.startS;
+  let sPrev = params.startS ?? firstStop;
+  let sCurr = sPrev;
   const stepper = createFixedStepper((dt) => {
     sPrev = sCurr;
     sCurr += speed * dt;
-    if (sCurr > wrapLength) {
-      sCurr -= wrapLength;
+    if (sCurr > lastStop + 100) {
+      sCurr = firstStop;
       sPrev = sCurr;
     }
   });
+  chunks.update(sCurr, Infinity);
 
-  const showDebug = createDebugHud(byId('hud'));
+  const hud = byId('hud');
+  const showDebug = createDebugHud(hud);
+  createSettingsPanel(hud, settings);
   const fpsMeter = createFpsMeter();
+  const started = waitForStart(byId('start'), params.shot, () => settings.orientation);
 
-  const started = waitForStart(byId('start'), params.shot);
-
+  const smp: TrackSample = { x: 0, y: 0, z: 0, dx: 0, dz: -1 };
+  let lastS = sCurr;
   let last = performance.now();
   let framesRendered = 0;
   renderer.setAnimationLoop((now) => {
@@ -62,21 +84,25 @@ async function main(): Promise<void> {
     last = now;
     const alpha = stepper.advance(frameSeconds);
     const s = sPrev + (sCurr - sPrev) * alpha;
+    chunks.update(s, Math.abs(s - lastS) > TELEPORT_M ? Infinity : 1);
+    lastS = s;
 
-    // Track runs north (-z); camera on the track centre line, looking ahead.
-    camera.position.set(0, CAB_EYE_HEIGHT_M, -s);
-    camera.lookAt(0, CAB_EYE_HEIGHT_M - 1, -s - 100);
+    path.sample(s, smp);
+    const eyeY = smp.y + CAB_EYE_HEIGHT_M;
+    camera.position.set(smp.x, eyeY, smp.z);
+    camera.lookAt(smp.x + smp.dx * 100, eyeY - 1, smp.z + smp.dz * 100);
     renderer.render(scene, camera);
 
     if (fpsMeter.tick(frameSeconds)) {
-      const size = renderer.domElement;
+      const next = route.stations.find((st) => st.stopS > s + 0.5);
       showDebug({
         fps: fpsMeter.fps,
         pixelRatio: renderer.getPixelRatio(),
-        bufferWidth: size.width,
-        bufferHeight: size.height,
+        bufferWidth: renderer.domElement.width,
+        bufferHeight: renderer.domElement.height,
         s,
         speedKmh: speed * 3.6,
+        nextStop: next ? `${next.nameEn} (${next.id}) in ${(next.stopS - s).toFixed(0)} m` : undefined,
       });
     }
     if (params.shot && ++framesRendered === 10) window.__yamanoteReady = true;

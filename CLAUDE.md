@@ -2,7 +2,8 @@
 
 ## Vision (Endziel)
 
-Mobiler Führerstand-Simulator der JR Yamanote-Linie (Tokio) für Android im Hochformat.
+Mobiler Führerstand-Simulator der JR Yamanote-Linie (Tokio) für Android, spielbar im Hoch- und Querformat
+(Schalter in den Einstellungen).
 Der Spieler fährt einen E235 (11 Wagen) auf dem Innenring (内回り, gegen den Uhrzeigersinn).
 Langfristig sollen es alle 30 Stationen werden. Start: Tokyo → Kanda → Akihabara (ca. 2 km).
 
@@ -34,12 +35,14 @@ Keine fremden Assets (Modelle, Texturen, Sounds, Logos) aus dem Netz ohne klare 
 
 ## Technik
 
-- Three.js + TypeScript + Vite. Läuft als PWA im Vollbild (Hochformat) auf Android; später Capacitor für eine APK.
+- Three.js + TypeScript + Vite. Läuft als PWA im Vollbild auf Android; später Capacitor für eine APK.
+- Hoch- und Querformat: Schalter in den Einstellungen (Standard Hochformat), Orientation-Lock im Vollbild.
+  Die Welt bleibt 1:1, nur der Kamera-Bildwinkel passt sich an (`src/render/cameraFov.ts`).
 - Entwicklung läuft in Claude Code in der Cloud, gesteuert vom Handy. Es gibt keinen erreichbaren lokalen
   Dev-Server. Getestet wird über GitHub Pages: Ein GitHub-Actions-Workflow baut und veröffentlicht bei jedem Push
   auf `main`. Vite `base` = `/<repo-name>/`.
 - Zielgerät: Oppo Find X9 Ultra (High-End-Android). Ziel 60 fps, `devicePixelRatio` auf max. 2 begrenzen.
-- HUD und Bedienelemente als HTML/CSS-Overlay über dem Canvas, nicht in WebGL.
+- HUD und Bedienelemente als HTML/CSS-Overlay über dem Canvas, nicht in WebGL; je ein Layout für Hoch- und Querformat.
 - Fahrphysik: eigener 1D-Zug entlang der Gleiskilometrierung s (Meter), fester Zeitschritt 1/60 s. Keine Physik-Engine.
 - Welt in Abschnitten entlang s aufbauen (Chunks, z. B. 250 m) und streamen, damit später der ganze Ring passt.
 - Instancing für Wiederholungen (Schwellen, Masten, Zaunfelder, Bahnsteigtüren); statische Geometrie pro Chunk zusammenfassen.
@@ -109,7 +112,8 @@ Markierung „(prüfen)“ = abgeleitet oder unsicher → mit OSM/Fotos verifizi
 
 ### Zug & Führerstand 1:1
 
-- Führerstand zuerst: In der Führerstandsansicht ist er immer im Bild. Pult, Einhebel-Fahrschalter, Tacho,
+- Führerstand zuerst: In der Führerstandsansicht ist er immer im Bild (in beiden Formaten; nur der Bildausschnitt
+  unterscheidet sich). Pult, Einhebel-Fahrschalter, Tacho,
   Monitore, Frontscheibe, Scheibenwischer und Sonnenblende nach Referenzfotos (`reference/e235/`).
 - Außenmodell: parametrisch aus den echten Maßen (Wagenkasten, Front, Türen, Fenster, Drehgestelle,
   Stromabnehmer), mit LOD-Stufen. Detailreich in der Form, schlicht im Material.
