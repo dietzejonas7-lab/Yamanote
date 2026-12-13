@@ -107,18 +107,27 @@ Calls und 65–78 k Dreiecke je Bild.
   (Pult 1 410 mm, Anzeigen 50°), echte Haltegenauigkeit ±350 mm. `docs/OPEN_QUESTIONS.md` ergänzt.
   Haltetoleranz im Spiel auf diese ±0,35 m umgestellt (Wunsch des Nutzers); Bewertung ≤ 10/20/35 cm
   Perfekt/Gut/OK (GAMEPLAY), mehr als 35 cm vorbei = überfahren.
-- Phase 2, Schritt 2 – Modell-Pipeline: `npm run model` erzeugt `public/models/e235-proxy.glb` aus
-  `tools/model/e235Proxy.ts` (Node + GLTFExporter, `tools/lib/glb.ts`); Test prüft, dass die
-  `.glb` aktuell ist und sich laden lässt. Wagenkastenmaße in `src/sim/e235Body.ts`. Laden im Spiel:
-  `src/train/trainModel.ts`. Modellansicht `viewer.html` (⚙ → „Zugmodell ansehen“, Ansichten
-  Schräg/Seite/Vorn, Drehen per Finger), `npm run shot:model`. Gemeinsamer Vorschau-Server
-  `tools/lib/previewServer.ts`.
+- Phase 2, Schritt 2 – Modell-Pipeline: `npm run model` erzeugt `public/models/*.glb` aus
+  `tools/model/` (Node + GLTFExporter, `tools/lib/glb.ts`); Test prüft, dass die `.glb` aktuell
+  ist und sich laden lässt. Laden im Spiel: `src/train/trainModel.ts`. Modellansicht
+  `viewer.html` (⚙ → „Zugmodell ansehen“, Drehen per Finger), `npm run shot:model [-- kuha|moha|pair]`.
+  Gemeinsamer Vorschau-Server `tools/lib/previewServer.ts`.
+- Phase 2, Schritt 5a (vorgezogen) – Detailmodell außen: `e235-kuha.glb` (クハE235, 7,4 k Dreiecke,
+  13 Meshes) und `e235-moha.glb` (モハE235 mit Stromabnehmer, 4,6 k Dreiecke). Generatoren in
+  `tools/model/` (Querschnitt `profile.ts`, Flächen `loft.ts`/`side.ts`, `body.ts`, `front.ts`,
+  `bogie.ts`, `roof.ts`, `underfloor.ts`, Zusammenbau `e235Cars.ts`), je Material ein Mesh. Maße in
+  `src/sim/e235Body.ts`, `e235Side.ts`, `e235Front.ts`, `e235Equipment.ts`; fehlende Maße auf den
+  freien Commons-Fotos perspektivisch abgemessen (≈, `docs/E235_DIMENSIONS.md`). Viewer: Wagenwahl
+  Steuerwagen/Mittelwagen/Zwei Wagen, Ansichten Schräg/Seite/Vorn/Nah/Hinten, Bild über den Knöpfen
+  zentriert.
 
 ## Als Nächstes
 
-- Phase 2 (`docs/PHASE2.md`): Schritt 3 Führerstand-Grundgeometrie. Dafür eigene Fotos des
-  Nutzers in `reference/e235/` nötig (das einzige freie Führerstandsfoto zeigt die E235-1000).
-  Ohne Fotos möglich: Außenmodell (Schritt 5) aus den Maßen vorziehen – mit dem Nutzer abstimmen.
+- Rückmeldung des Nutzers zum Detailmodell (Viewer auf dem Handy).
+- Phase 2, Schritt 5b ohne Fotos möglich: übrige Wagentypen, LOD, ganzer Zug auf dem Gleis +
+  Außenkamera (Schritt 6).
+- Schritt 3 Führerstand braucht eigene Fotos in `reference/e235/` (das einzige freie
+  Führerstandsfoto zeigt die E235-1000).
 
 ## Offene Probleme
 

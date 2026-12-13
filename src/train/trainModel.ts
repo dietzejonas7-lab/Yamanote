@@ -2,8 +2,10 @@
 import type { Group } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
-/** Placeholder middle car of phase 2, step 2. */
-export const E235_PROXY_MODEL = 'e235-proxy.glb';
+/** クハE235, cab car leading the inner loop (cab at +z). */
+export const E235_CAB_CAR_MODEL = 'e235-kuha.glb';
+/** モハE235, motor car with a lowered pantograph. */
+export const E235_MOTOR_CAR_MODEL = 'e235-moha.glb';
 
 export function modelUrl(name: string): string {
   return `${import.meta.env.BASE_URL}models/${name}`;

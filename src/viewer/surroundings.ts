@@ -7,7 +7,7 @@ import { PLATFORM_EDGE_OFFSET_M, PLATFORM_HEIGHT_M } from '../world/platformOutl
 import { RAIL_CENTRE_OFFSET_M, RAIL_HEAD_WIDTH_M, RAIL_HEIGHT_M } from '../world/trackConstants.ts';
 
 /** Viewer choices (no real-world values): stretch of track and platform shown. */
-const LENGTH_M = 30;
+const LENGTH_M = 50;
 const PLATFORM_DEPTH_M = 4;
 const GROUND_BELOW_RAIL_M = 0.6;
 
@@ -29,6 +29,6 @@ export function createSurroundings(): Group {
   const platformHeight = PLATFORM_HEIGHT_M + GROUND_BELOW_RAIL_M;
   const platformX = PLATFORM_EDGE_OFFSET_M + PLATFORM_DEPTH_M / 2;
   group.add(box(PLATFORM_DEPTH_M, platformHeight, LENGTH_M, platformX, PLATFORM_HEIGHT_M, concrete));
-  group.add(box(40, 0.1, LENGTH_M + 10, 0, -GROUND_BELOW_RAIL_M, ground));
+  group.add(box(60, 0.1, LENGTH_M + 20, 0, -GROUND_BELOW_RAIL_M, ground));
   return group;
 }

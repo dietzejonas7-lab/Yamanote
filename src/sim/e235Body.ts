@@ -22,9 +22,14 @@ export const ROOF_TOP_M = 3.62;
 /** 床面高さ (Wikipedia en E235 series; ja E233系). */
 export const FLOOR_HEIGHT_M = 1.13;
 
-// PLACEHOLDER(e235-body-section): lower edge of the body side; the real
-// cross-section (side sill, roof curve) comes from photos in step 5.
+// PLACEHOLDER(e235-body-section): cross-section measured on free photos
+// (docs/E235_DIMENSIONS.md, photo C4, ±3 cm): lower edge of the body side
+// ≈ 0.995 m, silhouette of the roof edge seen from the side ≈ 3.38–3.44 m.
+// The roof is a circular arc through the roof top that would meet the
+// vertical side at ROOF_EDGE_M, rounded off with ROOF_FILLET_M.
 export const BODY_BOTTOM_M = 1.0;
+export const ROOF_EDGE_M = 3.41;
+export const ROOF_FILLET_M = 0.15;
 
 /** Passenger doors per side and car (Wikipedia ja E235系). */
 export const DOORS_PER_SIDE = 4;
@@ -34,8 +39,19 @@ export const DOORS_PER_SIDE = 4;
 export const DOOR_PITCH_M = 4.94;
 export const DOOR_FIRST_CENTRE_M = 2.34;
 export const DOOR_CLEAR_WIDTH_M = 1.3;
-// PLACEHOLDER(door-height): clear height of the passenger doors.
-export const DOOR_HEIGHT_M = 1.85;
+// PLACEHOLDER(door-height): visible door leaves on photo C4, 1.13–2.97 m.
+export const DOOR_HEIGHT_M = 1.84;
+// PLACEHOLDER(e235-side-layout): measured on photos C2/C4 (≈ ±3 cm), see
+// docs/E235_DIMENSIONS.md. Visible width of both door leaves together.
+export const DOOR_LEAVES_WIDTH_M = 1.32;
+/** Window in each door leaf: width, centre from the door centre, bottom, top. */
+export const DOOR_WINDOW_WIDTH_M = 0.39;
+export const DOOR_WINDOW_OFFSET_M = 0.35;
+export const DOOR_WINDOW_BOTTOM_M = 1.93;
+export const DOOR_WINDOW_TOP_M = 2.74;
+/** Green panel above each door (same width as the door), bottom and top. */
+export const DOOR_PANEL_BOTTOM_M = 3.03;
+export const DOOR_PANEL_TOP_M = 3.31;
 
 /** Door centres of a middle car, from one body end, increasing. */
 export function doorCentres(): number[] {

@@ -1,19 +1,21 @@
 /**
- * Model viewer (viewer.html): shows a generated train model with rails and
- * a platform for checking shape and proportions, on the phone or headless.
+ * Model viewer (viewer.html): shows the generated train models with rails
+ * and a platform for checking shape and proportions, on the phone or headless.
  *
- * URL: `?view=front|side|quarter` sets the first view; `?shot` sets
- * `window.__yamanoteReady` once rendered (tools/shot-model.ts).
+ * URL: `?car=kuha|moha|pair` and `?view=front|side|quarter` set the first
+ * subject and view; `?shot` sets `window.__yamanoteReady` once rendered
+ * (tools/shot-model.ts).
  */
 import '../ui/base.css';
 import './viewer.css';
-import { Box3, PerspectiveCamera, Sphere, Vector3 } from 'three';
+import { Box3, Group, PerspectiveCamera } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { createRenderer } from '../render/renderer.ts';
 import { createScene } from '../render/scene.ts';
-import { E235_PROXY_MODEL, loadModel } from '../train/trainModel.ts';
+import { loadModel } from '../train/trainModel.ts';
+import { SUBJECTS, parseSubject, subjectCaption, subjectCars, type SubjectName } from './subjects.ts';
 import { createSurroundings } from './surroundings.ts';
-import { VIEWS, fitDistance, parseView, viewDirection, type ViewName } from './views.ts';
+import { VIEWS, frameView, parseView, viewDirection, type ViewName } from './views.ts';
 
 declare global {
   interface Window {
@@ -23,9 +25,18 @@ declare global {
 
 /** Viewer camera choice (not a real-world value). */
 const FOV_DEG = 40;
-
-function formatM(n: number): string {
-  return n.toFixed(2).replace('.', ',');
+function toolbar(items: [string, string][], onClick: (key: string) => void): HTMLDivElement {
+  const bar = document.createElement('div');
+  bar.className = 'viewer-toolbar';
+  for (const [key, label] of items) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = label;
+    b.dataset.key = key;
+    b.addEventListener('click', () => onClick(key));
+    bar.append(b);
+  }
+  return bar;
 }
 
 async function main(): Promise<void> {
@@ -37,44 +48,81 @@ async function main(): Promise<void> {
   const camera = new PerspectiveCamera(FOV_DEG, 1, 0.1, 500);
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
+  scene.add(createSurroundings());
 
-  const model = await loadModel(E235_PROXY_MODEL);
-  scene.add(model, createSurroundings());
-  const sphere = new Box3().setFromObject(model).getBoundingSphere(new Sphere());
-  const body = new Box3().setFromObject(model.getObjectByName('body') ?? model);
-  const size = body.getSize(new Vector3());
+  const cache = new Map<string, Group>();
+  const load = async (name: string) => {
+    let model = cache.get(name);
+    if (!model) {
+      model = await loadModel(name);
+      cache.set(name, model);
+    }
+    return model.clone();
+  };
 
-  const show = (view: ViewName) => {
-    const [dx, dy, dz] = viewDirection(view);
-    const distance = fitDistance(sphere.radius, FOV_DEG, camera.aspect);
-    controls.target.copy(sphere.center);
-    camera.position.set(dx, dy, dz).multiplyScalar(distance).add(sphere.center);
+  const info = document.createElement('p');
+  info.className = 'viewer-info';
+  let current = new Group();
+  let view = parseView(q.get('view'));
+  const bounds = new Box3();
+  // The picture is shifted up so the subject is centred above the controls;
+  // the framing uses the field of view of the part that stays visible.
+  const visible = { fov: FOV_DEG, aspect: 1 };
+  const layout = () => {
+    resize(camera);
+    const w = Math.max(1, container.clientWidth);
+    const h = Math.max(1, container.clientHeight);
+    const u = Math.min(ui.getBoundingClientRect().height, h / 2);
+    camera.aspect = w / (h + u);
+    camera.setViewOffset(w, h + u, 0, u, w, h);
+    camera.updateProjectionMatrix();
+    const half = (FOV_DEG * Math.PI) / 360;
+    visible.fov = (360 / Math.PI) * Math.atan((Math.tan(half) * (h - u)) / (h + u));
+    visible.aspect = w / (h - u);
+  };
+
+  const show = (v: ViewName) => {
+    view = v;
+    const { target, distance } = frameView(bounds.min.toArray(), bounds.max.toArray(), v, visible.fov, visible.aspect);
+    const [dx, dy, dz] = viewDirection(v);
+    controls.target.set(...target);
+    camera.position.set(dx, dy, dz).multiplyScalar(distance).add(controls.target);
     controls.update();
   };
 
-  const toolbar = document.createElement('div');
-  toolbar.className = 'viewer-toolbar';
-  for (const [view, label] of VIEWS) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.textContent = label;
-    b.addEventListener('click', () => show(view));
-    toolbar.append(b);
-  }
-  const info = document.createElement('p');
-  info.className = 'viewer-info';
-  info.textContent =
-    `E235 Mittelwagen – Platzhalter (Phase 2, Schritt 2) · ` +
-    `Kasten ${formatM(size.z)} × ${formatM(size.x)} m, Dach ${formatM(body.max.y)} m über SO`;
+  const setSubject = async (subject: SubjectName) => {
+    const group = new Group();
+    for (const [name, z] of subjectCars(subject)) {
+      const car = await load(name);
+      car.position.z = z;
+      group.add(car);
+    }
+    scene.remove(current);
+    current = group;
+    scene.add(group);
+    group.updateMatrixWorld(true);
+    bounds.setFromObject(group);
+    info.textContent = subjectCaption(subject);
+    show(view);
+  };
+
   const back = document.createElement('a');
   back.href = import.meta.env.BASE_URL;
   back.textContent = '← Zum Spiel';
   back.className = 'viewer-back';
-  ui.append(back, info, toolbar);
+  ui.append(
+    back,
+    info,
+    toolbar(SUBJECTS, (key) => void setSubject(key as SubjectName)),
+    toolbar(VIEWS, (key) => show(key as ViewName)),
+  );
 
-  resize(camera);
-  show(parseView(q.get('view')));
-  window.addEventListener('resize', () => resize(camera));
+  layout();
+  await setSubject(parseSubject(q.get('car')));
+  window.addEventListener('resize', () => {
+    layout();
+    show(view);
+  });
 
   renderer.setAnimationLoop(() => {
     controls.update();

@@ -33,7 +33,7 @@ Stand: 13.12.2026.
 | Höhe über Schienenoberkante (全高) | 3 620 mm; beim E233 ist derselbe Wert als 車体高 bis Dachoberkante (屋根上面) angegeben, also hier als Dach genommen | ✅ (Bezug ≈) | W235, W233 | `ROOF_TOP_M` |
 | Höhe mit gesenktem Stromabnehmer (折りたたみ高さ) | 3 950 mm | ✅ | W235 | – |
 | Fußbodenhöhe über Schienenoberkante | 1 130 mm | ✅ | W235en; W233 (gleicher Wert, E233 = E531) | `FLOOR_HEIGHT_M` |
-| Unterkante Seitenwand | – (Platzhalter 1,0 m) | ❓ `e235-body-section` | – | `BODY_BOTTOM_M` |
+| Unterkante Seitenwand, Querschnitt oben | Unterkante ≈ 1,0 m; Dachkante von der Seite ≈ 3,41 m; Dachbogen durch 3,62 m, Rundung 0,15 m (Modellwahl) | ≈ `e235-body-section` | Foto C4, abgemessen | `BODY_BOTTOM_M`, `ROOF_EDGE_M`, `ROOF_FILLET_M` |
 | Querschnitt | Seitenwand oberhalb der Brüstung senkrecht, Regenrinne integriert (kein Einzug nach innen wie bei E231/E233) | ✅ | W235 | – |
 | Material | Edelstahl (sustina), außen klare Schutzfolie | ✅ | W235 | – |
 | Dach | ohne Laufbretter, außer am Klimagerät | ✅ | W235 | – |
@@ -48,11 +48,11 @@ Stand: 13.12.2026.
 | Erste Türmitte ab Wagenkastenende (Mittelwagen) | 2 340 mm | ≈ | W231: Sonderwagen 3 030 mm = 690 mm weiter innen als normal; Probe: 19 500 − 2 · 2 340 = 3 · 4 940 ✓ |
 | Türmitten ab Wagenkastenende (Mittelwagen) | 2 340 · 7 280 · 12 220 · 17 160 mm | ≈ | abgeleitet aus den beiden Zeilen darüber |
 | Wagen 10 | Tür zum Wagen 11 hin nach innen versetzt, passend zu Wagen 10 des E233-1000 (Keihin-Tōhoku), wegen der Bahnsteigtüren | ✅ (Betrag ≈ 690 mm wie bei E231-500, prüfen) | W235, W231 |
-| Türen im Steuerwagen | Lage bezogen auf die Zugspitze unbekannt (Wagenkasten 70 mm länger) | ❓ | Foto C4 |
+| Türen im Steuerwagen | Türmitten 3,69 · 7,35 · 12,29 · 17,23 m ab Front; Türen 2–4 an denselben Stellen wie im Mittelwagen (vom hinteren Ende), Tür 1 nur 3,66 m von Tür 2 | ≈ `e235-side-layout` | Foto C4, abgemessen |
 | Farbe an der Seite | Türen und das Feld über den Türen (幕板) in Uguisu-Grün (黄緑6号), mit Punktraster-Verlauf zur Taschenseite hin; kein Längsstreifen unter den Fenstern | ✅ | W235 |
 | 黄緑6号 | Munsell 7.5GY 6.5/7.8 (Quelle dort: 鉄道ジャーナル 217), sRGB #7BAB4F; ob die Folie des E235 genauso aussieht: `e235-colors` | ✅ / ❓ | Wikipedia (ja) „黄緑6号“ |
-| Lichte Türhöhe | – (Platzhalter 1,85 m) | ❓ `door-height` | – |
-| Seitenfenster | zwischen den Türen je ein großes Fenster, an den Wagenenden kleinere | ≈ | Fotos C2, C4 |
+| Türhöhe (sichtbare Türblätter) | 1,13–2,97 m, also 1,84 m | ≈ `door-height` | Foto C4, abgemessen |
+| Seitenfenster | zwischen den Türen je ein großes Fenster, an den Wagenenden kleinere; Maße siehe „Abgemessen auf Fotos“ | ≈ | Fotos C2, C4 |
 | Führerstand-Schiebefenster | höher und breiter als beim E233 | ✅ (Maße ❓) | W235 |
 
 ## Dach, Stromabnehmer, Klima
@@ -70,7 +70,7 @@ Stand: 13.12.2026.
 |-------|------|--------|--------|
 | Bauart | DT80 (Triebdrehgestell), TR264 / TR264A / TR264B (Laufdrehgestelle), drehstabfrei (bolsterless) | ✅ | W235 |
 | Drehzapfenabstand | 13 800 mm | ❓ `bogie-spacing` | nicht in W235, W233 oder W231 |
-| Achsabstand im Drehgestell, Raddurchmesser | – | ❓ | – |
+| Achsabstand im Drehgestell, Raddurchmesser | Platzhalter 2 100 mm / 860 mm (üblich bei JR East); Foto C4 ≈ 2,0–2,1 m Achsabstand | ❓ `e235-bogie` | – |
 | Spurweite | 1 067 mm | ✅ | Projektkontext |
 
 ## Front
@@ -128,11 +128,35 @@ C2 und C4 zeigen den ersten Zug (01) im April 2015, also vor dem Linienbetrieb.
 Ob die Serienzüge davon abweichen, ist noch zu prüfen.
 
 Die Bilder werden nicht ins Repo kopiert, nicht nachgezeichnet und nicht als Textur verwendet.
-Aus ihnen werden nur Lage und Aufteilung abgelesen (welches Teil wo sitzt). Die Maße kommen aus den Textquellen.
+Aus ihnen werden Lage und Aufteilung abgelesen und – wo keine Textquelle ein Maß nennt – Maße
+perspektivisch abgemessen (Bezug: bekannte Maße aus den Textquellen, siehe unten).
 Ein Logo („JR“) kommt nicht ins Modell.
+
+## Abgemessen auf Fotos (≈ ±3 cm, Status ≈)
+
+Verfahren: In C2 und C4 (Seitenansichten, leicht schräg) wird entlang des Wagens eine projektive
+Abbildung an die Türmitten angepasst (bekannter Abstand 4 940 mm; Rest der Anpassung ≤ 2 px, die
+vorhergesagten Wagenenden treffen auf 2 px). Höhen über den Fluchtpunkt der waagerechten Kanten,
+Maßstab aus der Fußbodenhöhe 1 130 mm an der Türschwelle. C3 (Front fast gerade von vorn):
+Maßstab aus Dachhöhe 3 620 mm und Schwelle. Im Code: `src/sim/e235Body.ts`, `e235Side.ts`,
+`e235Front.ts`, `e235Equipment.ts`, jeweils mit `PLACEHOLDER(<id>)`.
+
+| Teil | Maß | ID |
+|------|-----|----|
+| Seitenwand | Unterkante 0,995 m, Dachkante (Silhouette) 3,38–3,44 m | `e235-body-section` |
+| Türblätter | sichtbar 1,32 m breit, 1,13–2,97 m hoch; Fenster je Flügel 0,39 m breit, Mitte 0,35 m neben der Türmitte, 1,93–2,74 m | `door-height`, `e235-side-layout` |
+| Grünes Feld über der Tür | 1,30 m breit, 3,03–3,31 m | `e235-side-layout` |
+| Fenster Mittelwagen | 1,90–2,86 m hoch; zwischen den Türen 2,08 m breit, mittig; Endfenster 0,17–0,93 m vom Wagenende | `e235-side-layout` |
+| Steuerwagen (ab Front) | Grün greift 0,17 m um die Ecke; Führerstand-Seitenfenster 0,33–1,17 m, 2,35–2,97 m hoch; Führerstandstür 1,20–1,98 m, 1,14–2,97 m, Fenster 2,09–2,83 m; schmales Fenster 5,30–6,05 m; Fenster zwischen den Türen 2,04 m | `e235-side-layout` |
+| Front | Frontfläche 2,77 m breit (Wagen 2,95 m), obere Ecken R ≈ 0,36 m; grüner Rand oben 0,105 m, seitlich 0,06 m; schwarzes Band bis 2,04 m; Frontscheibe 2,235–3,22 m; Zielanzeige 1,05 × 0,15 m bei 3,28–3,43 m; Scheinwerfer Mitte 3,37 m, ±0,89 m, ≈ 0,13 m breit; Punktraster 2,04–1,50 m; Lippe 1,29–1,40 m; Grün bis 1,08 m; Schürze bis 0,45 m, unten 2,50 m breit | `e235-front-geometry` |
+| Kupplung | gemessen ≈ 1,0 m, unsicher (sitzt zurückgesetzt); Platzhalter 0,88 m | `e235-front-geometry` |
+| Klimagerät | ≈ 5,06 m lang, in C2 ≈ 1,6 m außermittig (Richtung unklar, im Modell mittig); Höhe wie AU726A des E233 (4 016,5 mm) | `e235-roof-equipment` |
+| Drehgestelle | Drehzapfenabstand in C4 ≈ 13,3 m (dunkles Foto, unsicher → 13,8 m bleibt), Achsabstand ≈ 2,0–2,1 m | `bogie-spacing`, `e235-bogie` |
 
 ## Was noch fehlt (für Phase 2)
 
 - Eigene Fotos des Führerstands der 0er: Pult, Fahrschalter mit Stufenbeschriftung, Tacho/Bildschirme, Sitz, Sonnenblende, Wischer.
-- Drehzapfenabstand, Lage der Türen im Steuerwagen, Fenstermaße.
+- Drehzapfenabstand, Raddurchmesser, Unterflurgeräte je Wagentyp, Klimagerät (Breite, Lage), Stromabnehmer-Lage.
+- Die Fotomaße (≈) mit eigenen Fotos oder einer Typenzeichnung bestätigen.
+- Nicht modelliert: Punktraster an den Türen (laut W235 zur Taschenseite hin), unten vergrößerte Ecken der Frontscheibe, seitliche Zielanzeigen.
 - LED-Anzeigen: Pixelzahl, Ablauf der Texte, Umschaltgeschwindigkeit der Monatsblumen.

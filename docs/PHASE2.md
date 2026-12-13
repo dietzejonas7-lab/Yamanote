@@ -33,8 +33,8 @@ Vorher mit `npm run thumbs` verkleinern; nur die Verkleinerungen ansehen.
    `FileReader`-Ersatz in `tools/lib/glb.ts`), byte-genau reproduzierbar; ein Test meldet veraltete
    `.glb`. Das Spiel lädt mit `src/train/trainModel.ts` (GLTFLoader). Modellansicht `viewer.html`
    (⚙ → „Zugmodell ansehen“) mit Gleis und Bahnsteig zum Vergleich, Screenshots mit
-   `npm run shot:model`. Erstes Modell: Platzhalter-Mittelwagen (Hüllquader 19,50 × 2,95 m,
-   Dach 3,62 m, grüne Türflächen an den abgeleiteten Türpositionen), Maße in `src/sim/e235Body.ts`.
+   `npm run shot:model`. Erstes Modell war ein Platzhalter-Mittelwagen (Hüllquader), in
+   Schritt 5a ersetzt.
 3. **Führerstand: Grundgeometrie**
    Pult, Frontscheibe, Rahmen, Sonnenblende, Seitenfenster; Augenposition nach Fotos.
    Im Hoch- und Querformat immer im Bild (nur der Bildausschnitt unterscheidet sich).
@@ -42,9 +42,18 @@ Vorher mit `npm run thumbs` verkleinern; nur die Verkleinerungen ansehen.
    3D-Einhebel-Fahrschalter synchron zum Touch-Hebel, Tacho/Monitore als Canvas-Texturen,
    Scheibenwischer.
 5. **Außenmodell + LOD**
-   Wagenkasten parametrisch aus den echten Maßen (20,0 m, 2,95 m, 3,62 m), Front mit grünem
-   Verlauf und Schwarz, Türen mit grünen Streifen, Fenster, Drehgestelle, Stromabnehmer;
-   2–3 LOD-Stufen; 11 Wagen folgen dem Gleis (Drehgestelle wie die Kamera).
+   a) **Detailmodell** ✅ (vorgezogen, weil der Platzhalter „viel zu simpel“ aussah):
+   `e235-kuha.glb` (クハE235, Wagen 11, führt den Innenring) und `e235-moha.glb` (モハE235 mit
+   gesenktem Stromabnehmer). Querschnitt mit senkrechter Seitenwand, Rundung und Dachbogen;
+   Fenster und Türen als echte Öffnungen mit zurückgesetztem Glas und Laibung; grüne Türblätter
+   mit Fenstern, grüne Felder über den Türen; Front mit gerundeter Ecke, grüner Maske, schwarzem
+   Band, Frontscheibe, Scheinwerfern, Zielanzeige (Platzhalter-Leuchtband), Punktraster als echte
+   Geometrie, Lippe, Schürze, Kupplung, Wischer; Drehgestelle, Unterflurkästen, Klimagerät,
+   Faltenbalg. Maße aus den Textquellen und, wo keine Quelle ein Maß nennt, perspektivisch auf
+   den freien Fotos abgemessen (≈, `docs/E235_DIMENSIONS.md`). Modellansicht mit Wagenauswahl
+   und Nahansichten vorn/hinten.
+   b) offen: weitere Wagentypen (モハE234, サハ, クハE234 mit Schlusslicht), 2–3 LOD-Stufen,
+   11 Wagen folgen dem Gleis (Drehgestelle wie die Kamera).
 6. **Außenkamera**
    Umschalter Führerstand/außen, Kamera um den Zug.
 7. **LED-Anzeigen**
