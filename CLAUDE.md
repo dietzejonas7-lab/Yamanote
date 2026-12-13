@@ -170,9 +170,11 @@ docs/           PHASE*.md, PROGRESS.md, OPEN_QUESTIONS.md
 - Skripte in `tools/` laufen direkt mit Node (≥ 22.18, eingebautes Type-Stripping): nur löschbare
   TypeScript-Syntax (keine `enum`, keine Parameter-Properties, `erasableSyntaxOnly` ist an),
   relative Imports mit Endung `.ts`.
-- Overpass: `https://overpass-api.de` bricht in der Cloud-Umgebung beim TLS-Handshake ab.
-  Entscheidung des Nutzers (Dez. 2026): Abruf über `http://overpass-api.de` (Daten sind öffentlich,
-  werden einmal geholt und committet).
+- Overpass: `overpass-api.de` hat die IP der Cloud-Umgebung dauerhaft gesperrt („permanently banned“,
+  auch über HTTP). Entscheidung des Nutzers (Dez. 2026): Abruf über die öffentliche Instanz
+  `https://maps.mail.ru/osm/tools/overpass/api/interpreter` (austauschbar über `OVERPASS_URL`).
+  Der Server antwortet gelegentlich mit 504; `tools/fetch-osm.ts` wiederholt dann automatisch.
+  Node-`fetch` braucht in der Cloud `NODE_USE_ENV_PROXY=1` (steht im npm-Skript).
 - Playwright ist in der Cloud-Umgebung global vorinstalliert und wird nicht als Abhängigkeit installiert;
   `tools/lib/playwright.ts` lädt es über `createRequire`.
 

@@ -10,4 +10,4 @@ npm run typecheck && npm test && npm run build
 npm run shot -- 0 250     # Screenshots an Position s (Meter) nach shots/
 ```
 
-Daten: © OpenStreetMap contributors (ODbL), sobald OSM-Daten eingebunden sind.
+Daten: © OpenStreetMap contributors (ODbL), siehe `data/raw/README.md`.
