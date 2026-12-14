@@ -66,6 +66,18 @@ export const CAB_ROOF_ANTENNAS: readonly RoofAntenna[] = [
   { kind: 'mast', x: 0.19, fromFront: 4.33 },
   { kind: 'mast', x: 0, fromFront: 15.9 },
 ];
+// PLACEHOLDER(e235-roof-equipment): the other cab car, クハE234 (car 1), has
+// other antennas in the TF3 mod (≈, measured on its side view from above,
+// door pitch as scale): masts ≈ 1.6, 4.5 and 7.5 m behind the front (the last
+// just ahead of the air conditioner), none behind it; the dome ≈ 2.2 m behind
+// the front close to the left roof edge. The front mast at x ≈ 0.41 m matches
+// photo U2.
+export const CAB_E234_ROOF_ANTENNAS: readonly RoofAntenna[] = [
+  { kind: 'mast', x: 0.41, fromFront: 1.6 },
+  { kind: 'dome', x: -0.95, fromFront: 2.2 },
+  { kind: 'mast', x: -0.22, fromFront: 4.5 },
+  { kind: 'mast', x: 0, fromFront: 7.5 },
+];
 /** Tapered mast: radii at foot and top, height above its base plate, plate size. */
 export const ANTENNA_MAST_RADII_M: readonly [number, number] = [0.07, 0.055];
 export const ANTENNA_MAST_HEIGHT_M = 0.28;

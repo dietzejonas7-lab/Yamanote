@@ -71,6 +71,7 @@ Stand: 13.12.2026.
 | Klimagerät nach dem Mod | ≈ 3,3 × 2,2 m, oben 4,05 m; Steuerwagen: Mitte ≈ 10,5 m hinter der Front (C2 hatte ≈ 5,06 m Länge ergeben) | ≈ `e235-roof-equipment` | TF3 |
 | Form des Klimageräts | runder Querschnitt; beide Enden gerundet mit vier Rippen; zum Führerstand glatte Haube; zum Wagenende Lüfterteil mit rundem Lüftergitter und Gitterfeldern auf den runden Seiten; niedrige Seitenwand mit Schlitzen | ≈ `e235-roof-equipment` | TF3 |
 | Antennen auf dem Steuerwagen | Kegelmasten auf Fußplatten (x = 0,875 / 0,19 / 0 m; 1,23 / 4,33 / 15,9 m hinter der Front), Kuppel x = −0,44 m (TF3); U2 zeigt vorn Mast x = 0,41 m und Stab x = −0,55 m | ≈ `e235-roof-equipment` | TF3, U2 |
+| Antennen auf クハE234 (Wagen 1) | Masten x = 0,41 / −0,22 / 0 m (1,6 / 4,5 / 7,5 m hinter der Front), Kuppel x = −0,95 m (2,2 m); Klimagerät wie Wagen 11 | ≈ `e235-roof-equipment` | TF3 |
 | Dachblech | Längsrippen (≈ 0,055 m Teilung), außen erhöhte glatte Streifen | ≈ `e235-roof-ribs` | TF3 |
 | Stromabnehmer-Umgebung | zwei Platten längs mit je zwei Isolatoren, X-Grundrahmen, Überspannungsableiter, zwei flache Kabelstränge zum nahen Wagenende | ≈ `e235-roof-equipment` | TF3 |
 

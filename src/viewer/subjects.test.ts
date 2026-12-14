@@ -6,6 +6,7 @@ describe('viewer subjects', () => {
   it('falls back to the cab car', () => {
     expect(parseSubject('set')).toBe('set');
     expect(parseSubject('saha')).toBe('saha');
+    expect(parseSubject('kuha234')).toBe('kuha234');
     expect(parseSubject(null)).toBe('kuha');
     expect(parseSubject('train')).toBe('kuha');
   });

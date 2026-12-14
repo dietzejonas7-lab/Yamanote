@@ -172,6 +172,9 @@ Calls und 65–78 k Dreiecke je Bild.
   Hörnern; jetzt am Ende zum Steuerwagen hin wie im Mod. Ableiter und flache Kabelstränge
   (`roof.ts`), erhöhte Randstreifen auf allen Dächern (`roofPlate.ts`). Viewer: Wagen 10, Wagen 9,
   „Drei Wagen“. kuha 18,1 k Dreiecke / 20 Meshes, saha 13,0 k / 13, moha 15,3 k / 15.
+- Zweiter Steuerwagen クハE234 (Wagen 1) als eigenes Modell `e235-kuha234.glb`: wie Wagen 11 (Führerstand
+  bei +z, im Zug umgedreht), nur die Antennen nach dem Mod anders (`CAB_E234_ROOF_ANTENNAS`).
+  Viewer-Knopf „Wagen 1“.
 
 ## Als Nächstes
 
