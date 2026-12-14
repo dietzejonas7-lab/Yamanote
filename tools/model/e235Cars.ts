@@ -7,6 +7,7 @@ import { BODY_END_GAP_M, BODY_LENGTH_CAB_CAR_M } from '../../src/sim/e235Body.ts
 import { BOGIE_CENTRE_DISTANCE_M, CAR_LENGTH_M } from '../../src/sim/e235.ts';
 import { CAB_SIDE_WINDOW, CREW_DOOR, CREW_DOOR_WINDOW, WINDOW_CORNER_M, cabCarSide, middleCarSide, type Opening, type SideLayout } from '../../src/sim/e235Side.ts';
 import { MASK_DEPTH_M } from '../../src/sim/e235Front.ts';
+import { AC_CAB_CAR_Z_M } from '../../src/sim/e235Equipment.ts';
 import type { Group } from 'three';
 import { addEnd, addRoof, openingOutline } from './body.ts';
 import { addSides, type SideOpenings } from './sideWall.ts';
@@ -30,11 +31,12 @@ function openings(layout: SideLayout, zRear: number): SideOpenings {
   };
 }
 
-function runningGear(parts: Parts, s: BodySection, motor: boolean): void {
+/** Bogies, underfloor equipment and the air-conditioning unit (centred at acZ). */
+function runningGear(parts: Parts, s: BodySection, motor: boolean, acZ: number): void {
   addBogie(parts, -BOGIE_Z, motor);
   addBogie(parts, BOGIE_Z, motor);
   addUnderfloor(parts, motor ? MOTOR_CAR_BOXES : TRAILER_BOXES, motor ? MOTOR_CAR_TANK : TRAILER_TANK);
-  addAirConditioner(parts, s, 0);
+  addAirConditioner(parts, s, acZ);
 }
 
 /**
@@ -49,7 +51,7 @@ export function buildMotorCarWithPantograph(): Group {
   addSides(parts, s, REAR_END_Z, zFront, openings(middleCarSide(), REAR_END_Z));
   addEnd(parts, s, REAR_END_Z, -1);
   addEnd(parts, s, zFront, 1);
-  runningGear(parts, s, true);
+  runningGear(parts, s, true, 0);
   addPantograph(parts, s, -BOGIE_Z, 1);
   addRoofCable(parts, s, -BOGIE_Z, REAR_END_Z);
   addCoupler(parts, REAR_END_Z, -CAR_LENGTH_M / 2);
@@ -76,7 +78,7 @@ export function buildCabCar(): Group {
   addFront(parts, s, zCorner, zFace);
   addCabRoofAntennas(parts, s, zFace);
   addCrewSteps(parts, s.halfWidth, zFace - CREW_DOOR.u1, zFace - CREW_DOOR.u0);
-  runningGear(parts, s, false);
+  runningGear(parts, s, false, AC_CAB_CAR_Z_M);
   addCoupler(parts, REAR_END_Z, -CAR_LENGTH_M / 2);
   return parts.build('E235-kuha-E235');
 }

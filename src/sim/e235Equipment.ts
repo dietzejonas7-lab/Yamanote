@@ -13,65 +13,61 @@ export const WHEELBASE_M = 2.1;
 /** Wheel back to back is not modelled; wheels sit centred on the rails. */
 export const WHEEL_WIDTH_M = 0.125;
 
-// PLACEHOLDER(e235-roof-equipment): air-conditioning unit. Length measured
-// on photo C2 (≈ 5.06 m, there apparently ≈ 1.6 m off the car centre; the
-// direction is unknown, so it is centred here); top ≈ 4.0 m like the
-// AU726A of the E233 (4016.5 mm); width as in the TF3 mod (≈ 2.2 m).
-// The E235 carries the AU737.
-export const AC_LENGTH_M = 5.06;
+// PLACEHOLDER(e235-roof-equipment): air-conditioning unit (the E235 carries
+// the AU737). Decision of the user (14.12.2026): the roof garden follows the
+// TF3 mod (≈, screenshots of the cab car from all sides) even where photos
+// differ, with sensible proportions. Mod: ≈ 3.3 × 2.2 m, centre ≈ 10.5 m
+// behind the front of the cab car (photo C2 had given ≈ 5.06 m for the
+// motor car); top ≈ 4.05 m (mod side view; the AU726A of the E233 has 4016.5 mm).
+export const AC_LENGTH_M = 3.3;
 export const AC_WIDTH_M = 2.2;
-export const AC_TOP_M = 4.0;
-// PLACEHOLDER(e235-roof-equipment): shape after the TF3 mod (≈, screenshots
-// of the cab car from all sides, 14.12.2026): ribbed sloping ends at both
-// ends; towards the cab (+z) a smooth cover with rounded top edges; towards
-// the car end a part with a flat top, a round fan grille and grille panels
-// on its sloping sides; vents along the low side wall. The mod's unit is
-// only ≈ 3.3 m long: its proportions are used, the length stays the photo
-// value. Photos C4 and U2 show ribs at the end towards the cab.
-/** Top of the low side wall; half width of the flat top; ledge between wall and slope. */
-export const AC_SIDE_TOP_M = 3.68;
-export const AC_TOP_HALF_WIDTH_M = 0.55;
-export const AC_LEDGE_M = 0.04;
-/** Cover: horizontal radius of its rounded top edges, how far it stands proud of the fan part. */
-export const AC_COVER_CORNER_M = 0.55;
-export const AC_COVER_PROUD_M = 0.012;
-/** Share of the length between the sloping ends taken by the cover (mod ≈ 45 %). */
+export const AC_TOP_M = 4.05;
+/** Centre of the unit on the cab car (z, model axes; mod ≈); other cars: centred. */
+export const AC_CAB_CAR_Z_M = -0.71;
+// PLACEHOLDER(e235-roof-equipment): shape after the TF3 mod: ribbed sloping
+// ends at both ends; one rounded cross-section (low side wall, rounded top
+// edges, flat top); towards the cab (+z) a smooth cover, towards the car end
+// the fan part with a round fan grille on top and grille panels on both
+// rounded sides; slots and vents along the low side wall.
+/** Top of the low side wall; horizontal radius of the rounded top edges, in steps (one grille row each). */
+export const AC_SIDE_TOP_M = 3.69;
+export const AC_TOP_CORNER_M = 0.55;
+export const AC_TOP_CORNER_STEPS = 8;
+/** How far the cover stands proud of the fan part; its share of the length between the sloping ends. */
+export const AC_COVER_PROUD_M = 0.01;
 export const AC_COVER_SHARE = 0.45;
 /** Sloping ends: horizontal run, number of ribs, rib height. */
-export const AC_END_SLOPE_M = 0.35;
+export const AC_END_SLOPE_M = 0.33;
 export const AC_END_RIBS = 4;
 export const AC_RIB_HEIGHT_M = 0.012;
-/** Fan grille radius; grille panels: rows up the slope, pitch along the car; vent opening size. */
+/** Fan grille radius; grille panel pitch along the car; vent opening size. */
 export const AC_FAN_RADIUS_M = 0.4;
-export const AC_GRILLE_ROWS = 5;
-export const AC_GRILLE_PITCH_M = 0.15;
+export const AC_GRILLE_PITCH_M = 0.1;
 export const AC_VENT_SIZE_M = 0.035;
 
 /** Roof antenna on the cab car: place across (x, +x = left) and behind the front face. */
 export interface RoofAntenna {
-  kind: 'mast' | 'whip' | 'dome';
+  kind: 'mast' | 'dome';
   x: number;
   fromFront: number;
 }
-// PLACEHOLDER(e235-roof-equipment): antennas on the cab car roof. Photo U2
-// shows a thick mast at x = 0.41 m and a thin whip at x = −0.55 m behind the
-// mask; the TF3 mod (≈) shows tapered masts on square base plates, a small
-// dome and two more masts further back (≈ 4.3 m behind the front and near
-// the rear end). Distances from the front and heights are estimates.
+// PLACEHOLDER(e235-roof-equipment): antennas on the cab car roof as in the
+// TF3 mod (≈, measured on its top view; user decision as above): tapered
+// masts on square base plates near the front, ≈ 4.3 m behind it and near
+// the rear end, a small dome near the front. Photo U2 shows a thick mast at
+// x = 0.41 m and a thin whip at x = −0.55 m instead.
 export const CAB_ROOF_ANTENNAS: readonly RoofAntenna[] = [
-  { kind: 'mast', x: 0.41, fromFront: 1.07 },
-  { kind: 'whip', x: -0.55, fromFront: 1.47 },
+  { kind: 'mast', x: 0.875, fromFront: 1.23 },
   { kind: 'dome', x: -0.44, fromFront: 1.16 },
   { kind: 'mast', x: 0.19, fromFront: 4.33 },
   { kind: 'mast', x: 0, fromFront: 15.9 },
 ];
-/** Tapered mast (TF3 mod ≈): radii at foot and top, height above its base plate, plate size. */
-export const ANTENNA_MAST_RADII_M: readonly [number, number] = [0.06, 0.045];
+/** Tapered mast: radii at foot and top, height above its base plate, plate size. */
+export const ANTENNA_MAST_RADII_M: readonly [number, number] = [0.07, 0.055];
 export const ANTENNA_MAST_HEIGHT_M = 0.28;
-export const ANTENNA_PLATE_M = 0.22;
-/** Whip (photo U2): radius and height above the roof; dome (TF3 mod ≈): radius and height. */
-export const ANTENNA_WHIP_M: readonly [number, number] = [0.015, 0.3];
-export const ANTENNA_DOME_M: readonly [number, number] = [0.065, 0.045];
+export const ANTENNA_PLATE_M = 0.26;
+/** Dome: radius and height. */
+export const ANTENNA_DOME_M: readonly [number, number] = [0.075, 0.05];
 
 /** Height of the lowered pantograph PS33H (Wikipedia ja E235系: 3950 mm). */
 export const PANTOGRAPH_LOWERED_M = 3.95;

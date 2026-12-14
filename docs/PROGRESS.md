@@ -155,15 +155,15 @@ Calls und 65–78 k Dreiecke je Bild.
   der Fahrerseite mit senkrecht stehendem Blatt am rechten Fensterrand, nach U4), Arme länger, Blätter ≈ 0,54 m.
 - Modell-Viewer lädt die `.glb` mit `?v=<build>` und prüft `version.json` wie das Spiel (PR #13):
   das Handy zeigte nach dem Merge von #12 noch 10 min das alte Modell aus dem Zwischenspeicher.
-- Dachgarten des Steuerwagens nach TF3-Bildern des Nutzers (14.12.2026, ≈): Klimagerät neu
-  (`acHousing.ts`, `airConditioner.ts`): beide Enden schräg mit vier Rippen (geneigte Ebene, die den
-  Querschnitt bis zur niedrigen Seitenwand abschneidet), Haube mit runden Kanten zum Führerstand,
-  zum Wagenende flaches Oberteil mit Lüftergitter (Stäbe, Rand) und Gitterfeldern auf den Schrägen,
-  Schlitzreihe und Lüftungsschlitze unten; Länge bleibt 5,06 m (Foto C2), der Mod hat ≈ 3,3 m.
-  Gilt für beide Wagen (gleiches Gerät AU737). Dachblech mit Längsrippen (eigenes Mesh `roofRibs`,
-  beide Wagen). Antennen des Steuerwagens in `antennas.ts`: Masten als Kegel auf Fußplatte, dünner
-  Stab, kleine Kuppel, zwei Masten weiter hinten. `loft` nimmt jetzt auch je Punkt ein eigenes z.
-  kuha 17,8 k Dreiecke / 19 Meshes, moha 14,6 k / 14.
+- Dachgarten des Steuerwagens nach TF3-Bildern des Nutzers (14.12.2026). **Entscheidung des Nutzers:
+  Beim Dachgarten gilt der Mod, auch wo echte Fotos abweichen; nur die Proportionen sollen stimmen.**
+  Klimagerät neu (`acHousing.ts`, `airConditioner.ts`): 3,3 × 2,2 m, oben 4,05 m, ein runder
+  Querschnitt, beide Enden als Viertelellipse mit vier waagerechten Rippen, Haube zum Führerstand,
+  Lüfterteil mit rundem Lüftergitter und Gitterfeldern auf den runden Seiten, Schlitze unten; beim
+  Steuerwagen 0,71 m hinter der Wagenmitte. Gilt in der Form für beide Wagen (gleiches Gerät AU737).
+  Dachblech mit Längsrippen (eigenes Mesh `roofRibs`, beide Wagen). Antennen des Steuerwagens nach
+  dem Mod in `antennas.ts` (drei Kegelmasten auf Fußplatten, eine Kuppel). `loft` nimmt jetzt auch je
+  Punkt ein eigenes z. kuha 18,0 k Dreiecke / 19 Meshes, moha 14,8 k / 14.
 
 ## Als Nächstes
 
@@ -171,7 +171,7 @@ Calls und 65–78 k Dreiecke je Bild.
   Zielanzeige, Kupplung, Punktraster, Dach, Unterbau, drei Wischer). Mit der **Seitenansicht** ist er
   noch nicht ganz zufrieden – was genau, sagt er mit den neuen Bildern. Dachgarten des Steuerwagens
   nach TF3 umgebaut (Rückmeldung des Nutzers abwarten); danach weitere Wagen und Führerstand.
-  Offen dabei: Länge des Klimageräts (C2 5,06 m gegen TF3 ≈ 3,3 m), Antennen (U2 zeigt vorn nur zwei).
+  Im Mod noch nicht nachgebaut: erhöhte glatte Streifen an den Dachkanten (Bild 3/4 vom 14.12.).
 - Der Nutzer schickt viele Detailbilder aus einem Transport-Fever-3-Mod der E235 (frei bewegliche
   Kamera), **auch vom Führerstand**. Nur ansehen und abmessen, nicht ins Repo, nichts nachzeichnen;
   Werte als „TF3-Mod“, ≈ und PLACEHOLDER, echte Fotos haben Vorrang. Ziele: Seitenansicht, Tiefen der

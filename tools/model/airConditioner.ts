@@ -1,14 +1,24 @@
 /**
- * Air-conditioning unit on the roof (AU737), after the TF3 mod (≈) with the
- * length of photo C2: ribbed sloping ends at both ends; towards +z (the cab
- * on the cab car) a smooth cover with rounded top edges; towards −z a part
- * with a flat top carrying a round fan grille and grille panels on its
- * sloping sides; slots and vents along the low side wall. Housing shapes in
- * acHousing.ts, sizes in src/sim/e235Equipment.ts.
+ * Air-conditioning unit on the roof (AU737), after the TF3 mod (≈): ribbed
+ * sloping ends at both ends; one rounded section; towards +z (the cab on
+ * the cab car) a smooth cover, towards −z the fan part with a round fan
+ * grille on top and grille panels on its rounded sides; slots and vents
+ * along the low side wall. Housing shapes in acHousing.ts, sizes in
+ * src/sim/e235Equipment.ts.
  */
 import { BufferGeometry, CylinderGeometry, Float32BufferAttribute, TorusGeometry } from 'three';
 import * as E from '../../src/sim/e235Equipment.ts';
-import { FAN_TOP_M, coverSection, endRibs, fanSection, housingEnd, housingShell, type HousingPart } from './acHousing.ts';
+import {
+  FAN_TOP_M,
+  coverSection,
+  endZ,
+  endRibs,
+  fanSection,
+  housingEnd,
+  housingShell,
+  topCornerRight,
+  type HousingPart,
+} from './acHousing.ts';
 import { cap } from './loft.ts';
 import type { Parts } from './parts.ts';
 import type { BodySection } from './profile.ts';
@@ -16,7 +26,7 @@ import { boxFromTo } from './shapes.ts';
 
 type Cell = [number, number, number, number];
 const LAYER_M = 0.004;
-const GRILLE_GAP_M = 0.018;
+const GRILLE_GAP_M = 0.012;
 const FAN_BAR_PITCH_M = 0.05;
 const FAN_BAR_M = 0.012;
 const SLOT_COUNT = 12;
@@ -59,18 +69,11 @@ function vents(u0: number, u1: number, v0: number, groups: number): Cell[] {
   return cells;
 }
 
-/** Grille panel cells on a slope: rows up the slope (v 0…1), columns back from z1, behind the sloping end. */
-function grilleCells(z1: number, zStart: (v: number) => number): Cell[] {
+/** Grille cells on one facet (v 0…1 across it): columns back from z1 to zFrom. */
+function facetCells(z1: number, zFrom: number, gapV: number): Cell[] {
   const cells: Cell[] = [];
-  const dv = 1 / E.AC_GRILLE_ROWS;
-  const gapV = GRILLE_GAP_M / 0.6;
-  for (let r = 0; r < E.AC_GRILLE_ROWS; r++) {
-    const v0 = r * dv + gapV / 2;
-    const v1 = (r + 1) * dv - gapV / 2;
-    const from = zStart(v1) + GRILLE_GAP_M;
-    for (let u1 = z1 - GRILLE_GAP_M; u1 - E.AC_GRILLE_PITCH_M + GRILLE_GAP_M >= from; u1 -= E.AC_GRILLE_PITCH_M) {
-      cells.push([u1 - E.AC_GRILLE_PITCH_M + GRILLE_GAP_M, v0, u1, v1]);
-    }
+  for (let u1 = z1 - GRILLE_GAP_M; u1 - E.AC_GRILLE_PITCH_M + GRILLE_GAP_M >= zFrom; u1 -= E.AC_GRILLE_PITCH_M) {
+    cells.push([u1 - E.AC_GRILLE_PITCH_M + GRILLE_GAP_M, gapV, u1, 1 - gapV]);
   }
   return cells;
 }
@@ -83,38 +86,42 @@ function fan(parts: Parts, zc: number): void {
   parts.add('black', opening, 'black');
   const rim = new TorusGeometry(r, FAN_BAR_M / 2, 4, 32);
   rim.rotateX(Math.PI / 2);
-  rim.translate(0, FAN_TOP_M + FAN_BAR_M / 2, zc);
+  rim.translate(0, FAN_TOP_M + FAN_BAR_M / 4, zc);
   const bars: BufferGeometry[] = [rim];
   const n = Math.floor(r / FAN_BAR_PITCH_M);
   const y0 = FAN_TOP_M + LAYER_M / 2;
-  const y1 = FAN_TOP_M + FAN_BAR_M;
+  // The guard stays just below the top of the cover.
+  const y1 = FAN_TOP_M + E.AC_COVER_PROUD_M - 0.001;
   for (let k = -n; k <= n; k++) {
     const x = k * FAN_BAR_PITCH_M;
     const half = Math.sqrt(r * r - x * x);
     bars.push(boxFromTo(x - FAN_BAR_M / 2, y0, zc - half, x + FAN_BAR_M / 2, y1, zc + half));
   }
-  for (const dz of [-r / 3, r / 3]) {
-    const half = Math.sqrt(r * r - dz * dz);
-    bars.push(boxFromTo(-half, y0, zc + dz - FAN_BAR_M / 2, half, y1 - 0.002, zc + dz + FAN_BAR_M / 2));
-  }
+  // Cross bar through the middle, as in the mod.
+  bars.push(boxFromTo(-r, y0, zc - FAN_BAR_M, r, y1, zc + FAN_BAR_M));
   parts.add('equipment', bars, 'equipment');
 }
 
-/** Grille panels on both slopes of the fan part. */
-function slopeGrilles(parts: Parts, p: HousingPart): void {
-  const w = E.AC_WIDTH_M / 2 - E.AC_LEDGE_M;
-  const [px, py, qx, qy] = [w, E.AC_SIDE_TOP_M, E.AC_TOP_HALF_WIDTH_M, FAN_TOP_M];
-  const len = Math.hypot(px - qx, qy - py);
-  const [nx, ny] = [(qy - py) / len, (px - qx) / len];
-  const cells = grilleCells(p.z1, (v) => p.z0 + E.AC_END_SLOPE_M * v);
-  for (const sx of [-1, 1]) {
-    const at = (u: number, v: number): [number, number, number] => [
-      sx * (px + v * (qx - px) + nx * LAYER_M),
-      py + v * (qy - py) + ny * LAYER_M,
-      u,
-    ];
-    parts.add('black', tiles(cells, at, sx > 0), 'black');
+/** Grille panels on the rounded sides of the fan part: one row per facet, behind the sloping end. */
+function sideGrilles(parts: Parts, p: HousingPart): void {
+  const corner = topCornerRight(p.sec);
+  const geoms: BufferGeometry[] = [];
+  for (let j = 0; j + 1 < corner.length; j++) {
+    const [ax, ay] = corner[j]!;
+    const [bx, by] = corner[j + 1]!;
+    const len = Math.hypot(bx - ax, by - ay);
+    const [nx, ny] = [(by - ay) / len, (ax - bx) / len];
+    const cells = facetCells(p.z1, endZ(p, by) + GRILLE_GAP_M, GRILLE_GAP_M / 2 / len);
+    for (const sx of [-1, 1]) {
+      const at = (u: number, v: number): [number, number, number] => [
+        sx * (ax + v * (bx - ax) + nx * LAYER_M),
+        ay + v * (by - ay) + ny * LAYER_M,
+        u,
+      ];
+      geoms.push(tiles(cells, at, sx > 0));
+    }
   }
+  parts.add('black', geoms, 'black');
 }
 
 /** Slots and checkered vents on both side walls. */
@@ -151,7 +158,7 @@ export function addAirConditioner(parts: Parts, s: BodySection, zc: number): voi
     parts.add('wheel', housingEnd(p), 'underGear');
     parts.add('black', endRibs(p), 'black');
   }
-  slopeGrilles(parts, fanPart);
+  sideGrilles(parts, fanPart);
   fan(parts, (z0 + E.AC_END_SLOPE_M + zSeam) / 2);
   wallOpenings(parts, s, fanPart, cover);
 }
