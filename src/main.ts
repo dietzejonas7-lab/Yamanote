@@ -17,7 +17,7 @@ import { createCab } from './train/cab.ts';
 import { createTrainSet } from './train/trainSet.ts';
 import { attachOrbitInput, defaultOrbit, orbitPose } from './render/outsideCamera.ts';
 import { createWiper, stepWiper, wiperAngle } from './sim/wiper.ts';
-import { createRearLed, frontLed, rearLed, stepRearLed } from './sim/e235Led.ts';
+import { createRearLed, frontLed, rearLed, sideLed, stepRearLed } from './sim/e235Led.ts';
 import { cabView, emptyCabView, emptyCarFrame, rearEnd } from './world/carBody.ts';
 import { createChunkManager } from './world/chunkManager.ts';
 import { createGround } from './world/ground.ts';
@@ -157,7 +157,7 @@ async function main(): Promise<void> {
     ledClock += frameSeconds;
     if (!params.flowers) stepRearLed(rearLedState, drive.train.v);
     // PLACEHOLDER(flower-motifs): the month comes from the device date; only November is drawn.
-    train.showLed(frontLed(ledClock), rearLed(rearLedState, ledClock, new Date().getMonth() + 1));
+    train.showLed(frontLed(ledClock), rearLed(rearLedState, ledClock, new Date().getMonth() + 1), sideLed(ledClock));
     if (outside) {
       orbitPose(orbit, rearView ? rearEnd(path, s, rearFrame) : eye.body, camPos, camTarget);
       camera.position.set(...camPos);

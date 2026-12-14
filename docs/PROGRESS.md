@@ -261,6 +261,14 @@ Calls und 65–78 k Dreiecke je Bild.
   Bahnsteige werfen und empfangen Schatten, der Boden empfängt; der Führerstand bleibt ohne Schatten.
   Boden heller. Kosten headless: außen 101 Draw Calls/185 k Dreiecke (vorher 59/130 k), Führerstand 65/103 k.
   Der Modellbetrachter behält sein altes Licht (`createScene`).
+- Seitenansicht des Steuerwagens nach den TF3-Bildern 44–60 (14.12.2026, Wagen 1 = クハE234, für beide
+  Steuerwagen): Fensterrahmen und Türrahmen aus Edelstahl, schwarze Teilung der breiten Fenster
+  (punktsymmetrisch) und des Führerstandsfensters, Haltestangen neben der Führerstandstür,
+  Seiten-Zielanzeige (Gehäuse im Modell, Knoten `side_display_l/_r`; im Spiel LED-Textur
+  `src/train/sideLed.ts`, „山手線 | 上野・池袋方面“ und englisch im Wechsel). An allen Wagenenden
+  Absturzschutzbleche neben dem Faltenbalg, in der Nahfassung je drei Kabel pro Seite in U-Bögen.
+  Platzhalter: `e235-side-details`, `e235-side-led`, `e235-car-ends`. Logos, Wagennummern und
+  Piktogramme bewusst weggelassen (fremde Logos), Verschmutzung des Mods nicht übernommen.
 
 ## Als Nächstes
 

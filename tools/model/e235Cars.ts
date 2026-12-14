@@ -5,7 +5,7 @@
  */
 import { BODY_END_GAP_M, BODY_LENGTH_CAB_CAR_M } from '../../src/sim/e235Body.ts';
 import { BOGIE_CENTRE_DISTANCE_M, CAR_LENGTH_M } from '../../src/sim/e235.ts';
-import { CAB_SIDE_WINDOW, CREW_DOOR, CREW_DOOR_WINDOW, WINDOW_CORNER_M, cabCarSide, middleCarSide, type Opening, type SideLayout } from '../../src/sim/e235Side.ts';
+import { CAB_SIDE_WINDOW, CREW_DOOR, sideDisplayFromFront, CREW_DOOR_WINDOW, WINDOW_CORNER_M, cabCarSide, middleCarSide, type Opening, type SideLayout } from '../../src/sim/e235Side.ts';
 import { MASK_DEPTH_M } from '../../src/sim/e235Front.ts';
 import { AC_CAB_CAR_Z_M, AC_MIDDLE_CAR_Z_M, CAB_E234_ROOF_ANTENNAS, CAB_ROOF_ANTENNAS, type RoofAntenna } from '../../src/sim/e235Equipment.ts';
 import type { Group } from 'three';
@@ -13,6 +13,7 @@ import { addEnd, addRoof, openingOutline } from './body.ts';
 import { addSides, type SideOpenings } from './sideWall.ts';
 import { addBogie, addSimpleBogie } from './bogie.ts';
 import { addFront, ledDisplayAnchor } from './front.ts';
+import { addSideDisplays } from './sideDetails.ts';
 import { buildWipers, wiperGeoms } from './wiper.ts';
 import { WIPERS } from '../../src/sim/e235Front.ts';
 import { Parts } from './parts.ts';
@@ -61,13 +62,13 @@ function runningGear(parts: Parts, s: BodySection, motor: boolean, acZ: number, 
 }
 
 /** Body shell of a middle car from REAR_END_Z to its front end, which it returns. */
-function middleCarBody(parts: Parts, s: BodySection): number {
+function middleCarBody(parts: Parts, s: BodySection, detail: Detail): number {
   const zFront = -REAR_END_Z;
   addRoof(parts, s, REAR_END_Z, zFront);
   addRoofEdgeStrips(parts, s, REAR_END_Z, zFront);
   addSides(parts, s, REAR_END_Z, zFront, openings(middleCarSide(), REAR_END_Z));
-  addEnd(parts, s, REAR_END_Z, -1);
-  addEnd(parts, s, zFront, 1);
+  addEnd(parts, s, REAR_END_Z, -1, detail === 'far');
+  addEnd(parts, s, zFront, 1, detail === 'far');
   addCoupler(parts, REAR_END_Z, -CAR_LENGTH_M / 2);
   addCoupler(parts, zFront, CAR_LENGTH_M / 2);
   return zFront;
@@ -80,7 +81,7 @@ function middleCarBody(parts: Parts, s: BodySection): number {
 export function buildMotorCarWithPantograph(detail: Detail = 'full'): Group {
   const parts = new Parts();
   const s = bodySection();
-  const zFront = middleCarBody(parts, s);
+  const zFront = middleCarBody(parts, s, detail);
   runningGear(parts, s, true, AC_MIDDLE_CAR_Z_M, detail);
   addPantograph(parts, s, BOGIE_Z, 1);
   addPantographRoof(parts, s, BOGIE_Z, zFront);
@@ -95,7 +96,7 @@ export function buildMotorCarWithPantograph(detail: Detail = 'full'): Group {
 export function buildTrailerCar(detail: Detail = 'full'): Group {
   const parts = new Parts();
   const s = bodySection();
-  middleCarBody(parts, s);
+  middleCarBody(parts, s, detail);
   runningGear(parts, s, false, AC_MIDDLE_CAR_Z_M, detail);
   return finish(parts, 'E235-saha-E235', detail);
 }
@@ -108,7 +109,9 @@ function cabCar(antennas: readonly RoofAntenna[], name: string, detail: Detail):
   const zCorner = zFace - MASK_DEPTH_M;
   const fromFront = (o: Opening): Opening => ({ ...o, u0: zFace - o.u1, u1: zFace - o.u0 });
   const side = openings(cabCarSide(), REAR_END_Z);
-  side.windows.push(openingOutline(fromFront(CAB_SIDE_WINDOW), (z) => z, WINDOW_CORNER_M));
+  const cabWindow = openingOutline(fromFront(CAB_SIDE_WINDOW), (z) => z, WINDOW_CORNER_M);
+  side.windows.push(cabWindow);
+  side.cabWindow = cabWindow;
   side.crewDoor = {
     door: openingOutline(fromFront(CREW_DOOR), (z) => z, 0.03),
     window: openingOutline(fromFront(CREW_DOOR_WINDOW), (z) => z, 0.04),
@@ -116,21 +119,22 @@ function cabCar(antennas: readonly RoofAntenna[], name: string, detail: Detail):
   addRoof(parts, s, REAR_END_Z, zCorner);
   addRoofEdgeStrips(parts, s, REAR_END_Z, zCorner);
   addSides(parts, s, REAR_END_Z, zCorner, side);
-  addEnd(parts, s, REAR_END_Z, -1);
+  addEnd(parts, s, REAR_END_Z, -1, detail === 'far');
   addFront(parts, s, zCorner, zFace);
   addCabRoofAntennas(parts, s, zFace, antennas);
   addCrewSteps(parts, s.halfWidth, zFace - CREW_DOOR.u1, zFace - CREW_DOOR.u0);
   runningGear(parts, s, false, AC_CAB_CAR_Z_M, detail);
   addCoupler(parts, REAR_END_Z, -CAR_LENGTH_M / 2);
+  const displays = addSideDisplays(parts, s, zFace - sideDisplayFromFront());
   if (detail === 'far') {
     // Far away the wipers stay parked: part of the merged body.
     for (const w of WIPERS) parts.add('wheel', wiperGeoms(w, zFace), 'wiper');
     const far = finish(parts, name, detail);
-    far.add(ledDisplayAnchor(zFace));
+    far.add(ledDisplayAnchor(zFace), ...displays);
     return far;
   }
   const car = parts.build(name);
-  car.add(...buildWipers(zFace), ledDisplayAnchor(zFace));
+  car.add(...buildWipers(zFace), ledDisplayAnchor(zFace), ...displays);
   return car;
 }
 

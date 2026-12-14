@@ -85,3 +85,44 @@ export function cabCarSide(): SideLayout {
   }
   return { length, doors, windows };
 }
+
+/*
+ * Details of the car sides after the TF3 mod screenshots of the user
+ * (14.12.2026, cab car クハE234 from both sides), sizes scaled to the real
+ * openings above. PLACEHOLDER(e235-side-details): not yet checked on photos
+ * of the real train.
+ */
+/** Raised frame round every side window: width, how far it stands out. */
+export const WINDOW_FRAME_M = { width: 0.03, proud: 0.01 };
+/** Raised frame round the passenger doors (top and sides, above the narrowing). */
+export const DOOR_FRAME_M = { width: 0.03, proud: 0.008 };
+/**
+ * Wide windows have one upright bar. On the right-hand side (−x) it stands
+ * at this fraction of the window width from the window's rear edge, on the
+ * left-hand side from its front edge (the layout turned round).
+ */
+export const WIDE_WINDOW_DIVIDER_AT = 0.38;
+/** Windows at least this wide have the bar. */
+export const WIDE_WINDOW_MIN_M = 1.5;
+export const WINDOW_DIVIDER_WIDTH_M = 0.045;
+/** The cab side window is split too, at this fraction from its front edge (both sides). */
+export const CAB_WINDOW_DIVIDER_AT = 0.39;
+/**
+ * Upright grab rails on both sides of the crew door: distance of the rail
+ * axis from the door edge, height range, radius, stand-off from the wall.
+ */
+export const CREW_RAIL = { fromEdge: 0.07, bottom: 1.25, top: 2.6, radius: 0.014, standOff: 0.055 };
+/**
+ * Side destination display, one per side of the cab car: centred over the
+ * window between the second and the third door from the cab, its lower edge
+ * level with the green panels over the doors (mod: 175 : 380 px of the door
+ * panel, 45 px high on 75 px of panel height).
+ */
+export const SIDE_DISPLAY_M = { width: 0.65, height: 0.17, bottom: 3.03, bezel: 0.02 };
+/** Position along the cab car: centre between doors 2 and 3, from the front of the body. */
+export function sideDisplayFromFront(): number {
+  return (CAB_DOOR_CENTRES_FROM_FRONT_M[1]! + CAB_DOOR_CENTRES_FROM_FRONT_M[2]!) / 2;
+}
+
+/** Anchor nodes of the side displays: left (+x) and right side in the direction of travel. */
+export const SIDE_DISPLAY_NODES = { left: 'side_display_l', right: 'side_display_r' } as const;
