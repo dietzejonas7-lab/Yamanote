@@ -175,6 +175,16 @@ Calls und 65–78 k Dreiecke je Bild.
 - Zweiter Steuerwagen クハE234 (Wagen 1) als eigenes Modell `e235-kuha234.glb`: wie Wagen 11 (Führerstand
   bei +z, im Zug umgedreht), nur die Antennen nach dem Mod anders (`CAB_E234_ROOF_ANTENNAS`).
   Viewer-Knopf „Wagen 1“.
+- **Führerstand, Grundform** (Phase 2, Schritt 3): eigenes Modell `e235-cab.glb` (≈ 1,2 k Dreiecke,
+  9 Meshes) in den Achsen des Steuerwagens. Raum, Pult, Sitz, Schränke nach dem TF3-Mod (Entscheidung
+  des Nutzers), Maße in `src/sim/e235Cab.ts`: Boden auf Fußbodenhöhe 1,13 m, Fahrerpodest links, Pult
+  mit schwarzer Bildschirmtafel (50°, Haube 1,41 m über dem Boden) und drei dunklen Bildschirmen,
+  Fahrschalterplatte, Schränke mit Lüftungsschlitzen rechts, Seitenfenster und Führerstandstüren an
+  denselben Stellen wie außen (Öffnungen, man sieht hinaus), Rückwand mit Tür, Fenstern, Regal,
+  Klimagitter, Kasten über der Frontscheibe. Im Spiel fährt er mit der Lage des Wagenkastens mit
+  (`cabView` liefert jetzt den geneigten Wagenrahmen, `src/train/cab.ts`); Augpunkt 2,75 m hoch,
+  0,35 m links, 1,8 m hinter der Spitze. Viewer-Knopf „Führerstand“. `npm run shot -- --no-hud`
+  zeigt das Bild ohne HTML-Overlay.
 
 ## Als Nächstes
 
@@ -198,8 +208,10 @@ Calls und 65–78 k Dreiecke je Bild.
   spätestens mit dem Zug im Spiel anpassen.
 - Phase 2, Schritt 5b ohne Fotos möglich: übrige Wagentypen, LOD (Wagen jetzt 15–18 k Dreiecke, für 11 Wagen nötig), ganzer Zug auf dem Gleis +
   Außenkamera (Schritt 6).
-- Schritt 3 Führerstand braucht eigene Fotos in `reference/e235/` (das einzige freie
-  Führerstandsfoto zeigt die E235-1000).
+- Führerstand Schritt 4: 3D-Fahrschalter synchron zum Touch-Hebel, Bildschirme als Canvas-Texturen,
+  Rundinstrumente an der Rückwand, Sonnenblende, Wischer innen. Dafür hilfreich: Bilder aus der
+  Fahrerperspektive (Pult von vorn/oben), Fahrschalter von der Seite. Rückmeldung des Nutzers zur
+  Grundform abwarten (Höhen, Bildausschnitt im Hochformat).
 
 ## Offene Probleme
 

@@ -11,7 +11,8 @@ import { createDebugHud, createFpsMeter } from './ui/hud.ts';
 import { waitForStart } from './ui/screenMode.ts';
 import { loadSettings } from './ui/settings.ts';
 import { createSettingsPanel } from './ui/settingsPanel.ts';
-import { cabView, type CabView } from './world/carBody.ts';
+import { createCab } from './train/cab.ts';
+import { cabView, emptyCabView } from './world/carBody.ts';
 import { createChunkManager } from './world/chunkManager.ts';
 import { createGround } from './world/ground.ts';
 import { createPlatforms } from './world/platforms.ts';
@@ -53,6 +54,7 @@ async function main(): Promise<void> {
   scene.add(createGround(mid.x, mid.z));
   const chunks = createChunkManager(scene, path);
   scene.add(createPlatforms(route, path, stops));
+  const cab = createCab(scene);
 
   const onResize = () => {
     resize(camera);
@@ -92,7 +94,9 @@ async function main(): Promise<void> {
   const fpsMeter = createFpsMeter();
   const started = waitForStart(byId('start'), params.shot, () => settings.orientation);
 
-  const eye: CabView = { x: 0, y: 0, z: 0, dx: 0, dz: -1 };
+  const eye = emptyCabView();
+  let cabReady = false;
+  void cab.ready.then(() => (cabReady = true));
   let lastS = sCurr;
   let last = performance.now();
   let framesRendered = 0;
@@ -105,8 +109,11 @@ async function main(): Promise<void> {
     lastS = s;
 
     cabView(path, s, eye);
+    cab.update(eye.body);
     camera.position.set(eye.x, eye.y, eye.z);
-    camera.lookAt(eye.x + eye.dx * 100, eye.y - VIEW_DROP_PER_100_M, eye.z + eye.dz * 100);
+    // Along the (pitched) body axis.
+    const [fx, fy, fz] = eye.body.forward;
+    camera.lookAt(eye.x + fx * 100, eye.y + fy * 100 - VIEW_DROP_PER_100_M, eye.z + fz * 100);
     renderer.render(scene, camera);
 
     driverHud.update(drive, s);
@@ -122,7 +129,7 @@ async function main(): Promise<void> {
         triangles: renderer.info.render.triangles,
       });
     }
-    if (params.shot && ++framesRendered === 10) window.__yamanoteReady = true;
+    if (params.shot && cabReady && ++framesRendered === 10) window.__yamanoteReady = true;
   });
 
   await started;

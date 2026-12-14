@@ -1,9 +1,9 @@
-/** What the model viewer shows: one car or the first three cars coupled. Pure, no DOM. */
+/** What the model viewer shows: one car, the first three cars coupled, or the cab. Pure, no DOM. */
 import { CAR_LENGTH_M } from '../sim/e235.ts';
 import { BODY_LENGTH_CAB_CAR_M, BODY_LENGTH_M, BODY_WIDTH_M, ROOF_TOP_M } from '../sim/e235Body.ts';
-import { E235_CAB_CAR_E234_MODEL, E235_CAB_CAR_MODEL, E235_MOTOR_CAR_MODEL, E235_TRAILER_MODEL } from '../train/trainModel.ts';
+import { E235_CAB_MODEL, E235_CAB_CAR_E234_MODEL, E235_CAB_CAR_MODEL, E235_MOTOR_CAR_MODEL, E235_TRAILER_MODEL } from '../train/trainModel.ts';
 
-export type SubjectName = 'kuha' | 'saha' | 'moha' | 'kuha234' | 'set';
+export type SubjectName = 'kuha' | 'saha' | 'moha' | 'kuha234' | 'set' | 'cab';
 
 export const SUBJECTS: [SubjectName, string][] = [
   ['kuha', 'Wagen 11'],
@@ -11,6 +11,7 @@ export const SUBJECTS: [SubjectName, string][] = [
   ['moha', 'Wagen 9'],
   ['kuha234', 'Wagen 1'],
   ['set', 'Drei Wagen'],
+  ['cab', 'Führerstand'],
 ];
 
 /** Car models of a subject with their offset along z (metres). */
@@ -30,11 +31,14 @@ export function subjectCars(subject: SubjectName): [string, number][] {
         [E235_TRAILER_MODEL, -CAR_LENGTH_M],
         [E235_MOTOR_CAR_MODEL, -2 * CAR_LENGTH_M],
       ];
+    case 'cab':
+      return [[E235_CAB_MODEL, 0]];
   }
 }
 
 export function parseSubject(value: string | null): SubjectName {
-  return value === 'saha' || value === 'moha' || value === 'kuha234' || value === 'set' ? value : 'kuha';
+  const names: string[] = SUBJECTS.map(([name]) => name);
+  return value !== null && names.includes(value) ? (value as SubjectName) : 'kuha';
 }
 
 function m(n: number): string {
@@ -55,5 +59,7 @@ export function subjectCaption(subject: SubjectName): string {
       return `クハE234 · Steuerwagen (Wagen 1, Schluss Innenring) · ${size(BODY_LENGTH_CAB_CAR_M)}`;
     case 'set':
       return 'Wagen 11 · 10 · 9 (クハE235 + サハE235 + モハE235) · gekuppelt, 3 × 20 m';
+    case 'cab':
+      return 'Führerstand (Grundform nach TF3-Mod) · Fahrer links, Bildschirme noch dunkel';
   }
 }

@@ -2,7 +2,7 @@
  * Visual check of the generated train model: renders viewer.html of the
  * production build headless and saves screenshots to shots/.
  *
- *   npm run model && npm run build && npm run shot:model [-- kuha|saha|moha|kuha234|set]
+ *   npm run model && npm run build && npm run shot:model [-- kuha|saha|moha|kuha234|set|cab]
  *
  * One view per button, phone portrait. For comparisons with photos a free
  * camera (model metres, see viewer.html?cam=) renders one landscape shot

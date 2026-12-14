@@ -10,6 +10,8 @@ export const E235_TRAILER_MODEL = 'e235-saha.glb';
 export const E235_MOTOR_CAR_MODEL = 'e235-moha.glb';
 /** クハE234, cab car at the other end (car 1), cab at +z like car 11; other antennas. */
 export const E235_CAB_CAR_E234_MODEL = 'e235-kuha234.glb';
+/** Driver's cab (inside), in the axes of the cab-car models. */
+export const E235_CAB_MODEL = 'e235-cab.glb';
 
 /**
  * The .glb keeps its name across deployments and GitHub Pages lets browsers

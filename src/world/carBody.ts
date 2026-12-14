@@ -9,6 +9,7 @@ import {
   CAB_EYE_BEHIND_FRONT_M,
   CAB_EYE_HEIGHT_M,
   CAB_EYE_LATERAL_M,
+  CAR_LENGTH_M,
   FRONT_TO_BOGIE_M,
 } from '../sim/e235.ts';
 import type { TrackPath, TrackSample } from './trackPath.ts';
@@ -21,12 +22,43 @@ export interface CabView {
   /** Unit direction of the car body axis (forward), x/z plane. */
   dx: number;
   dz: number;
+  /**
+   * Car-model frame of the lead car (origin on top of rail at the car centre;
+   * model +x = left, +y = up, +z = forward), as world vectors.
+   */
+  body: CarFrame;
+}
+
+export interface CarFrame {
+  origin: [number, number, number];
+  left: [number, number, number];
+  up: [number, number, number];
+  forward: [number, number, number];
+}
+
+export function emptyCabView(): CabView {
+  return {
+    x: 0,
+    y: 0,
+    z: 0,
+    dx: 0,
+    dz: -1,
+    body: { origin: [0, 0, 0], left: [-1, 0, 0], up: [0, 1, 0], forward: [0, 0, -1] },
+  };
+}
+
+type Vec3 = [number, number, number];
+
+function set(v: Vec3, x: number, y: number, z: number): void {
+  v[0] = x;
+  v[1] = y;
+  v[2] = z;
 }
 
 const front: TrackSample = { x: 0, y: 0, z: 0, dx: 0, dz: -1 };
 const rear: TrackSample = { x: 0, y: 0, z: 0, dx: 0, dz: -1 };
 
-/** Eye position and view direction for the front end of the train at `sFront`. */
+/** Car frame, then the eye in it, for the front end of the train at `sFront`. */
 export function cabView(path: TrackPath, sFront: number, out: CabView): CabView {
   const sBogie = sFront - FRONT_TO_BOGIE_M;
   path.sample(sBogie, front);
@@ -36,12 +68,23 @@ export function cabView(path: TrackPath, sFront: number, out: CabView): CabView 
   const len = Math.hypot(ex, ez);
   const dx = len > 1e-6 ? ex / len : front.dx;
   const dz = len > 1e-6 ? ez / len : front.dz;
-  // Along the body axis from the front bogie to the eye; left normal is (dz, -dx).
-  const ahead = FRONT_TO_BOGIE_M - CAB_EYE_BEHIND_FRONT_M;
   const slope = (front.y - rear.y) / BOGIE_CENTRE_DISTANCE_M;
-  out.x = front.x + dx * ahead + dz * CAB_EYE_LATERAL_M;
-  out.z = front.z + dz * ahead - dx * CAB_EYE_LATERAL_M;
-  out.y = front.y + slope * ahead + CAB_EYE_HEIGHT_M;
+  // Body axis through both bogie centres, pitched with the gradient.
+  const n = Math.hypot(1, slope);
+  const { origin: o, left, up, forward: fw } = out.body;
+  set(fw, dx / n, slope / n, dz / n);
+  set(left, dz, 0, -dx);
+  // up = forward × left
+  set(up, fw[1] * left[2] - fw[2] * left[1], fw[2] * left[0] - fw[0] * left[2], fw[0] * left[1] - fw[1] * left[0]);
+  const toCentre = BOGIE_CENTRE_DISTANCE_M / 2;
+  set(o, front.x - fw[0] * toCentre, front.y - fw[1] * toCentre, front.z - fw[2] * toCentre);
+  // The eye in model axes: lateral, height, distance ahead of the car centre.
+  const lat = CAB_EYE_LATERAL_M;
+  const h = CAB_EYE_HEIGHT_M;
+  const ahead = CAR_LENGTH_M / 2 - CAB_EYE_BEHIND_FRONT_M;
+  out.x = o[0] + left[0] * lat + up[0] * h + fw[0] * ahead;
+  out.y = o[1] + left[1] * lat + up[1] * h + fw[1] * ahead;
+  out.z = o[2] + left[2] * lat + up[2] * h + fw[2] * ahead;
   out.dx = dx;
   out.dz = dz;
   return out;
