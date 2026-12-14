@@ -11,9 +11,9 @@ import type { BodySection } from './profile.ts';
 const PLATE_THICKNESS_M = 0.012;
 const SINK_M = 0.01;
 
-/** All roof antennas of the cab car, distances measured back from the front face at zFace. */
-export function addCabRoofAntennas(parts: Parts, s: BodySection, zFace: number): void {
-  for (const a of E.CAB_ROOF_ANTENNAS) {
+/** Roof antennas of a cab car, distances measured back from the front face at zFace. */
+export function addCabRoofAntennas(parts: Parts, s: BodySection, zFace: number, antennas: readonly E.RoofAntenna[]): void {
+  for (const a of antennas) {
     const z = zFace - a.fromFront;
     const y = s.heightAt(a.x);
     if (a.kind === 'dome') {

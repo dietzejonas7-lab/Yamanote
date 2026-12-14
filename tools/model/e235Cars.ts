@@ -7,7 +7,7 @@ import { BODY_END_GAP_M, BODY_LENGTH_CAB_CAR_M } from '../../src/sim/e235Body.ts
 import { BOGIE_CENTRE_DISTANCE_M, CAR_LENGTH_M } from '../../src/sim/e235.ts';
 import { CAB_SIDE_WINDOW, CREW_DOOR, CREW_DOOR_WINDOW, WINDOW_CORNER_M, cabCarSide, middleCarSide, type Opening, type SideLayout } from '../../src/sim/e235Side.ts';
 import { MASK_DEPTH_M } from '../../src/sim/e235Front.ts';
-import { AC_CAB_CAR_Z_M, AC_MIDDLE_CAR_Z_M } from '../../src/sim/e235Equipment.ts';
+import { AC_CAB_CAR_Z_M, AC_MIDDLE_CAR_Z_M, CAB_E234_ROOF_ANTENNAS, CAB_ROOF_ANTENNAS, type RoofAntenna } from '../../src/sim/e235Equipment.ts';
 import type { Group } from 'three';
 import { addEnd, addRoof, openingOutline } from './body.ts';
 import { addSides, type SideOpenings } from './sideWall.ts';
@@ -80,8 +80,8 @@ export function buildTrailerCar(): Group {
   return parts.build('E235-saha-E235');
 }
 
-/** クハE235: cab car leading the inner loop (car 11), cab at +z. */
-export function buildCabCar(): Group {
+/** Cab car with its cab at +z; the two cab cars differ only in their antennas (TF3 mod). */
+function cabCar(antennas: readonly RoofAntenna[], name: string): Group {
   const parts = new Parts();
   const s = bodySection();
   const zFace = REAR_END_Z + BODY_LENGTH_CAB_CAR_M;
@@ -98,9 +98,22 @@ export function buildCabCar(): Group {
   addSides(parts, s, REAR_END_Z, zCorner, side);
   addEnd(parts, s, REAR_END_Z, -1);
   addFront(parts, s, zCorner, zFace);
-  addCabRoofAntennas(parts, s, zFace);
+  addCabRoofAntennas(parts, s, zFace, antennas);
   addCrewSteps(parts, s.halfWidth, zFace - CREW_DOOR.u1, zFace - CREW_DOOR.u0);
   runningGear(parts, s, false, AC_CAB_CAR_Z_M);
   addCoupler(parts, REAR_END_Z, -CAR_LENGTH_M / 2);
-  return parts.build('E235-kuha-E235');
+  return parts.build(name);
+}
+
+/** クハE235: cab car leading the inner loop (car 11), cab at +z. */
+export function buildCabCar(): Group {
+  return cabCar(CAB_ROOF_ANTENNAS, 'E235-kuha-E235');
+}
+
+/**
+ * クハE234: cab car at the other end (car 1), modelled like car 11 with the
+ * cab at +z; the train turns it round.
+ */
+export function buildCabCarE234(): Group {
+  return cabCar(CAB_E234_ROOF_ANTENNAS, 'E235-kuha-E234');
 }

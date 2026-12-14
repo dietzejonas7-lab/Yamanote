@@ -70,8 +70,8 @@ describe('generated models', () => {
     expect(scene.getObjectByName('pantograph')).toBeUndefined();
   });
 
-  it('round-trips the cab car: rear end, front face, no pantograph', async () => {
-    const scene = await parseGlb('public/models/e235-kuha.glb');
+  it.each(['e235-kuha.glb', 'e235-kuha234.glb'])('round-trips the cab car %s: rear end, front face, no pantograph', async (file) => {
+    const scene = await parseGlb(`public/models/${file}`);
     const body = boxOf(scene, 'body', 'roof');
     expect(body.max.x - body.min.x).toBeCloseTo(BODY_WIDTH_M, 4);
     expect(body.min.z).toBeCloseTo(REAR_END_Z, 4);
