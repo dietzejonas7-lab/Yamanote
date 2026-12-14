@@ -36,7 +36,7 @@ const CAR_MODELS: Record<CarType, string> = {
 const TURNED_CARS = new Set([1, 3]);
 
 /** Name of the moving wiper node in the cab-car model (tools/model/wiper.ts). */
-const WIPER_NODE = 'wiperDriver';
+const WIPER_NODE = 'wiperMoving';
 
 export interface TrainSet {
   /** Resolves once all cars are in the scene (or loading failed). */

@@ -3,12 +3,12 @@
  * in src/sim/e235Front.ts, shared by the cab-car front and the cab model.
  */
 import { CylinderGeometry, type BufferGeometry, type Group } from 'three';
-import { DRIVER_WIPER_INDEX, WIPER_PIVOT_RADIUS_M, WIPERS, type Wiper } from '../../src/sim/e235Front.ts';
+import { MOVING_WIPER_INDEX, WIPER_PIVOT_RADIUS_M, WIPERS, type Wiper } from '../../src/sim/e235Front.ts';
 import { Parts } from './parts.ts';
 import { beam } from './shapes.ts';
 
 /** Name of the moving wiper node in the models (origin at its pivot). */
-export const DRIVER_WIPER_NODE = 'wiperDriver';
+export const MOVING_WIPER_NODE = 'wiperMoving';
 
 /** Arm, blade and pivot cap in front of the face at zFace, shifted by −origin in x and y. */
 export function wiperGeoms(w: Wiper, zFace: number, origin: readonly [number, number] = [0, 0]): BufferGeometry[] {
@@ -27,16 +27,16 @@ export function wiperGeoms(w: Wiper, zFace: number, origin: readonly [number, nu
 /** The fixed wipers (all but the moving one) into `parts`. */
 export function addFixedWipers(parts: Parts, zFace: number): void {
   WIPERS.forEach((w, i) => {
-    if (i !== DRIVER_WIPER_INDEX) parts.add('wheel', wiperGeoms(w, zFace), 'wiper');
+    if (i !== MOVING_WIPER_INDEX) parts.add('wheel', wiperGeoms(w, zFace), 'wiper');
   });
 }
 
 /** The moving wiper as its own node, origin at its pivot; the game turns it about z. */
-export function buildDriverWiper(zFace: number): Group {
-  const w = WIPERS[DRIVER_WIPER_INDEX]!;
+export function buildMovingWiper(zFace: number): Group {
+  const w = WIPERS[MOVING_WIPER_INDEX]!;
   const parts = new Parts();
   parts.add('wheel', wiperGeoms(w, zFace, w.pivot), 'wiper');
-  const node = parts.build(DRIVER_WIPER_NODE);
+  const node = parts.build(MOVING_WIPER_NODE);
   node.position.set(w.pivot[0], w.pivot[1], 0);
   return node;
 }

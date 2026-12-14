@@ -217,19 +217,19 @@ Calls und 65–78 k Dreiecke je Bild.
   Nutzers „weiter rauszoomen statt runter“), damit die Bildschirme ganz im Bild sind (≈ 96° waagerecht
   bei 20:9).
 - **Scheibenwischer** (Schritt 4c): Nach dem Nutzer bewegt sich im Betrieb meistens nur der liegende
-  Wischer mit dem Drehpunkt unter dem Fahrerplatz (von außen der rechte der beiden liegenden). Er ist
-  jetzt ein eigener Knoten `wiperDriver` (Ursprung im Drehpunkt) im Führerstandsmodell und im
+  Wischer ganz links von vorn gesehen (erst irrtümlich der mittlere, nach der Außenansicht korrigiert). Er ist
+  jetzt ein eigener Knoten `wiperMoving` (Ursprung im Drehpunkt) im Führerstandsmodell und im
   Steuerwagenmodell (`tools/model/wiper.ts`, gemeinsame Geometrie für alle drei Wischer). Knopf
   „WISCHER“ über AUTO schaltet ihn ein/aus; er wischt 80° hoch und zurück in 1,4 s und parkt nach dem
-  letzten Hub (`src/sim/wiper.ts`, PLACEHOLDER `wiper-motion`). Im Außenmodell steht er noch still
-  (bewegt wird er, sobald der Zug außen zu sehen ist). Sonnenblende vorerst nicht (Nutzer).
+  letzten Hub (`src/sim/wiper.ts`, PLACEHOLDER `wiper-motion`). Außen bewegt er sich
+  mit (seit der Außenkamera). Sonnenblende vorerst nicht (Nutzer).
 - **Ganzer Zug + Außenkamera** (Schritt 5b/6): Wagenreihung der 0er nach W235 (`src/sim/e235Formation.ts`,
   Wagen 11 → 1, 6M5T). Alle 11 Wagen folgen dem Gleis, jeder Wagenkasten auf der Sehne durch seine eigenen
   Drehgestelle (`carFrame()` in `src/world/carBody.ts`, Modelle geklont, `src/train/trainSet.ts`). Fehlende
   Typen zeigen vorerst vorhandene Modelle (PLACEHOLDER `e235-car-types`), Wagen 1 und 3 gedreht. Knopf
   „AUSSEN“: Außenansicht, die Kamera kreist um Wagen 11 (wischen dreht, zwei Finger/Mausrad zoomen,
   Start vorn rechts, `src/render/outsideCamera.ts`); der Führerstand ist dann ausgeblendet, im Führerstand
-  der Zug. Der Fahrerwischer bewegt sich jetzt auch außen. `?outside` / `npm run shot -- --outside`.
+  der Zug. Der Wischer bewegt sich jetzt auch außen. `?outside` / `npm run shot -- --outside`.
   Headless: Außenansicht ≈ 180 Draw Calls, 183 k Dreiecke → LOD als Nächstes sinnvoll.
 
 ## Als Nächstes

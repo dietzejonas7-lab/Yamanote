@@ -13,7 +13,7 @@ import {
 } from '../../src/sim/e235Body.ts';
 import { AC_TOP_M, PANTOGRAPH_LOWERED_M, WHEEL_DIAMETER_M } from '../../src/sim/e235Equipment.ts';
 import { CAB_FLOOR_M, DESK_SURFACE_M, HOUSING_TOP_M, SEAT_HEIGHT_M } from '../../src/sim/e235Cab.ts';
-import { DRIVER_WIPER_INDEX, WIPERS } from '../../src/sim/e235Front.ts';
+import { MOVING_WIPER_INDEX, WIPERS } from '../../src/sim/e235Front.ts';
 import { MC_PIVOT_Y_M, MC_SLOT_X_M } from '../../src/sim/e235MasterController.ts';
 import { RAIL_CENTRE_OFFSET_M } from '../../src/world/trackConstants.ts';
 import { exportGlb } from '../lib/glb.ts';
@@ -89,7 +89,7 @@ describe('generated models', () => {
     const zFace = REAR_END_Z + BODY_LENGTH_CAB_CAR_M;
     // The cab itself, without the wiper outside the windscreen.
     const all = new Box3();
-    const wiper = scene.getObjectByName('wiperDriver');
+    const wiper = scene.getObjectByName('wiperMoving');
     scene.traverse((o) => {
       let inWiper = false;
       o.traverseAncestors((a) => (inWiper ||= a === wiper));
@@ -122,9 +122,9 @@ describe('generated models', () => {
     const zFace = REAR_END_Z + BODY_LENGTH_CAB_CAR_M;
     for (const file of ['public/models/e235-cab.glb', 'public/models/e235-kuha.glb']) {
       const scene = await parseGlb(file);
-      const node = scene.getObjectByName('wiperDriver');
+      const node = scene.getObjectByName('wiperMoving');
       expect(node, file).toBeDefined();
-      const w = WIPERS[DRIVER_WIPER_INDEX]!;
+      const w = WIPERS[MOVING_WIPER_INDEX]!;
       expect(node!.position.x).toBeCloseTo(w.pivot[0], 4);
       expect(node!.position.y).toBeCloseTo(w.pivot[1], 4);
       const box = new Box3().setFromObject(node!);
