@@ -13,6 +13,7 @@ import { buildScreenAnchors } from './cabScreenAnchors.ts';
 import { addCabSeat } from './cabSeat.ts';
 import { CAB_CAR_FACE_Z } from './e235Cars.ts';
 import { Parts } from './parts.ts';
+import { buildDriverWiper } from './wiper.ts';
 
 export function buildCab(): Group {
   const parts = new Parts();
@@ -24,6 +25,7 @@ export function buildCab(): Group {
   addCabFittings(parts, f);
   addMasterControllerPlate(parts, f);
   const cab = parts.build('E235-cab');
-  cab.add(buildMasterHandle(f), ...buildScreenAnchors(f));
+  // The moving wiper outside the windscreen: seen from the cab, turned by the game.
+  cab.add(buildMasterHandle(f), ...buildScreenAnchors(f), buildDriverWiper(CAB_CAR_FACE_Z));
   return cab;
 }

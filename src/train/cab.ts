@@ -1,6 +1,7 @@
 /** The driver's cab model, carried along with the lead car body. */
 import { Matrix4, Mesh, MeshStandardMaterial, type Object3D, Vector3 } from 'three';
 import { masterHandleAngle } from '../sim/e235MasterController.ts';
+import { createWiper, stepWiper, wiperAngle } from '../sim/wiper.ts';
 import type { DriveSession } from '../sim/drive.ts';
 import type { StationData } from '../world/routeData.ts';
 import type { CarFrame } from '../world/carBody.ts';
@@ -16,6 +17,8 @@ export interface Cab {
    * position of the train front; `dt`: seconds since the last frame.
    */
   update(frame: CarFrame, d: DriveSession, s: number, dt: number): void;
+  /** Switches the driver's windscreen wiper on or off (it parks after its stroke). */
+  setWiper(on: boolean): void;
 }
 
 /**
@@ -27,6 +30,8 @@ const CAB_FILL = 0.35;
 
 /** Name of the handle node in e235-cab.glb (tools/model/cabController.ts). */
 const MASTER_HANDLE_NODE = 'masterHandle';
+/** Name of the moving wiper node (tools/model/wiper.ts), origin at its pivot. */
+const WIPER_NODE = 'wiperDriver';
 /**
  * Time constant of the handle following the lever: a hand moves it notch by
  * notch quickly but not instantly. Animation choice, not a measured value.
@@ -46,6 +51,8 @@ export function createCab(parent: Object3D, stations: readonly Pick<StationData,
   let model: Object3D | null = null;
   let handle: Object3D | null = null;
   let screens: CabScreens | null = null;
+  let wiperNode: Object3D | null = null;
+  const wiper = createWiper();
   let angle = 0;
   const m = new Matrix4();
   const l = new Vector3();
@@ -58,6 +65,8 @@ export function createCab(parent: Object3D, stations: readonly Pick<StationData,
       handle = group.getObjectByName(MASTER_HANDLE_NODE) ?? null;
       if (!handle) console.error('cab model: no master controller handle');
       screens = createCabScreens(group, stations);
+      wiperNode = group.getObjectByName(WIPER_NODE) ?? null;
+      if (!wiperNode) console.error('cab model: no wiper');
       model = group;
       parent.add(group);
     })
@@ -72,10 +81,16 @@ export function createCab(parent: Object3D, stations: readonly Pick<StationData,
         handle.rotation.x = angle;
       }
       screens?.update(d, s, dt);
+      stepWiper(wiper, dt);
+      // Up from its parked position lying towards −x: clockwise seen from the front.
+      if (wiperNode) wiperNode.rotation.z = -wiperAngle(wiper);
       m.makeBasis(l.fromArray(frame.left), u.fromArray(frame.up), f.fromArray(frame.forward));
       m.setPosition(...frame.origin);
       model.matrix.copy(m);
       model.matrixWorldNeedsUpdate = true;
+    },
+    setWiper(on) {
+      wiper.on = on;
     },
   };
 }

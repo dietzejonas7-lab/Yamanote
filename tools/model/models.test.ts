@@ -13,6 +13,7 @@ import {
 } from '../../src/sim/e235Body.ts';
 import { AC_TOP_M, PANTOGRAPH_LOWERED_M, WHEEL_DIAMETER_M } from '../../src/sim/e235Equipment.ts';
 import { CAB_FLOOR_M, DESK_SURFACE_M, HOUSING_TOP_M, SEAT_HEIGHT_M } from '../../src/sim/e235Cab.ts';
+import { DRIVER_WIPER_INDEX, WIPERS } from '../../src/sim/e235Front.ts';
 import { MC_PIVOT_Y_M, MC_SLOT_X_M } from '../../src/sim/e235MasterController.ts';
 import { RAIL_CENTRE_OFFSET_M } from '../../src/world/trackConstants.ts';
 import { exportGlb } from '../lib/glb.ts';
@@ -86,7 +87,14 @@ describe('generated models', () => {
   it('round-trips the cab: inside the body of the cab car, floor at the car floor, screens on the desk', async () => {
     const scene = await parseGlb('public/models/e235-cab.glb');
     const zFace = REAR_END_Z + BODY_LENGTH_CAB_CAR_M;
-    const all = new Box3().setFromObject(scene);
+    // The cab itself, without the wiper outside the windscreen.
+    const all = new Box3();
+    const wiper = scene.getObjectByName('wiperDriver');
+    scene.traverse((o) => {
+      let inWiper = false;
+      o.traverseAncestors((a) => (inWiper ||= a === wiper));
+      if (o instanceof Mesh && !inWiper) all.expandByObject(o);
+    });
     expect(all.max.x).toBeLessThanOrEqual(BODY_WIDTH_M / 2 + 1e-4);
     expect(all.min.x).toBeGreaterThanOrEqual(-BODY_WIDTH_M / 2 - 1e-4);
     expect(all.max.z).toBeLessThan(zFace);
@@ -108,6 +116,20 @@ describe('generated models', () => {
     expect(handle!.position.y).toBeCloseTo(MC_PIVOT_Y_M, 4);
     const grip = boxOf(scene, 'mcStem', 'mcGrip');
     expect(grip.max.y).toBeGreaterThan(DESK_SURFACE_M + 0.08);
+  });
+
+  it('carries the moving wiper outside the windscreen, pivot as its origin', async () => {
+    const zFace = REAR_END_Z + BODY_LENGTH_CAB_CAR_M;
+    for (const file of ['public/models/e235-cab.glb', 'public/models/e235-kuha.glb']) {
+      const scene = await parseGlb(file);
+      const node = scene.getObjectByName('wiperDriver');
+      expect(node, file).toBeDefined();
+      const w = WIPERS[DRIVER_WIPER_INDEX]!;
+      expect(node!.position.x).toBeCloseTo(w.pivot[0], 4);
+      expect(node!.position.y).toBeCloseTo(w.pivot[1], 4);
+      const box = new Box3().setFromObject(node!);
+      expect(box.min.z).toBeGreaterThan(zFace);
+    }
   });
 
   it('carries anchors with the size of both desk screens', async () => {
