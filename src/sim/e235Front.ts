@@ -87,8 +87,9 @@ export const GROOVE_DEPTH_M = 0.08;
  * Wipers (photo U2, magnified): three. Two park lying across the bottom of
  * the windscreen towards −x, their arms rising from pivots under the
  * windscreen to the blade centres; the third, on the driver's side (+x),
- * parks steeply up towards the right-hand corner with its blade along the
- * arm. Front view (x, y); blades ≈ 0.54 m.
+ * has its arm rising steeply towards the right-hand edge and its blade
+ * standing upright along that edge (photo U4 shows it clearly, U2 the arm
+ * and its end). Front view (x, y); blades ≈ 0.52–0.55 m.
  */
 export interface Wiper {
   pivot: [number, number];
@@ -98,7 +99,7 @@ export interface Wiper {
 export const WIPERS: Wiper[] = [
   { pivot: [0.195, 2.085], tip: [-0.479, 2.309], blade: [[-0.75, 2.31], [-0.2, 2.31]] },
   { pivot: [0.809, 2.09], tip: [0.124, 2.31], blade: [[-0.12, 2.31], [0.4, 2.31]] },
-  { pivot: [0.907, 2.09], tip: [1.296, 2.734], blade: [[1.012, 2.263], [1.296, 2.734]] },
+  { pivot: [0.907, 2.09], tip: [1.3, 2.72], blade: [[1.3, 2.6], [1.302, 3.12]] },
 ];
 /** Round cap on each wiper pivot. */
 export const WIPER_PIVOT_RADIUS_M = 0.02;

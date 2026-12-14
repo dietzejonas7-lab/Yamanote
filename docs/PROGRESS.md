@@ -150,7 +150,7 @@ Calls und 65–78 k Dreiecke je Bild.
   (`wheelset.ts`), Luftfederbälge, Fahrmotoren im Triebdrehgestell (`bogie.ts`); Unterflurkästen mit
   Feldern und Griffen, Luftbehälter, Tritt unter der Führerstandstür (`underfloor.ts`).
   Wischer nach Hinweis des Nutzers neu auf U2 ausgemessen: drei statt zwei (zwei quer unten, einer auf
-  der Fahrerseite schräg nach oben geparkt), Arme länger, Blätter ≈ 0,54 m.
+  der Fahrerseite mit senkrecht stehendem Blatt am rechten Fensterrand, nach U4), Arme länger, Blätter ≈ 0,54 m.
 
 ## Als Nächstes
 
