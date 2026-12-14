@@ -1,5 +1,6 @@
 /** The driver's cab model, carried along with the lead car body. */
 import { Matrix4, Mesh, MeshStandardMaterial, type Object3D, Vector3 } from 'three';
+import { MOVING_WIPER_TURN } from '../sim/e235Front.ts';
 import { masterHandleAngle } from '../sim/e235MasterController.ts';
 import type { DriveSession } from '../sim/drive.ts';
 import type { StationData } from '../world/routeData.ts';
@@ -81,8 +82,7 @@ export function createCab(parent: Object3D, stations: readonly Pick<StationData,
         handle.rotation.x = angle;
       }
       screens?.update(d, s, dt);
-      // Up from its parked position lying towards −x: clockwise seen from the front.
-      if (wiperNode) wiperNode.rotation.z = -wiperAngle;
+      if (wiperNode) wiperNode.rotation.z = MOVING_WIPER_TURN * wiperAngle;
       m.makeBasis(l.fromArray(frame.left), u.fromArray(frame.up), f.fromArray(frame.forward));
       m.setPosition(...frame.origin);
       model.matrix.copy(m);

@@ -6,6 +6,7 @@
 import { Group, Matrix4, type Object3D, Vector3 } from 'three';
 import { CAR_LENGTH_M } from '../sim/e235.ts';
 import { type CarType, FORMATION } from '../sim/e235Formation.ts';
+import { MOVING_WIPER_TURN } from '../sim/e235Front.ts';
 import { type CarFrame, carFrame } from '../world/carBody.ts';
 import type { TrackPath } from '../world/trackPath.ts';
 import {
@@ -92,7 +93,7 @@ export function createTrainSet(parent: Object3D): TrainSet {
         obj.matrix.copy(m);
         obj.matrixWorldNeedsUpdate = true;
       });
-      if (wiper) wiper.rotation.z = -wiperAngle;
+      if (wiper) wiper.rotation.z = MOVING_WIPER_TURN * wiperAngle;
     },
   };
 }

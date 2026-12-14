@@ -102,11 +102,14 @@ export const WIPERS: Wiper[] = [
   { pivot: [0.907, 2.09], tip: [1.3, 2.72], blade: [[1.3, 2.6], [1.302, 3.12]] },
 ];
 /**
- * The wiper that moves in service (user, 14.12.2026, after seeing the
- * outside view: mostly only the lying one furthest left seen from the front,
- * not the middle one).
+ * The wiper that moves in service (user, 14.12.2026, after seeing the outside
+ * view: the one on the left seen from the cab, furthest right seen from the
+ * front, on the driver's side). It sweeps from its parked position along the
+ * windscreen edge towards the middle: counter-clockwise seen from the front
+ * (+1; −1 would be clockwise).
  */
-export const MOVING_WIPER_INDEX = 0;
+export const MOVING_WIPER_INDEX = 2;
+export const MOVING_WIPER_TURN: 1 | -1 = 1;
 /** Round cap on each wiper pivot. */
 export const WIPER_PIVOT_RADIUS_M = 0.02;
 
