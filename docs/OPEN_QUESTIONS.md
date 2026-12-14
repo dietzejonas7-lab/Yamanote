@@ -47,7 +47,7 @@ Im Code markiert mit `// PLACEHOLDER(<id>)`. Erledigte Einträge nach unten in �
 | ID | Was fehlt | Vorgesehener Platzhalter | Wie klären |
 |----|-----------|--------------------------|------------|
 | `led-matrix-res` | Pixelauflösung der Vollfarb-LED-Anzeigen vorn/hinten | 48 × 272 LEDs, quadratisches Raster (in den TF3-Bildern vom 14.12.2026 gezählt, ≈) | `src/sim/e235Led.ts` | Nahaufnahmen der echten Anzeige, Pixel zählen |
-| `flower-switch-speed` | Geschwindigkeit, ab der das Zugende auf die Monatsblume umschaltet; wann sie wieder zur Zielanzeige wechselt | Ab 20 km/h nach der Abfahrt, zurück im Stillstand | `src/sim/e235Led.ts` | Video/Beobachtung am Bahnsteig |
+| `flower-switch-speed` | Geschwindigkeit, ab der das Zugende auf die Monatsblume umschaltet; wann sie wieder zur Zielanzeige wechselt | Ab 20 km/h nach der Abfahrt, zurück im Stillstand – im Spiel aber abgeschaltet: Auf Wunsch des Nutzers (14.12.2026) zeigt das Zugende immer die Blume (`REAR_ALWAYS_FLOWER`). JR East nennt nur „ab einer bestimmten Geschwindigkeit nach der Abfahrt“ | `src/sim/e235Led.ts` | Video/Beobachtung am Bahnsteig |
 
 ## Zu prüfen (Angaben aus dem Projektkontext, markiert „prüfen“)
 
