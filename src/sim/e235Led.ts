@@ -27,6 +27,12 @@ export const FLOWER_FRAMES = 2;
  */
 export const FLOWER_ON_MS = 20 / 3.6;
 export const STANDING_MS = 0.05;
+/**
+ * User decision (14.12.2026): the rear end shows the flower all the time,
+ * also standing, although the real train shows the destination there
+ * until it is under way. false = switch by speed as on the real train.
+ */
+export const REAR_ALWAYS_FLOWER = true;
 
 /** The two destination pages, with their English lines (inner loop from Tokyo). */
 export const DESTINATION_PAGES = [
@@ -60,8 +66,8 @@ export function frontLed(t: number): LedContent {
 }
 
 /** Rear end at time t (s); month 1–12. */
-export function rearLed(st: RearLedState, t: number, month: number): LedContent {
-  if (!st.flowers) return destination(t);
+export function rearLed(st: RearLedState, t: number, month: number, always = REAR_ALWAYS_FLOWER): LedContent {
+  if (!st.flowers && !always) return destination(t);
   return { kind: 'flower', month, frame: Math.floor(t / FLOWER_FRAME_S) % FLOWER_FRAMES };
 }
 

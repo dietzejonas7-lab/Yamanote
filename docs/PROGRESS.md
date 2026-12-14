@@ -247,8 +247,8 @@ Calls und 65–78 k Dreiecke je Bild.
   Matrix als Canvas-Textur (4 px je LED, runde Punkte, unbeleuchtete Punkte, Leuchtschein per Blur;
   `src/train/ledMatrix.ts`), neu gezeichnet nur bei neuem Inhalt. Vorn und hinten im Stand: „山手線 /
   Yamanote Line“ und „上野・池袋方面 / For Ueno & Ikebukuro“ alle 3 s im Wechsel, weiße Schrift,
-  grüne Leiste aus U2 (`e235-led-layout`). Hinten ab 20 km/h (`flower-switch-speed`) bis zum
-  Stillstand die Novemberblätter: selbst gezeichnete Ginkgo- und Ahornblätter (`src/train/ledFlowers.ts`),
+  grüne Leiste aus U2 (`e235-led-layout`). Hinten auf Wunsch des Nutzers dauerhaft (auch im Stand,
+  anders als echt; `REAR_ALWAYS_FLOWER`, die Umschaltung ab 20 km/h ist noch da) die Novemberblätter: selbst gezeichnete Ginkgo- und Ahornblätter (`src/train/ledFlowers.ts`),
   zwei Bilder im 3-s-Takt (Blätter drehen und sinken etwas, `flower-animation`); alle Monate zeigen
   vorerst November (`flower-motifs`). Logik in `src/sim/e235Led.ts`. Außenansicht: Knopf „HECK“
   kreist um das Zugende. Tests/Werkzeuge: `?rear`, `?flowers`, `npm run shot -- --outside --rear
