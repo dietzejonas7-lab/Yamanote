@@ -64,13 +64,15 @@ Stand: 13.12.2026.
 | Größe | Wert | Status | Quelle |
 |-------|------|--------|--------|
 | Stromabnehmer | Einholmstromabnehmer PS33H (teils PS36A), einer je モハE235, ein Wagen im Zug hat zwei (einer als Reserve) | ✅ | W235 |
-| Lage auf dem Dach | an einem Wagenende | ≈ | Foto C2 |
+| Wagenreihung 0er (Wagen 11 → 1) | クハE235 · サハE235 (500/4600) · モハE235 · モハE234 · サハE234 · モハE235 (zwei Stromabnehmer, einer Reserve) · モハE234 · サハE235 · モハE235 · モハE234 · クハE234; 6M5T; Innenring fährt in Richtung Wagen 11 | ✅ | W235 (Formationstabelle, gelesen 14.12.2026) |
+| Lage auf dem Dach | an einem Wagenende (C2); nach dem Mod über dem Drehgestell am Ende zum Steuerwagen hin | ≈ `e235-roof-equipment` | Foto C2, TF3 |
 | Klimagerät | AU737, eines je Wagen, auf dem Dach | ✅ (Maße ❓) | W235 |
-| Lage des Klimageräts | etwa in Wagenmitte | ≈ | Fotos C2, C4 |
+| Lage des Klimageräts | etwa in Wagenmitte (C2, C4); Mod: Mittelwagen ≈ 0,8 m aus der Mitte vom Steuerwagen weg, Haube zum Steuerwagen | ≈ | Fotos C2, C4, TF3 |
 | Klimagerät nach dem Mod | ≈ 3,3 × 2,2 m, oben 4,05 m; Steuerwagen: Mitte ≈ 10,5 m hinter der Front (C2 hatte ≈ 5,06 m Länge ergeben) | ≈ `e235-roof-equipment` | TF3 |
 | Form des Klimageräts | runder Querschnitt; beide Enden gerundet mit vier Rippen; zum Führerstand glatte Haube; zum Wagenende Lüfterteil mit rundem Lüftergitter und Gitterfeldern auf den runden Seiten; niedrige Seitenwand mit Schlitzen | ≈ `e235-roof-equipment` | TF3 |
 | Antennen auf dem Steuerwagen | Kegelmasten auf Fußplatten (x = 0,875 / 0,19 / 0 m; 1,23 / 4,33 / 15,9 m hinter der Front), Kuppel x = −0,44 m (TF3); U2 zeigt vorn Mast x = 0,41 m und Stab x = −0,55 m | ≈ `e235-roof-equipment` | TF3, U2 |
-| Dachblech | Längsrippen (≈ 0,055 m Teilung), außen glatte Streifen | ≈ `e235-roof-ribs` | TF3 |
+| Dachblech | Längsrippen (≈ 0,055 m Teilung), außen erhöhte glatte Streifen | ≈ `e235-roof-ribs` | TF3 |
+| Stromabnehmer-Umgebung | zwei Platten längs mit je zwei Isolatoren, X-Grundrahmen, Überspannungsableiter, zwei flache Kabelstränge zum nahen Wagenende | ≈ `e235-roof-equipment` | TF3 |
 
 ## Drehgestelle
 

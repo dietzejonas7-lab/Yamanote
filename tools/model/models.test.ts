@@ -61,6 +61,15 @@ describe('generated models', () => {
     expect(green.color.getHex()).toBe(LINE_GREEN);
   });
 
+  it('round-trips the trailer: full body length, no pantograph', async () => {
+    const scene = await parseGlb('public/models/e235-saha.glb');
+    const body = boxOf(scene, 'body', 'roof');
+    expect(body.max.z - body.min.z).toBeCloseTo(BODY_LENGTH_M, 4);
+    expect(body.max.y).toBeCloseTo(ROOF_TOP_M, 4);
+    expect(boxOf(scene, 'equipment').max.y).toBeCloseTo(AC_TOP_M, 2);
+    expect(scene.getObjectByName('pantograph')).toBeUndefined();
+  });
+
   it('round-trips the cab car: rear end, front face, no pantograph', async () => {
     const scene = await parseGlb('public/models/e235-kuha.glb');
     const body = boxOf(scene, 'body', 'roof');

@@ -33,3 +33,16 @@ export function cylinderY(r: number, y0: number, y1: number, x: number, z: numbe
   g.translate(x, (y0 + y1) / 2, z);
   return g;
 }
+
+/** Round rod (or cone, r0 at a, r1 at b) from point a to point b. */
+export function rod(a: [number, number, number], b: [number, number, number], r0: number, r1 = r0, segments = 10): BufferGeometry {
+  const va = new Vector3(...a);
+  const vb = new Vector3(...b);
+  const g = new CylinderGeometry(r1, r0, va.distanceTo(vb), segments);
+  // Cylinder axis is +y; turn it onto a → b.
+  g.applyMatrix4(new Matrix4().makeRotationX(Math.PI / 2));
+  const m = new Matrix4().lookAt(vb, va, new Vector3(0, 1, 0));
+  m.setPosition(va.clone().add(vb).multiplyScalar(0.5));
+  g.applyMatrix4(m);
+  return g;
+}

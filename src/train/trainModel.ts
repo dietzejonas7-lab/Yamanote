@@ -4,7 +4,9 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 /** クハE235, cab car leading the inner loop (cab at +z). */
 export const E235_CAB_CAR_MODEL = 'e235-kuha.glb';
-/** モハE235, motor car with a lowered pantograph. */
+/** サハE235, trailer behind the cab car (car 10), no pantograph. */
+export const E235_TRAILER_MODEL = 'e235-saha.glb';
+/** モハE235, motor car with a lowered pantograph (car 9). */
 export const E235_MOTOR_CAR_MODEL = 'e235-moha.glb';
 
 /**

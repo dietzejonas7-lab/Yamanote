@@ -36,6 +36,10 @@ export const ROOF_FILLET_M = 0.15;
 export const ROOF_RIB_PITCH_M = 0.055;
 export const ROOF_RIB_HALF_SPAN_M = 1.05;
 export const ROOF_RIB_HEIGHT_M = 0.005;
+// PLACEHOLDER(e235-roof-ribs): raised flat strips along both roof edges, just
+// outside the ribs (TF3 mod, top view of car 2: |x| ≈ 1.03–1.28 m, ending
+// ≈ 0.3 m before the car ends); thickness estimated.
+export const ROOF_EDGE_STRIP_M = { x: [1.07, 1.32] as const, inset: 0.35, thickness: 0.015 };
 
 /**
  * Lower body narrowing (裾絞り, as on all widened JR East bodies): how far

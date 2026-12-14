@@ -22,8 +22,12 @@ export const WHEEL_WIDTH_M = 0.125;
 export const AC_LENGTH_M = 3.3;
 export const AC_WIDTH_M = 2.2;
 export const AC_TOP_M = 4.05;
-/** Centre of the unit on the cab car (z, model axes; mod ≈); other cars: centred. */
+/**
+ * Centre of the unit (z, model axes; mod ≈): cab car, and the middle cars
+ * (mod side views of cars 2 and 3: ≈ 0.8 m off the car centre, away from the cab).
+ */
 export const AC_CAB_CAR_Z_M = -0.71;
+export const AC_MIDDLE_CAR_Z_M = -0.8;
 // PLACEHOLDER(e235-roof-equipment): shape after the TF3 mod: ribbed sloping
 // ends at both ends; one rounded cross-section (low side wall, rounded top
 // edges, flat top); towards the cab (+z) a smooth cover, towards the car end
@@ -71,12 +75,27 @@ export const ANTENNA_DOME_M: readonly [number, number] = [0.075, 0.05];
 
 /** Height of the lowered pantograph PS33H (Wikipedia ja E235系: 3950 mm). */
 export const PANTOGRAPH_LOWERED_M = 3.95;
-// PLACEHOLDER(e235-roof-equipment): pantograph above the bogie centre at the
-// end of the モハE235 towards car 1; collector head width.
+// PLACEHOLDER(e235-roof-equipment): pantograph after the TF3 mod (user
+// decision 14.12.2026): above the bogie centre at the end of the モハE235
+// towards the cab car (+z, mod car 3; Wikipedia does not say which end);
+// collector head width; base frame on four insulators standing on two slabs
+// along the car; arm lengths in the mod's ratio; surge arrester beside it.
 export const PANTOGRAPH_HEAD_WIDTH_M = 1.7;
-/** Base frame height above the roof crown (on insulators), lateral place of the roof cable. */
+/** Base frame height above the roof crown (on insulators). */
 export const PANTOGRAPH_BASE_M = 0.16;
-export const PANTOGRAPH_CABLE_X_M = 0.9;
+/** Insulators at ±x, ±z around the pantograph centre. */
+export const PANTOGRAPH_INSULATOR_X_M = 0.5;
+export const PANTOGRAPH_INSULATOR_Z_M = 0.55;
+/** Slabs under the insulators: width, half length. */
+export const PANTOGRAPH_SLAB_M: readonly [number, number] = [0.32, 0.8];
+/** Lower and upper arm (hinge → knee → head). */
+export const PANTOGRAPH_ARMS_M: readonly [number, number] = [1.0, 1.38];
+/** Surge arrester: radius, height, place (x, z from the pantograph centre towards the car end). */
+export const ARRESTER_M: readonly [number, number] = [0.085, 0.22];
+export const ARRESTER_AT_M: readonly [number, number] = [0.48, 1.0];
+/** Flat cable runs on the roof: width; lateral place of the two runs. */
+export const ROOF_CABLE_WIDTH_M = 0.07;
+export const ROOF_CABLE_X_M: readonly [number, number] = [-0.75, 0.78];
 
 // PLACEHOLDER(e235-underfloor): boxes under the floor (type, size, place
 // per car unknown) and the gangway bellows.

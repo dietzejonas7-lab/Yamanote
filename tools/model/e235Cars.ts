@@ -7,7 +7,7 @@ import { BODY_END_GAP_M, BODY_LENGTH_CAB_CAR_M } from '../../src/sim/e235Body.ts
 import { BOGIE_CENTRE_DISTANCE_M, CAR_LENGTH_M } from '../../src/sim/e235.ts';
 import { CAB_SIDE_WINDOW, CREW_DOOR, CREW_DOOR_WINDOW, WINDOW_CORNER_M, cabCarSide, middleCarSide, type Opening, type SideLayout } from '../../src/sim/e235Side.ts';
 import { MASK_DEPTH_M } from '../../src/sim/e235Front.ts';
-import { AC_CAB_CAR_Z_M } from '../../src/sim/e235Equipment.ts';
+import { AC_CAB_CAR_Z_M, AC_MIDDLE_CAR_Z_M } from '../../src/sim/e235Equipment.ts';
 import type { Group } from 'three';
 import { addEnd, addRoof, openingOutline } from './body.ts';
 import { addSides, type SideOpenings } from './sideWall.ts';
@@ -17,7 +17,8 @@ import { Parts } from './parts.ts';
 import { bodySection, type BodySection } from './profile.ts';
 import { addAirConditioner } from './airConditioner.ts';
 import { addCabRoofAntennas } from './antennas.ts';
-import { addPantograph, addRoofCable } from './roof.ts';
+import { addPantograph } from './pantograph.ts';
+import { addPantographRoof, addRoofEdgeStrips } from './roof.ts';
 import { MOTOR_CAR_BOXES, MOTOR_CAR_TANK, TRAILER_BOXES, TRAILER_TANK, addCoupler, addCrewSteps, addUnderfloor } from './underfloor.ts';
 
 const REAR_END_Z = -CAR_LENGTH_M / 2 + BODY_END_GAP_M;
@@ -39,24 +40,44 @@ function runningGear(parts: Parts, s: BodySection, motor: boolean, acZ: number):
   addAirConditioner(parts, s, acZ);
 }
 
+/** Body shell of a middle car from REAR_END_Z to its front end, which it returns. */
+function middleCarBody(parts: Parts, s: BodySection): number {
+  const zFront = -REAR_END_Z;
+  addRoof(parts, s, REAR_END_Z, zFront);
+  addRoofEdgeStrips(parts, s, REAR_END_Z, zFront);
+  addSides(parts, s, REAR_END_Z, zFront, openings(middleCarSide(), REAR_END_Z));
+  addEnd(parts, s, REAR_END_Z, -1);
+  addEnd(parts, s, zFront, 1);
+  addCoupler(parts, REAR_END_Z, -CAR_LENGTH_M / 2);
+  addCoupler(parts, zFront, CAR_LENGTH_M / 2);
+  return zFront;
+}
+
 /**
- * モハE235: motor car with the pantograph at its end towards car 1 (−z)
- * (Wikipedia ja E235系, formation table).
+ * モハE235 (car 9, behind car 10): motor car with the pantograph over the
+ * bogie at its end towards the cab car (+z), as in the TF3 mod (car 3).
  */
 export function buildMotorCarWithPantograph(): Group {
   const parts = new Parts();
   const s = bodySection();
-  const zFront = -REAR_END_Z;
-  addRoof(parts, s, REAR_END_Z, zFront);
-  addSides(parts, s, REAR_END_Z, zFront, openings(middleCarSide(), REAR_END_Z));
-  addEnd(parts, s, REAR_END_Z, -1);
-  addEnd(parts, s, zFront, 1);
-  runningGear(parts, s, true, 0);
-  addPantograph(parts, s, -BOGIE_Z, 1);
-  addRoofCable(parts, s, -BOGIE_Z, REAR_END_Z);
-  addCoupler(parts, REAR_END_Z, -CAR_LENGTH_M / 2);
-  addCoupler(parts, zFront, CAR_LENGTH_M / 2);
+  const zFront = middleCarBody(parts, s);
+  runningGear(parts, s, true, AC_MIDDLE_CAR_Z_M);
+  addPantograph(parts, s, BOGIE_Z, 1);
+  addPantographRoof(parts, s, BOGIE_Z, zFront);
   return parts.build('E235-moha-E235');
+}
+
+/**
+ * サハE235 (car 10, behind the cab car): trailer without pantograph (TF3 mod
+ * car 2). PLACEHOLDER(e235-car10-door): the real car 10 has its door towards
+ * car 11 moved inwards (≈ 690 mm); not yet in the side layout.
+ */
+export function buildTrailerCar(): Group {
+  const parts = new Parts();
+  const s = bodySection();
+  middleCarBody(parts, s);
+  runningGear(parts, s, false, AC_MIDDLE_CAR_Z_M);
+  return parts.build('E235-saha-E235');
 }
 
 /** クハE235: cab car leading the inner loop (car 11), cab at +z. */
@@ -73,6 +94,7 @@ export function buildCabCar(): Group {
     window: openingOutline(fromFront(CREW_DOOR_WINDOW), (z) => z, 0.04),
   };
   addRoof(parts, s, REAR_END_Z, zCorner);
+  addRoofEdgeStrips(parts, s, REAR_END_Z, zCorner);
   addSides(parts, s, REAR_END_Z, zCorner, side);
   addEnd(parts, s, REAR_END_Z, -1);
   addFront(parts, s, zCorner, zFace);
