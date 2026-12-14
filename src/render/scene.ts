@@ -1,7 +1,7 @@
-import { Color, DirectionalLight, Fog, HemisphereLight, PerspectiveCamera, Scene } from 'three';
+import { Color, DirectionalLight, Fog, HemisphereLight, type Mesh, type Object3D, PerspectiveCamera, Scene } from 'three';
 import { cabVerticalFov } from './cameraFov.ts';
 
-// Overcast-daylight look for the scaffold; real sky/time-of-day comes in phase 6.
+// Overcast-daylight look for the model viewer; the game uses src/render/daylight.ts.
 const SKY_COLOR = 0xb9c4cc;
 const GROUND_BOUNCE_COLOR = 0x5a5850;
 const FOG_NEAR_M = 80;
@@ -28,4 +28,13 @@ export function createCabCamera(): PerspectiveCamera {
 export function updateCabFov(camera: PerspectiveCamera): void {
   camera.fov = cabVerticalFov(camera.aspect);
   camera.updateProjectionMatrix();
+}
+
+/** Lets every mesh below `root` cast and receive the sun's shadow. */
+export function enableShadows(root: Object3D, cast = true): void {
+  root.traverse((o) => {
+    if (!(o as Mesh).isMesh) return;
+    o.castShadow = cast;
+    o.receiveShadow = true;
+  });
 }

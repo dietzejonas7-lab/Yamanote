@@ -9,6 +9,7 @@ import { type CarType, FORMATION } from '../sim/e235Formation.ts';
 import { type CarFrame, carFrame } from '../world/carBody.ts';
 import type { TrackPath } from '../world/trackPath.ts';
 import { findWipers } from './cab.ts';
+import { enableShadows } from '../render/scene.ts';
 import { type EndDisplay, createEndDisplay, lightEnd } from './ledDisplay.ts';
 import type { LedContent } from '../sim/e235Led.ts';
 import {
@@ -84,6 +85,7 @@ export function createTrainSet(parent: Object3D): TrainSet {
       obj.addLevel(loaded.get(file)!.clone(true), 0);
       obj.addLevel(loaded.get(farModel(file))!.clone(true), LOD_FAR_M, LOD_HYSTERESIS);
       obj.name = `car${car.number}`;
+      enableShadows(obj);
       obj.matrixAutoUpdate = false;
       cars.push({ obj, turned: TURNED_CARS.has(car.number) });
       root.add(obj);

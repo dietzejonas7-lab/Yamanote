@@ -1,4 +1,4 @@
-import { NeutralToneMapping, PerspectiveCamera, WebGLRenderer } from 'three';
+import { NeutralToneMapping, PCFShadowMap, PerspectiveCamera, WebGLRenderer } from 'three';
 
 /** Upper bound for devicePixelRatio (target device renders at up to 2x). */
 export const MAX_PIXEL_RATIO = 2;
@@ -20,6 +20,9 @@ export function createRenderer(container: HTMLElement): RendererHandle {
     powerPreference: 'high-performance',
   });
   renderer.toneMapping = NeutralToneMapping;
+  // Only the sun casts shadows, and only objects that ask for it (src/render/daylight.ts).
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = PCFShadowMap;
   renderer.setPixelRatio(clampPixelRatio(window.devicePixelRatio));
   container.appendChild(renderer.domElement);
 

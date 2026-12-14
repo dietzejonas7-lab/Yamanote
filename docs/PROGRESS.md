@@ -253,6 +253,14 @@ Calls und 65–78 k Dreiecke je Bild.
   vorerst November (`flower-motifs`). Logik in `src/sim/e235Led.ts`. Außenansicht: Knopf „HECK“
   kreist um das Zugende. Tests/Werkzeuge: `?rear`, `?flowers`, `npm run shot -- --outside --rear
   --flowers <s>`, im Screenshot-Modus `window.__yamanoteLed` (Canvas beider Anzeigen).
+- Tageslicht (14.12.2026, `src/render/daylight.ts`): echter Sonnenstand über Tokyo (NOAA-Formeln,
+  `src/geo/sun.ts`, getestet) für das Gerätedatum um 11:00 JST (PLACEHOLDER `time-of-day`, bis Phase 6),
+  Sonne mit Schatten (2048er-Schattenkarte, 140 × 140 m um den Blickpunkt, auf Texel gerastet), Himmels-
+  und Bodenlicht, Himmelskuppel mit Verlauf Dunst → Blau und Sonnenschein (`src/render/sky.ts`),
+  exponentieller Dunst (≈ 15 % bei 300 m, ≈ 95 % am Ende der gestreamten Welt). Zug, Gleisabschnitte,
+  Bahnsteige werfen und empfangen Schatten, der Boden empfängt; der Führerstand bleibt ohne Schatten.
+  Boden heller. Kosten headless: außen 101 Draw Calls/185 k Dreiecke (vorher 59/130 k), Führerstand 65/103 k.
+  Der Modellbetrachter behält sein altes Licht (`createScene`).
 
 ## Als Nächstes
 
@@ -273,14 +281,14 @@ Calls und 65–78 k Dreiecke je Bild.
 - Monatsblumen (Schritt 8): November ist fertig; die übrigen elf Monate selbst zeichnen (Nutzer
   wollte erst nur die Blätter). Bilder von Mod-Texturen nur für allgemeine Fakten, nichts übernehmen.
   Monat in den Einstellungen überschreibbar machen.
-- Licht der Spielszene (`src/render/scene.ts`) ist für three r155+ zu dunkel (Intensitäten ohne π) –
-  spätestens mit dem Zug im Spiel anpassen.
 - Phase 2, Schritt 5b ohne Fotos möglich: übrige Wagentypen, LOD (Wagen jetzt 15–18 k Dreiecke, für 11 Wagen nötig), ganzer Zug auf dem Gleis +
   Außenkamera (Schritt 6).
 - Führerstand Schritt 4 ist fertig. Offen als Vorschläge: Umschauen im Führerstand (Blick aufs Pult,
   damit der 3D-Fahrschalter sichtbar wird), Sonnenblende (Nutzer: vorerst nicht). Hilfreich: Fotos/Videos
   mit lesbaren Pultbildschirmen, Fahrschalter von der Seite, Wischer bei Regen.
-- Als Nächstes laut Plan: übrige Monatsblumen (8). Wagen sind für den Nutzer „erstmal“ in Ordnung
+- Phase 3 (Bahnhöfe) braucht Bilder: Nutzer hat keine eigenen Fotos vom Bahnhof; Bildschirmfotos aus
+  YouTube-Videos, Google Maps/Street View oder der Mod gehen (nur ansehen und ausmessen).
+- Als Nächstes laut Plan: übrige Monatsblumen (8, Nutzer: vorerst nicht nötig). Wagen sind für den Nutzer „erstmal“ in Ordnung
   (eigene Modelle モハE234/サハE234/Wagen 6 später). Layout der Zielanzeige mit einem Bild der echten
   Front prüfen (`e235-led-layout`).
 
