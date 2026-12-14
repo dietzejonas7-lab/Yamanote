@@ -1,6 +1,7 @@
 /** Streams track chunks around the camera position s. */
 import type { Group, Object3D } from 'three';
 import { chunkBounds, chunkCount, wantedChunks } from './chunkRange.ts';
+import { enableShadows } from '../render/scene.ts';
 import { buildTrackChunk, createTrackMaterials, disposeChunk } from './trackChunk.ts';
 import type { TrackPath } from './trackPath.ts';
 
@@ -32,6 +33,7 @@ export function createChunkManager(parent: Object3D, path: TrackPath): ChunkMana
         const { s0, s1 } = chunkBounds(i, path.length);
         const group = buildTrackChunk(path, s0, s1, mats);
         group.name = `chunk-${i}`;
+        enableShadows(group);
         parent.add(group);
         loaded.set(i, group);
         built++;

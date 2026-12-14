@@ -1,7 +1,9 @@
 import './ui/base.css';
+import { Scene, Vector3 } from 'three';
 import { parseParams } from './params.ts';
 import { createRenderer } from './render/renderer.ts';
-import { createCabCamera, createScene, updateCabFov } from './render/scene.ts';
+import { createCabCamera, enableShadows, updateCabFov } from './render/scene.ts';
+import { addDaylight } from './render/daylight.ts';
 import { createDriveSession, restartDrive, setAutopilot, setLever, stepDrive } from './sim/drive.ts';
 import { createFixedStepper } from './sim/fixedStep.ts';
 import { startAutoUpdate } from './ui/autoUpdate.ts';
@@ -41,6 +43,8 @@ const TELEPORT_M = 100;
  * console stays in view in landscape too.
  */
 const VIEW_PITCH_DOWN = Math.tan((6 * Math.PI) / 180);
+/** Cab view: the shadowed area is centred this far ahead of the eye (rendering choice). */
+const SHADOW_AHEAD_M = 45;
 
 function byId(id: string): HTMLElement {
   const el = document.getElementById(id);
@@ -58,12 +62,17 @@ async function main(): Promise<void> {
 
   const container = byId('app');
   const { renderer, resize } = createRenderer(container);
-  const scene = createScene();
+  const scene = new Scene();
+  const daylight = addDaylight(scene);
   const camera = createCabCamera();
   const mid = path.sample(route.length / 2);
-  scene.add(createGround(mid.x, mid.z));
+  const ground = createGround(mid.x, mid.z);
+  enableShadows(ground, false);
+  scene.add(ground);
   const chunks = createChunkManager(scene, path);
-  scene.add(createPlatforms(route, path, stops));
+  const platforms = createPlatforms(route, path, stops);
+  enableShadows(platforms);
+  scene.add(platforms);
   const cab = createCab(scene, route.stations);
   const train = createTrainSet(scene);
   let outside = params.outside;
@@ -128,6 +137,7 @@ async function main(): Promise<void> {
   void Promise.all([cab.ready, train.ready]).then(() => (modelsReady = true));
   const camPos: [number, number, number] = [0, 0, 0];
   const camTarget: [number, number, number] = [0, 0, 0];
+  const focus = new Vector3();
   let lastS = sCurr;
   let last = performance.now();
   let framesRendered = 0;
@@ -158,6 +168,9 @@ async function main(): Promise<void> {
       const [fx, fy, fz] = eye.body.forward;
       camera.lookAt(eye.x + fx, eye.y + fy - VIEW_PITCH_DOWN, eye.z + fz);
     }
+    if (outside) focus.set(...camTarget);
+    else focus.set(eye.x + eye.body.forward[0] * SHADOW_AHEAD_M, eye.y, eye.z + eye.body.forward[2] * SHADOW_AHEAD_M);
+    daylight.update(camera.position, focus);
     renderer.render(scene, camera);
 
     driverHud.update(drive, s);
