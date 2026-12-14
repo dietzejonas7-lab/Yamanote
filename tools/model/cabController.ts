@@ -42,17 +42,17 @@ export function addMasterControllerPlate(parts: Parts, f: CabFrame): void {
   const y = SURF + 0.004;
   const marks: [MaterialName, string, number][] = [];
   for (let n = EB_NOTCH; n <= MAX_POWER_NOTCH; n++) {
-    const kind: [MaterialName, string] = n === EB_NOTCH ? ['red', 'cabRed'] : n === 0 ? ['green', 'mcGreen'] : ['lamp', 'cabLamps'];
+    const kind: [MaterialName, string] = n === EB_NOTCH ? ['red', 'cabRed'] : n === 0 ? ['green', 'mcGreen'] : ['cabMark', 'cabLamps'];
     marks.push([...kind, scaleMarkD(n)]);
   }
   for (const [m, mesh, d] of marks) {
     parts.add(m, planeY(y, 1, rect(MC_SCALE_X_M - 0.018, z(d - 0.0025), MC_SCALE_X_M + 0.018, z(d + 0.0025))), mesh);
   }
   const rx = MC_SCALE_X_M - 0.026;
-  parts.add('lamp', planeY(y, 1, rect(rx - 0.002, z(scaleMarkD(EB_NOTCH)), rx + 0.002, z(scaleMarkD(MAX_POWER_NOTCH)))), 'cabLamps');
+  parts.add('cabMark', planeY(y, 1, rect(rx - 0.002, z(scaleMarkD(EB_NOTCH)), rx + 0.002, z(scaleMarkD(MAX_POWER_NOTCH)))), 'cabLamps');
   // Lit ring near the driver's corner of the plate (mod; purpose not known).
   const ring = circle(1.29, z(0.6), 0.02, 20);
-  parts.add('lamp', planeY(y, 1, ring, [circle(1.29, z(0.6), 0.015, 20)]), 'cabLamps');
+  parts.add('cabMark', planeY(y, 1, ring, [circle(1.29, z(0.6), 0.015, 20)]), 'cabLamps');
 }
 
 /**
