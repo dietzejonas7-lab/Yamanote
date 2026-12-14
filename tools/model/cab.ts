@@ -4,9 +4,11 @@
  * places it with the same pose as the car body.
  */
 import type { Group } from 'three';
-import { addCabFurniture } from './cabDesk.ts';
+import { addCabCabinet } from './cabCabinet.ts';
+import { addCabDesk } from './cabDesk.ts';
 import { addCabFittings } from './cabFittings.ts';
 import { addCabRoom, cabFrame } from './cabRoom.ts';
+import { addCabSeat } from './cabSeat.ts';
 import { CAB_CAR_FACE_Z } from './e235Cars.ts';
 import { Parts } from './parts.ts';
 
@@ -14,7 +16,9 @@ export function buildCab(): Group {
   const parts = new Parts();
   const f = cabFrame(CAB_CAR_FACE_Z);
   addCabRoom(parts, f);
-  addCabFurniture(parts, f);
+  addCabDesk(parts, f);
+  addCabCabinet(parts, f);
+  addCabSeat(parts, f);
   addCabFittings(parts, f);
   return parts.build('E235-cab');
 }

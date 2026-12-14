@@ -1,145 +1,144 @@
 /**
- * Furniture of the driver's cab: desk across the cab with its black
- * instrument console, the raised platform and the driver's seat. Shapes
- * after photos of the real cab, sizes in src/sim/e235Cab.ts. Screens are
- * dark surfaces for now; levers and live displays come in the next step.
+ * Driver's desk after the TF3 mod: grey desk with knee space, black
+ * instrument housing with its face items, master-controller plate, dark lip
+ * with the ATS tab, switch block towards the cabinets. Sizes in
+ * src/sim/e235Cab.ts. Screens are dark surfaces for now; levers and live
+ * displays come in the next step.
  */
 import type { BufferGeometry } from 'three';
 import {
   CAB_FLOOR_M as F,
-  CONSOLE_ITEMS,
   DASHBOARD_M as DASH,
-  DESK_LIP_M,
+  DESK_LIP_M as LIP,
   DESK_SURFACE_M as SURF,
   DESK_X_M,
-  DRIVER_PLATFORM_M,
-  KNEE_X_M,
-  PLATFORM_X_M,
-  PLATFORM_Z_M,
-  SCREEN_HOOD_FROM_FRONT_M,
-  SCREEN_HOOD_M as HOOD,
-  SCREEN_TILT_DEG,
-  SEAT_AT_M,
-  SEAT_BACK_M,
-  SEAT_HEIGHT_M,
-  SEAT_SIZE_M,
-  type ConsoleItemKind,
+  FACE_ITEMS,
+  HOUSING_TILT_DEG,
+  HOUSING_TOP_D_M,
+  HOUSING_TOP_M as HT,
+  HOUSING_X_M,
+  SWITCH_BLOCK_TOP_M,
+  SWITCH_BLOCK_X_M,
 } from '../../src/sim/e235Cab.ts';
 import { cap, roundedRect } from './loft.ts';
 import type { MaterialName } from './materials.ts';
 import type { Parts } from './parts.ts';
 import type { Pt } from './profile.ts';
-import { beam, boxFromTo, cylinderY } from './shapes.ts';
-import { planeX, planeY, planeZ, prismX, rect } from './cabShapes.ts';
+import { boxFromTo } from './shapes.ts';
+import { circle, planeY, planeZ, prismX, rect } from './cabShapes.ts';
 import type { CabFrame } from './cabRoom.ts';
 
-const TILT = (SCREEN_TILT_DEG * Math.PI) / 180;
-// PLACEHOLDER(e235-cab): knee space, plate and grille sizes below.
-const KNEE_FROM_FRONT_M = 0.55;
-const UNDERSIDE_M = SURF - 0.08;
+const TILT = (HOUSING_TILT_DEG * Math.PI) / 180;
+// PLACEHOLDER(e235-cab): knee space, lip, plates and buttons below (mod, ≈).
+const KNEE_D_M = 0.45;
+const UNDERSIDE_M = SURF - 0.1;
+/** Under the desk, next to the switch block: a column with devices on its back (mod). */
+const DEVICE_COLUMN_X_M: readonly [number, number] = [0.36, 0.56];
 
-const ITEM_MATERIAL: Record<ConsoleItemKind, [MaterialName, string]> = {
-  screen: ['screen', 'cabScreens'],
-  panel: ['interiorDark', 'cabDark'],
-  switches: ['interior', 'cabWalls'],
-};
-
-/** Rectangle on the inclined console face, `along` metres down from the hood edge. */
-function onFace(f: CabFrame, x: number, along: number, w: number, h: number, lift: number): BufferGeometry {
-  const g = cap(roundedRect(0, 0, w, h, 0.012), 0, 1);
+/** Outline in (u, v) on the housing face, `along` metres down from its top edge, centred on x. */
+function onFace(f: CabFrame, pts: Pt[], x: number, along: number, lift: number): BufferGeometry {
+  const g = cap(pts, 0, 1);
   // Drawn facing +z, tipped back onto the face (normal up and towards the driver).
   g.rotateX(-(Math.PI / 2 + TILT));
-  const d = SCREEN_HOOD_FROM_FRONT_M + along * Math.cos(TILT);
-  return g.translate(x, HOOD - along * Math.sin(TILT) + lift * Math.cos(TILT), f.zFront - d - lift * Math.sin(TILT));
+  const d = HOUSING_TOP_D_M[1] + along * Math.cos(TILT);
+  return g.translate(x, HT - along * Math.sin(TILT) + lift * Math.cos(TILT), f.zFront - d - lift * Math.sin(TILT));
 }
 
-/** Desk across the cab: grey body with knee space, black console, items on its face. */
-function desk(parts: Parts, f: CabFrame): void {
+function body(parts: Parts, f: CabFrame): void {
   const z = (d: number) => f.zFront - d;
   const [x0, x1] = DESK_X_M;
-  const [k0, k1] = KNEE_X_M;
   const top: Pt[] = [
     [z(0), F],
     [z(0), DASH],
-    [z(0.4), DASH],
-    [z(0.4), SURF],
-    [z(DESK_LIP_M), SURF],
+    [z(0.25), DASH],
+    [z(0.25), SURF],
+    [z(LIP), SURF],
   ];
-  const full: Pt[] = [...top, [z(DESK_LIP_M), F]];
-  const knee: Pt[] = [...top, [z(DESK_LIP_M), UNDERSIDE_M], [z(KNEE_FROM_FRONT_M), UNDERSIDE_M], [z(KNEE_FROM_FRONT_M), F]];
-  parts.add('interiorDark', [...prismX(full, x0, k0), ...prismX(knee, k0, k1), ...prismX(full, k1, x1)], 'cabDark');
-  // Dark back of the knee space.
-  parts.add('black', planeZ(z(KNEE_FROM_FRONT_M) - 0.003, -1, rect(k0, F, k1, UNDERSIDE_M)), 'cabBlack');
+  const full: Pt[] = [...top, [z(LIP), F]];
+  const knee: Pt[] = [...top, [z(LIP), UNDERSIDE_M], [z(KNEE_D_M), UNDERSIDE_M], [z(KNEE_D_M), F]];
+  const [c0, c1] = DEVICE_COLUMN_X_M;
+  parts.add('desk', [...prismX(full, x0, c1), ...prismX(knee, c1, x1)], 'cabDesk');
+  parts.add('black', planeZ(z(KNEE_D_M) - 0.003, -1, rect(c1, F, x1, UNDERSIDE_M)), 'cabBlack');
+  // Devices on the back of the column under the desk (mod: handset and a small panel).
+  const zc = z(LIP) - 0.003;
+  parts.add('interiorDark', planeZ(zc, -1, rect(c0 + 0.03, 1.62, c1 - 0.03, 1.95)), 'cabDark');
+  parts.add('black', boxFromTo(c0 + 0.12, 1.66, zc - 0.05, c1 - 0.03, 1.9, zc), 'cabBlack');
+  // Dark lip along the front edge, sloping back, with the ATS tab and its red button.
+  const lip: Pt[] = [
+    [z(LIP), SURF + 0.005],
+    [z(LIP + 0.05), SURF - 0.025],
+    [z(LIP + 0.05), SURF - 0.1],
+    [z(LIP), SURF - 0.1],
+  ];
+  parts.add('interiorDark', prismX(lip, x0, x1), 'cabDark');
+  parts.add('interiorDark', boxFromTo(0.86, SURF - 0.17, z(LIP + 0.08), 1.1, SURF - 0.06, z(LIP)), 'cabDark');
+  parts.add('red', planeZ(z(LIP + 0.08) - 0.002, -1, circle(1.03, SURF - 0.115, 0.018, 12)), 'cabRed');
+  parts.add('equipment', planeZ(z(LIP + 0.05) - 0.002, -1, circle(0.62, SURF - 0.06, 0.022, 12)), 'cabEquipment');
+  // On the work surface: master-controller plate on the left, a handle bar in the middle.
+  parts.add('black', planeY(SURF + 0.002, 1, rect(1.07, z(0.77), 1.34, z(0.56))), 'cabBlack');
+  parts.add('black', boxFromTo(0.56, SURF, z(0.6), 0.76, SURF + 0.03, z(0.57)), 'cabBlack');
+}
 
-  const panelFoot = SCREEN_HOOD_FROM_FRONT_M + (HOOD - SURF) / Math.tan(TILT);
-  const console: Pt[] = [
-    [z(0.38), DASH],
-    [z(SCREEN_HOOD_FROM_FRONT_M - 0.04), HOOD],
-    [z(SCREEN_HOOD_FROM_FRONT_M), HOOD],
-    [z(panelFoot), SURF],
-    [z(0.38), SURF],
+function housing(parts: Parts, f: CabFrame): void {
+  const z = (d: number) => f.zFront - d;
+  const [t0, t1] = HOUSING_TOP_D_M;
+  const foot = t1 + (HT - SURF) / Math.tan(TILT);
+  const profile: Pt[] = [
+    [z(0.2), DASH],
+    [z(t0), HT],
+    [z(t1), HT],
+    [z(foot), SURF],
+    [z(0.2), SURF],
   ];
-  parts.add('black', prismX(console, x0, x1), 'cabBlack');
-  parts.add('black', planeY(DASH + 0.002, 1, rect(x0, z(0.38), x1, z(0))), 'cabBlack');
-  for (const item of CONSOLE_ITEMS) {
-    const [material, mesh] = ITEM_MATERIAL[item.kind];
-    parts.add(material, onFace(f, item.x, 0.04 + item.h / 2, item.w, item.h, 0.003), mesh);
-  }
-  // On the work surface: master-controller plate at the left end (driver's
-  // left hand, photo R2), switch plates in the middle.
-  const plates = [rect(1.1, z(0.93), 1.36, z(0.76)), rect(-0.32, z(0.9), 0.12, z(0.8)), rect(0.2, z(0.9), 0.4, z(0.8))];
-  parts.add('black', plates.map((p) => planeY(SURF + 0.002, 1, p)), 'cabBlack');
-  // Vents in the cabinet fronts on the assistant's side.
-  const vents: BufferGeometry[] = [];
-  for (const x of [-1.05, -0.6]) {
-    for (let k = 0; k < 4; k++) {
-      const y = F + 0.12 + k * 0.045;
-      vents.push(planeZ(z(DESK_LIP_M) - 0.003, -1, rect(x - 0.14, y, x + 0.14, y + 0.02)));
+  parts.add('black', prismX(profile, ...HOUSING_X_M), 'cabBlack');
+  const add = (m: MaterialName, mesh: string, g: BufferGeometry) => parts.add(m, g, mesh);
+  for (const it of FACE_ITEMS) {
+    const along = 0.03 + it.h / 2;
+    if (it.kind === 'screen') {
+      add('screen', 'cabScreens', onFace(f, roundedRect(0, 0, it.w, it.h, 0.01), it.x, along, 0.003));
+      continue;
+    }
+    add('interiorDark', 'cabDark', onFace(f, roundedRect(0, 0, it.w, it.h, 0.008), it.x, along, 0.002));
+    if (it.kind === 'buttons') {
+      // Red, yellow, grey from the top (mod).
+      const rows: [MaterialName, string][] = [
+        ['red', 'cabRed'],
+        ['yellow', 'cabMats'],
+        ['equipment', 'cabEquipment'],
+      ];
+      rows.forEach(([m, mesh], k) => add(m, mesh, onFace(f, circle(0, 0, 0.018, 12), it.x, along - 0.06 + k * 0.06, 0.004)));
+    } else {
+      // Gauge: red ring with a dark centre.
+      add('red', 'cabRed', onFace(f, circle(0, 0, 0.04, 20), it.x, along - 0.03, 0.004));
+      add('black', 'cabBlack', onFace(f, circle(0, 0, 0.028, 20), it.x, along - 0.03, 0.005));
     }
   }
-  parts.add('black', vents, 'cabBlack');
 }
 
-/** Raised platform under the driver's seat with vent grilles, and the seat. */
-function platformAndSeat(parts: Parts, f: CabFrame): void {
-  const [px0, px1] = PLATFORM_X_M;
-  const pz0 = f.zFront - PLATFORM_Z_M[1];
-  const pz1 = f.zFront - PLATFORM_Z_M[0];
-  const P = DRIVER_PLATFORM_M;
-  parts.add('interiorDark', boxFromTo(px0, F, pz0, px1, P, pz1), 'cabDark');
-  const grilles: BufferGeometry[] = [];
-  for (let k = 0; k < 4; k++) {
-    const y = F + 0.08 + k * 0.05;
-    grilles.push(planeZ(pz0 - 0.003, -1, rect(px0 + 0.25, y, px1 - 0.25, y + 0.022)));
-    grilles.push(planeX(px0 - 0.003, -1, rect(pz0 + 0.25, y, pz1 - 0.15, y + 0.022)));
+/** Raised light-grey switch block between the desk and the cabinets, black button panel on top. */
+function switchBlock(parts: Parts, f: CabFrame): void {
+  const [x0, x1] = SWITCH_BLOCK_X_M;
+  const zb = f.zFront - LIP;
+  parts.add('interior', boxFromTo(x0, F, zb, x1, SWITCH_BLOCK_TOP_M, f.zFront), 'cabWalls');
+  const t = SWITCH_BLOCK_TOP_M + 0.002;
+  parts.add('black', planeY(t, 1, rect(x0 + 0.03, f.zFront - 0.6, x1 - 0.03, f.zFront - 0.3)), 'cabBlack');
+  // Six buttons: lighter squares on the black panel.
+  const keys: BufferGeometry[] = [];
+  for (let i = 0; i < 2; i++) {
+    for (let k = 0; k < 3; k++) {
+      const x = x0 + 0.07 + i * 0.1;
+      const zk = f.zFront - 0.36 - k * 0.08;
+      keys.push(planeY(t + 0.002, 1, rect(x - 0.03, zk - 0.025, x + 0.03, zk + 0.025)));
+    }
   }
-  parts.add('black', grilles, 'cabBlack');
-
-  const [sx, sd] = SEAT_AT_M;
-  const sz = f.zFront - sd;
-  const [w, depth] = SEAT_SIZE_M;
-  const legs: BufferGeometry[] = [cylinderY(0.035, P, SEAT_HEIGHT_M - 0.1, sx, sz)];
-  for (let k = 0; k < 5; k++) {
-    const a = (2 * Math.PI * k) / 5;
-    legs.push(beam([sx, P + 0.03, sz], [sx + 0.27 * Math.sin(a), P + 0.02, sz + 0.27 * Math.cos(a)], 0.04, 0.03));
-  }
-  parts.add('interiorDark', legs, 'cabDark');
-  const cushion = boxFromTo(sx - w / 2, SEAT_HEIGHT_M - 0.1, sz - depth / 2, sx + w / 2, SEAT_HEIGHT_M, sz + depth / 2);
-  // Backrest leaning back 12° from the rear edge of the cushion.
-  const back = boxFromTo(-w / 2, 0, -0.09, w / 2, SEAT_BACK_M, 0).rotateX((-12 * Math.PI) / 180);
-  back.translate(sx, SEAT_HEIGHT_M - 0.06, sz - depth / 2 + 0.02);
-  parts.add('seat', [cushion, back], 'cabSeat');
-  // Grey armrests on posts (photo R2).
-  const arms: BufferGeometry[] = [];
-  for (const side of [1, -1]) {
-    const ax = sx + side * (w / 2 + 0.035);
-    arms.push(boxFromTo(ax - 0.03, SEAT_HEIGHT_M + 0.18, sz - 0.2, ax + 0.03, SEAT_HEIGHT_M + 0.22, sz + 0.16));
-    arms.push(boxFromTo(ax - 0.015, SEAT_HEIGHT_M - 0.08, sz - 0.17, ax + 0.015, SEAT_HEIGHT_M + 0.18, sz - 0.14));
-  }
-  parts.add('stainless', arms, 'cabTrim');
+  parts.add('interiorDark', keys, 'cabDark');
+  // Small dark panel with a yellow label on its back face.
+  parts.add('interiorDark', planeZ(zb - 0.003, -1, rect(x0 + 0.03, 1.72, x1 - 0.03, 1.95)), 'cabDark');
+  parts.add('yellow', planeZ(zb - 0.005, -1, rect(x0 + 0.06, 1.88, x1 - 0.06, 1.91)), 'cabMats');
 }
 
-export function addCabFurniture(parts: Parts, f: CabFrame): void {
-  desk(parts, f);
-  platformAndSeat(parts, f);
+export function addCabDesk(parts: Parts, f: CabFrame): void {
+  body(parts, f);
+  housing(parts, f);
+  switchBlock(parts, f);
 }
