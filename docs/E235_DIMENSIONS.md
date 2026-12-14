@@ -21,6 +21,7 @@ Stand: 13.12.2026.
 | NS | newswitch.jp/p/15994: „停止位置の誤差許容範囲 ±35センチ“ (Yamanote, Bahnsteigtüren) |
 | C1–C4 | Fotos auf Wikimedia Commons, siehe unten. Nur angesehen, **nicht** im Repo und nicht im Spiel |
 | U1, U2 | Zwei Fotos der Front, vom Nutzer am 13.12.2026 im Chat geschickt (U1 schräg von vorn, U2 fast gerade von vorn mit Teleobjektiv, Zugnummer 1115G). Nur angesehen und ausgemessen, nicht im Repo |
+| TF3 | Bildschirmfotos eines E235-Mods für Transport Fever 3 vom Nutzer (13./14.12.2026), u. a. das Dach des Steuerwagens von allen Seiten. Nur angesehen, keine Texturen übernommen, nicht im Repo; Werte daraus sind ≈ Platzhalter, echte Fotos haben Vorrang – **außer beim Dachgarten**: dort gilt der Mod (Entscheidung des Nutzers, 14.12.2026), nur die Proportionen sollen stimmen |
 | U3, U4 | Zwei weitere Bilder vom Nutzer (13.12.2026): U3 ein 3D-Rendering (Herkunft unbekannt), U4 ein Produktfoto eines Kato-N-Modells (Bildschirmfoto). Nur für die Form von schräg vorn angesehen (Rinne unter dem Punktraster, Schürze), nicht ausgemessen, nicht im Repo |
 
 ## Wagenkasten
@@ -66,6 +67,10 @@ Stand: 13.12.2026.
 | Lage auf dem Dach | an einem Wagenende | ≈ | Foto C2 |
 | Klimagerät | AU737, eines je Wagen, auf dem Dach | ✅ (Maße ❓) | W235 |
 | Lage des Klimageräts | etwa in Wagenmitte | ≈ | Fotos C2, C4 |
+| Klimagerät nach dem Mod | ≈ 3,3 × 2,2 m, oben 4,05 m; Steuerwagen: Mitte ≈ 10,5 m hinter der Front (C2 hatte ≈ 5,06 m Länge ergeben) | ≈ `e235-roof-equipment` | TF3 |
+| Form des Klimageräts | runder Querschnitt; beide Enden gerundet mit vier Rippen; zum Führerstand glatte Haube; zum Wagenende Lüfterteil mit rundem Lüftergitter und Gitterfeldern auf den runden Seiten; niedrige Seitenwand mit Schlitzen | ≈ `e235-roof-equipment` | TF3 |
+| Antennen auf dem Steuerwagen | Kegelmasten auf Fußplatten (x = 0,875 / 0,19 / 0 m; 1,23 / 4,33 / 15,9 m hinter der Front), Kuppel x = −0,44 m (TF3); U2 zeigt vorn Mast x = 0,41 m und Stab x = −0,55 m | ≈ `e235-roof-equipment` | TF3, U2 |
+| Dachblech | Längsrippen (≈ 0,055 m Teilung), außen glatte Streifen | ≈ `e235-roof-ribs` | TF3 |
 
 ## Drehgestelle
 

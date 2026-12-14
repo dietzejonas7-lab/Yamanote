@@ -5,7 +5,8 @@ import type { Pt } from './profile.ts';
 export interface Ring {
   /** Polygon in (x, y); every ring has the same point count. */
   pts: Pt[];
-  z: number;
+  /** Place along the car; one value per point gives a skewed ring. */
+  z: number | readonly number[];
 }
 
 function sharpCorners(pts: Pt[], closed: boolean, sharpDeg: number): boolean[] {
@@ -24,7 +25,7 @@ function sharpCorners(pts: Pt[], closed: boolean, sharpDeg: number): boolean[] {
 }
 
 /**
- * Surface through the rings (z increasing). A counter-clockwise profile
+ * Surface through the rings (z increasing point by point). A counter-clockwise profile
  * faces outwards. Normals are smooth along the profile except at corners
  * sharper than `sharpDeg`. An open profile is not joined from its last
  * point back to its first.
@@ -41,10 +42,11 @@ export function loft(rings: Ring[], closed = true, sharpDeg = 35): BufferGeometr
     const rOut: number[] = [];
     ring.pts.forEach(([x, y], i) => {
       const id = pos.length / 3;
-      pos.push(x, y, ring.z);
+      const z = typeof ring.z === 'number' ? ring.z : ring.z[i]!;
+      pos.push(x, y, z);
       rIn.push(id);
       if (sharp[i]) {
-        pos.push(x, y, ring.z);
+        pos.push(x, y, z);
         rOut.push(id + 1);
       } else {
         rOut.push(id);

@@ -30,6 +30,12 @@ export const FLOOR_HEIGHT_M = 1.13;
 export const BODY_BOTTOM_M = 1.0;
 export const ROOF_EDGE_M = 3.41;
 export const ROOF_FILLET_M = 0.15;
+// PLACEHOLDER(e235-roof-ribs): longitudinal ribs of the roof sheet as in the
+// TF3 mod (≈): pitch, half width of the ribbed area (smooth strips outside
+// it), rib height. Real count and profile unknown.
+export const ROOF_RIB_PITCH_M = 0.055;
+export const ROOF_RIB_HALF_SPAN_M = 1.05;
+export const ROOF_RIB_HEIGHT_M = 0.005;
 
 /**
  * Lower body narrowing (裾絞り, as on all widened JR East bodies): how far
