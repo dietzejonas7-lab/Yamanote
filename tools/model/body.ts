@@ -2,20 +2,45 @@
  * Car body shell of the E235: roof and corner lofted from the cross-section,
  * end walls, gangway. The side walls are in sideWall.ts.
  */
-import { FLOOR_HEIGHT_M } from '../../src/sim/e235Body.ts';
+import { FLOOR_HEIGHT_M, ROOF_RIB_HALF_SPAN_M, ROOF_RIB_HEIGHT_M, ROOF_RIB_PITCH_M } from '../../src/sim/e235Body.ts';
 import { GANGWAY_TOP_M, GANGWAY_WIDTH_M } from '../../src/sim/e235Equipment.ts';
 import type { Opening } from '../../src/sim/e235Side.ts';
-import { BoxGeometry } from 'three';
+import { BoxGeometry, type BufferGeometry } from 'three';
 import { cap, loft, roundedRect } from './loft.ts';
 import type { Parts } from './parts.ts';
 import type { BodySection, Pt } from './profile.ts';
 import type { Side } from './side.ts';
 
 const BELLOWS_DEPTH_M = 0.25;
+/** Half widths of a roof rib at its foot and crest, how far the foot sinks in. */
+const RIB_FOOT_M = 0.012;
+const RIB_CREST_M = 0.005;
+const RIB_SINK_M = 0.002;
+const RIB_END_GAP_M = 0.01;
 
-/** Roof (grey) and the rounded corners (stainless) from z0 to z1. */
+/** Longitudinal ribs on the roof sheet (own mesh, so the roof keeps its real top height). */
+function roofRibs(s: BodySection, z0: number, z1: number): BufferGeometry[] {
+  const count = Math.round((2 * ROOF_RIB_HALF_SPAN_M) / ROOF_RIB_PITCH_M) + 1;
+  const pitch = (2 * ROOF_RIB_HALF_SPAN_M) / (count - 1);
+  const ribs: BufferGeometry[] = [];
+  for (let k = 0; k < count; k++) {
+    const x = ROOF_RIB_HALF_SPAN_M - k * pitch;
+    const crest = s.heightAt(x) + ROOF_RIB_HEIGHT_M;
+    const pts: Pt[] = [
+      [x + RIB_FOOT_M, s.heightAt(x + RIB_FOOT_M) - RIB_SINK_M],
+      [x + RIB_CREST_M, crest],
+      [x - RIB_CREST_M, crest],
+      [x - RIB_FOOT_M, s.heightAt(x - RIB_FOOT_M) - RIB_SINK_M],
+    ];
+    ribs.push(loft([{ pts, z: z0 + RIB_END_GAP_M }, { pts, z: z1 - RIB_END_GAP_M }], false));
+  }
+  return ribs;
+}
+
+/** Roof (grey) with its ribs and the rounded corners (stainless) from z0 to z1. */
 export function addRoof(parts: Parts, s: BodySection, z0: number, z1: number): void {
   parts.add('roof', loft([{ pts: s.roof, z: z0 }, { pts: s.roof, z: z1 }], false), 'roof');
+  parts.add('roof', roofRibs(s, z0, z1), 'roofRibs');
   for (const f of s.fillets) {
     parts.add('stainless', loft([{ pts: f, z: z0 }, { pts: f, z: z1 }], false), 'body');
   }

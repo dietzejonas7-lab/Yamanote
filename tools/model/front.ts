@@ -2,7 +2,7 @@
  * Cab front of the E235 (photos U1, U2): green mask flush with the car sides,
  * turning from the body section into the rounder front outline; black band
  * with windscreen, upper glass, lamps and destination LED; halftone, the
- * groove under the panel, skirt with the coupler, wipers, radio antennas.
+ * groove under the panel, skirt with the coupler, wipers.
  */
 import { CylinderGeometry } from 'three';
 import * as F from '../../src/sim/e235Front.ts';
@@ -14,7 +14,7 @@ import { addUnderFront } from './skirt.ts';
 import { archedOutline, inset, withNotch } from './outline.ts';
 import type { Parts } from './parts.ts';
 import type { BodySection, Pt } from './profile.ts';
-import { beam, cylinderY } from './shapes.ts';
+import { beam } from './shapes.ts';
 
 const LAYER_M = 0.005;
 const EDGE_STEPS = 4;
@@ -94,13 +94,6 @@ function band(parts: Parts, hw: number, crown: number, zFace: number): void {
   parts.add('green', dots.green, 'green');
 }
 
-// PLACEHOLDER(e235-roof-equipment): two radio antennas behind the mask
-// (photo U2: lateral place; height and distance from the front estimated).
-function antennas(parts: Parts, body: BodySection, zBody: number): void {
-  parts.add('black', cylinderY(0.05, body.heightAt(0.41) - 0.02, body.heightAt(0.41) + 0.26, 0.41, zBody - 0.9, 12), 'black');
-  parts.add('black', cylinderY(0.015, body.heightAt(0.55) - 0.02, body.heightAt(0.55) + 0.3, -0.55, zBody - 1.3, 8), 'black');
-}
-
 /** The front: end of the stainless body at zBody, front face at zFace. */
 export function addFront(parts: Parts, body: BodySection, zBody: number, zFace: number): void {
   const hw = body.halfWidth;
@@ -111,5 +104,4 @@ export function addFront(parts: Parts, body: BodySection, zBody: number, zFace: 
   mask(parts, body, front, zBody, zFace);
   band(parts, hw, crown, zFace);
   addUnderFront(parts, zFace);
-  antennas(parts, body, zBody);
 }

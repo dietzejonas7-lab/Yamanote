@@ -153,12 +153,25 @@ Calls und 65–78 k Dreiecke je Bild.
   Feldern und Griffen, Luftbehälter, Tritt unter der Führerstandstür (`underfloor.ts`).
   Wischer nach Hinweis des Nutzers neu auf U2 ausgemessen: drei statt zwei (zwei quer unten, einer auf
   der Fahrerseite mit senkrecht stehendem Blatt am rechten Fensterrand, nach U4), Arme länger, Blätter ≈ 0,54 m.
+- Modell-Viewer lädt die `.glb` mit `?v=<build>` und prüft `version.json` wie das Spiel (PR #13):
+  das Handy zeigte nach dem Merge von #12 noch 10 min das alte Modell aus dem Zwischenspeicher.
+- Dachgarten des Steuerwagens nach TF3-Bildern des Nutzers (14.12.2026, ≈): Klimagerät neu
+  (`acHousing.ts`, `airConditioner.ts`): beide Enden schräg mit vier Rippen (geneigte Ebene, die den
+  Querschnitt bis zur niedrigen Seitenwand abschneidet), Haube mit runden Kanten zum Führerstand,
+  zum Wagenende flaches Oberteil mit Lüftergitter (Stäbe, Rand) und Gitterfeldern auf den Schrägen,
+  Schlitzreihe und Lüftungsschlitze unten; Länge bleibt 5,06 m (Foto C2), der Mod hat ≈ 3,3 m.
+  Gilt für beide Wagen (gleiches Gerät AU737). Dachblech mit Längsrippen (eigenes Mesh `roofRibs`,
+  beide Wagen). Antennen des Steuerwagens in `antennas.ts`: Masten als Kegel auf Fußplatte, dünner
+  Stab, kleine Kuppel, zwei Masten weiter hinten. `loft` nimmt jetzt auch je Punkt ein eigenes z.
+  kuha 17,8 k Dreiecke / 19 Meshes, moha 14,6 k / 14.
 
 ## Als Nächstes
 
 - **Stand 14.12.2026:** Front ist für den Nutzer „erstmal so“ in Ordnung (PR #12: gerade Oberkante,
   Zielanzeige, Kupplung, Punktraster, Dach, Unterbau, drei Wischer). Mit der **Seitenansicht** ist er
-  noch nicht ganz zufrieden – was genau, sagt er mit den neuen Bildern.
+  noch nicht ganz zufrieden – was genau, sagt er mit den neuen Bildern. Dachgarten des Steuerwagens
+  nach TF3 umgebaut (Rückmeldung des Nutzers abwarten); danach weitere Wagen und Führerstand.
+  Offen dabei: Länge des Klimageräts (C2 5,06 m gegen TF3 ≈ 3,3 m), Antennen (U2 zeigt vorn nur zwei).
 - Der Nutzer schickt viele Detailbilder aus einem Transport-Fever-3-Mod der E235 (frei bewegliche
   Kamera), **auch vom Führerstand**. Nur ansehen und abmessen, nicht ins Repo, nichts nachzeichnen;
   Werte als „TF3-Mod“, ≈ und PLACEHOLDER, echte Fotos haben Vorrang. Ziele: Seitenansicht, Tiefen der
@@ -170,7 +183,7 @@ Calls und 65–78 k Dreiecke je Bild.
   Fakten (zwei Animationsbilder je Monat, Blumen am unteren Rand auf Schwarz), nichts übernehmen.
 - Licht der Spielszene (`src/render/scene.ts`) ist für three r155+ zu dunkel (Intensitäten ohne π) –
   spätestens mit dem Zug im Spiel anpassen.
-- Phase 2, Schritt 5b ohne Fotos möglich: übrige Wagentypen, LOD (Wagen jetzt 14–17 k Dreiecke, für 11 Wagen nötig), ganzer Zug auf dem Gleis +
+- Phase 2, Schritt 5b ohne Fotos möglich: übrige Wagentypen, LOD (Wagen jetzt 15–18 k Dreiecke, für 11 Wagen nötig), ganzer Zug auf dem Gleis +
   Außenkamera (Schritt 6).
 - Schritt 3 Führerstand braucht eigene Fotos in `reference/e235/` (das einzige freie
   Führerstandsfoto zeigt die E235-1000).

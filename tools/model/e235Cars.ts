@@ -15,6 +15,7 @@ import { addFront } from './front.ts';
 import { Parts } from './parts.ts';
 import { bodySection, type BodySection } from './profile.ts';
 import { addAirConditioner } from './airConditioner.ts';
+import { addCabRoofAntennas } from './antennas.ts';
 import { addPantograph, addRoofCable } from './roof.ts';
 import { MOTOR_CAR_BOXES, MOTOR_CAR_TANK, TRAILER_BOXES, TRAILER_TANK, addCoupler, addCrewSteps, addUnderfloor } from './underfloor.ts';
 
@@ -73,6 +74,7 @@ export function buildCabCar(): Group {
   addSides(parts, s, REAR_END_Z, zCorner, side);
   addEnd(parts, s, REAR_END_Z, -1);
   addFront(parts, s, zCorner, zFace);
+  addCabRoofAntennas(parts, s, zFace);
   addCrewSteps(parts, s.halfWidth, zFace - CREW_DOOR.u1, zFace - CREW_DOOR.u0);
   runningGear(parts, s, false);
   addCoupler(parts, REAR_END_Z, -CAR_LENGTH_M / 2);

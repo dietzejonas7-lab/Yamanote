@@ -50,7 +50,7 @@ function stations(): number[] {
  */
 function plate(parts: Parts, zFace: number): void {
   const w = F.SKIRT_HALF_WIDTH_M;
-  const rings: Ring[] = stations().map((x) => {
+  const rings: (Ring & { z: number })[] = stations().map((x) => {
     const [top, bottom] = edges(x);
     const zf = zFace - SKIRT_BACK_M - SKIRT_BEND_M * (x / w) ** 2;
     const zb = zf - SKIRT_THICKNESS_M;
