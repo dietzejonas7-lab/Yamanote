@@ -269,6 +269,17 @@ Calls und 65–78 k Dreiecke je Bild.
   Absturzschutzbleche neben dem Faltenbalg, in der Nahfassung je drei Kabel pro Seite in U-Bögen.
   Platzhalter: `e235-side-details`, `e235-side-led`, `e235-car-ends`. Logos, Wagennummern und
   Piktogramme bewusst weggelassen (fremde Logos), Verschmutzung des Mods nicht übernommen.
+- Innenraum der Steuerwagen (14.12.2026, TF3-Bilder 61–72 des Nutzers, Wagen 1; vorerst in beiden
+  Steuerwagen, Mittelwagen folgen, laut Nutzer alle gleich): nur in der Nahfassung (< 50 m). Fenster
+  und Türfenster des Fahrgastraums getönt durchsichtig (Material `window`, wirft keinen Schatten,
+  `src/render/scene.ts`), Fußboden, Wände mit Fensterlaibungen, Türblätter innen mit gelben
+  Kantenlinien, Decke mit Lichtbändern und Lüftungsgittern, Stirnwand am Übergang (Tür zu, Fenster,
+  21,5-Zoll-Bildschirm) und zum Führerstand (Tür, zwei Fenster). Längsbänke 7/7/4 Sitze je Seite
+  (46 cm je Sitz), durchscheinende Seitentrennwände, Haltestangen als Bügel, Gepäckablagen,
+  Haltegriffe, Türkästen mit je zwei 17-Zoll-Bildschirmen (noch schwarz), gelbe Matten an den Türen,
+  am Übergangsende 3 Vorrangsitze (rot) und gegenüber die Freifläche (pink, zwei Handläufe, Polster).
+  Daten in `src/sim/e235Interior.ts` (getestet), Geometrie `tools/model/saloon.ts`,
+  `tools/model/saloonFittings.ts`. Steuerwagen nah jetzt 32 k Dreiecke, 46 Meshes (vorher 21 k, 26).
 
 ## Als Nächstes
 

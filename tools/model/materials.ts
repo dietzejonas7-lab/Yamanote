@@ -28,10 +28,37 @@ export type MaterialName =
   | 'seat'
   | 'yellow'
   | 'red'
-  | 'desk';
+  | 'desk'
+  | 'window'
+  | 'saloonWall'
+  | 'saloonDoor'
+  | 'saloonEnd'
+  | 'saloonFloor'
+  | 'saloonCeiling'
+  | 'saloonLight'
+  | 'cushion'
+  | 'seatBack'
+  | 'priorityCushion'
+  | 'priorityBack'
+  | 'partition'
+  | 'pole'
+  | 'rack'
+  | 'strap'
+  | 'pink';
 
 function standard(name: string, color: number, roughness: number, metalness = 0): MeshStandardMaterial {
   return new MeshStandardMaterial({ name, color, roughness, metalness });
+}
+
+/** The room's own lighting, as a faint glow of the surfaces it falls on. */
+function lit(m: MeshStandardMaterial, glow: number): MeshStandardMaterial {
+  m.emissive.setHex(glow);
+  return m;
+}
+
+/** See-through material (alpha blended); casts no shadow in the game (src/render/scene.ts). */
+function clear(name: string, color: number, roughness: number, opacity: number): MeshStandardMaterial {
+  return new MeshStandardMaterial({ name, color, roughness, transparent: true, opacity, depthWrite: false });
 }
 
 /** One material object per name, shared by all meshes of one model. */
@@ -41,6 +68,9 @@ export function createMaterials(): Record<MaterialName, MeshStandardMaterial> {
   // Head and tail lamps are stored unlit; the game lights the ones at each end (src/train/endLights.ts).
   const tailLamp = standard('tailLamp', 0x3a1012, 0.25);
   const cabMark = standard('cabMark', 0xf2efe6, 0.2);
+  // Ceiling light strips of the passenger room (LED lighting, Impress Travel Watch).
+  const light = standard('saloonLight', 0xf4f6f2, 0.4);
+  light.emissive.setHex(0xe8ecea);
   cabMark.emissive.setHex(0xfff2d8);
   return {
     stainless: standard('stainless', STAINLESS, 0.45),
@@ -69,5 +99,24 @@ export function createMaterials(): Record<MaterialName, MeshStandardMaterial> {
     yellow: standard('yellow', 0xd8b31f, 0.8),
     red: standard('red', 0xc0262b, 0.5),
     desk: standard('desk', 0x85898e, 0.7),
+    // Passenger windows of cars with a modelled room: tinted, see-through.
+    window: clear('window', 0x1d2a2e, 0.05, 0.4),
+    // PLACEHOLDER(e235-interior): passenger room colours after the TF3 mod.
+    saloonWall: lit(standard('saloonWall', 0xe3e5e2, 0.75), 0x2c2d2c),
+    saloonDoor: standard('saloonDoor', 0xd9dcda, 0.6),
+    saloonEnd: standard('saloonEnd', 0xa4a9ad, 0.6),
+    saloonFloor: lit(standard('saloonFloor', 0xc8c5cd, 0.85), 0x262529),
+    saloonCeiling: lit(standard('saloonCeiling', 0xc3c6c8, 0.8), 0x6a6c6e),
+    saloonLight: light,
+    cushion: standard('cushion', 0x4a5068, 0.95),
+    seatBack: standard('seatBack', 0x5aae32, 0.9),
+    priorityCushion: standard('priorityCushion', 0x34383d, 0.95),
+    priorityBack: standard('priorityBack', 0x7e2236, 0.9),
+    // Seat-end partitions are translucent on the real car (Wikipedia (ja)).
+    partition: clear('partition', 0xdfe5e6, 0.4, 0.7),
+    pole: standard('pole', 0xb9bec3, 0.3, 0.3),
+    rack: standard('rack', 0x9a9fa4, 0.5, 0.2),
+    strap: standard('strap', 0x868b90, 0.6),
+    pink: standard('pink', 0xe0559a, 0.8),
   };
 }
