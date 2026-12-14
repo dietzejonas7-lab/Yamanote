@@ -63,6 +63,21 @@ function motor(parts: Parts, zAxle: number, zc: number): void {
   parts.add('bogie', boxFromTo(xg - 0.08, r - 0.18, Math.min(zAxle, zm) - 0.12, xg + 0.08, r + 0.2, Math.max(zAxle, zm) + 0.1), 'bogie');
 }
 
+/**
+ * Far-view stand-in (LOD): side frames and transom as boxes, four plain
+ * wheels; a few hundred triangles instead of a few thousand.
+ */
+export function addSimpleBogie(parts: Parts, zc: number): void {
+  const r = WHEEL_DIAMETER_M / 2;
+  const h = WHEELBASE_M / 2;
+  for (const side of [-1, 1]) {
+    const x = side * FRAME_X_M;
+    parts.add('bogie', boxFromTo(x - FRAME_WIDTH_M / 2, 0.48, zc - h - 0.4, x + FRAME_WIDTH_M / 2, 0.66, zc + h + 0.4), 'bogie');
+    for (const dz of [-h, h]) parts.add('wheel', cylinderX(r, 0.125, side * RAIL_CENTRE_OFFSET_M, r, zc + dz, 10), 'wheel');
+  }
+  parts.add('bogie', boxFromTo(-FRAME_X_M, 0.54, zc - 0.2, FRAME_X_M, 0.76, zc + 0.2), 'bogie');
+}
+
 export function addBogie(parts: Parts, zc: number, motored = false): void {
   for (const dz of [-WHEELBASE_M / 2, WHEELBASE_M / 2]) {
     addWheelset(parts, zc + dz, zc);

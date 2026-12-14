@@ -10,6 +10,10 @@ export const E235_TRAILER_MODEL = 'e235-saha.glb';
 export const E235_MOTOR_CAR_MODEL = 'e235-moha.glb';
 /** クハE234, cab car at the other end (car 1), cab at +z like car 11; other antennas. */
 export const E235_CAB_CAR_E234_MODEL = 'e235-kuha234.glb';
+/** Far-view version (LOD, simple bogies) of a car model; same axes. */
+export function farModel(name: string): string {
+  return name.replace(/\.glb$/, '-far.glb');
+}
 /** Driver's cab (inside), in the axes of the cab-car models. */
 export const E235_CAB_MODEL = 'e235-cab.glb';
 

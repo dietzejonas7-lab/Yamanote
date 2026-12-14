@@ -62,8 +62,9 @@ Vorher mit `npm run thumbs` verkleinern; nur die Verkleinerungen ansehen.
    und Nahansichten vorn/hinten.
    b) 11 Wagen folgen dem Gleis ✅ (Wagenreihung `src/sim/e235Formation.ts`, jeder Kasten auf der
    Sehne durch seine Drehgestelle, `src/train/trainSet.ts`; fehlende Typen vorerst mit vorhandenen
-   Modellen). Offen: eigene Modelle モハE234, サハE234, Wagen 6 mit zwei Stromabnehmern, Schlusslicht
-   クハE234, 2–3 LOD-Stufen.
+   Modellen). LOD ✅: je Wagentyp eine Fernfassung `*-far.glb` (einfache Drehgestelle, alles in einer
+   Fläche mit Vertex-Farben, nur Leuchten getrennt), ab 50 m. Offen: eigene Modelle モハE234, サハE234,
+   Wagen 6 mit zwei Stromabnehmern, Schlusslicht クハE234.
 6. **Außenkamera** ✅
    Umschalter Führerstand/außen (Knopf „AUSSEN“), Kamera kreist um den Wagen 11: wischen dreht,
    zwei Finger/Mausrad zoomen (`src/render/outsideCamera.ts`).
