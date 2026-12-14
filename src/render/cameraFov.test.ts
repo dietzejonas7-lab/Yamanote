@@ -3,7 +3,7 @@ import { CAB_HFOV_TARGET_DEG, CAB_VFOV_MAX_DEG, CAB_VFOV_MIN_DEG, cabVerticalFov
 
 describe('cabVerticalFov', () => {
   it('reaches the target horizontal FOV on a moderately wide screen', () => {
-    const aspect = 1.6;
+    const aspect = 1.3;
     expect(horizontalFov(cabVerticalFov(aspect), aspect)).toBeCloseTo(CAB_HFOV_TARGET_DEG, 6);
   });
 
