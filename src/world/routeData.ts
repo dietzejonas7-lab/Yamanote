@@ -5,7 +5,7 @@
  */
 
 export interface RouteData {
-  version: 2;
+  version: 3;
   id: string;
   origin: { lat: number; lon: number };
   source: { osmBase: string | null; relation: number; license: string };
@@ -25,6 +25,20 @@ export interface RouteData {
   /** Stations of the playable route in travel order. */
   stations: StationData[];
   platforms: PlatformData[];
+  /** The other tracks on our viaduct level beside ours. */
+  sideTracks: SideTrack[];
+}
+
+/**
+ * A track beside ours as its lateral offset from our centreline (positive =
+ * left in the direction of travel), one value per metre of our s from s0.
+ */
+export interface SideTrack {
+  name: string;
+  trackRef?: string;
+  osmIds: number[];
+  s0: number;
+  offsets: number[];
 }
 
 export interface AlignmentData {

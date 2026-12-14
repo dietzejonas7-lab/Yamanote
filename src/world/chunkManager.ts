@@ -4,6 +4,7 @@ import { chunkBounds, chunkCount, wantedChunks } from './chunkRange.ts';
 import { enableShadows } from '../render/scene.ts';
 import { buildTrackChunk, createTrackMaterials, disposeChunk } from './trackChunk.ts';
 import type { TrackPath } from './trackPath.ts';
+import type { SideTrack } from './routeData.ts';
 
 export interface ChunkManager {
   /** Builds missing chunks (at most `maxBuilds` per call) and drops far ones. */
@@ -11,7 +12,7 @@ export interface ChunkManager {
   readonly loadedCount: number;
 }
 
-export function createChunkManager(parent: Object3D, path: TrackPath): ChunkManager {
+export function createChunkManager(parent: Object3D, path: TrackPath, sideTracks: readonly SideTrack[] = []): ChunkManager {
   const mats = createTrackMaterials();
   const loaded = new Map<number, Group>();
   const total = chunkCount(path.length);
@@ -31,7 +32,7 @@ export function createChunkManager(parent: Object3D, path: TrackPath): ChunkMana
         if (loaded.has(i) || i >= total) continue;
         if (built >= maxBuilds) break;
         const { s0, s1 } = chunkBounds(i, path.length);
-        const group = buildTrackChunk(path, s0, s1, mats);
+        const group = buildTrackChunk(path, s0, s1, mats, sideTracks);
         group.name = `chunk-${i}`;
         enableShadows(group);
         parent.add(group);

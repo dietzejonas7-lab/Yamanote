@@ -16,7 +16,8 @@ export const SLEEPER_SPACING_M = 0.6;
 
 // PLACEHOLDER(viaduct-height): height of the top of rail above street level.
 export const VIADUCT_RAIL_HEIGHT_M = 8;
-// PLACEHOLDER(viaduct-deck): graybox deck under our track only (real viaducts carry all tracks).
+// PLACEHOLDER(viaduct-deck): one graybox deck under all tracks of our level, reaching
+// DECK_WIDTH_M / 2 beyond the outer ones (real viaducts: separate structures, unknown).
 export const DECK_WIDTH_M = 4;
 export const DECK_TOP_BELOW_RAIL_M = 0.45;
 export const DECK_THICKNESS_M = 1.0;

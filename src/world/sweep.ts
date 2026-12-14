@@ -29,11 +29,13 @@ export function sweepProfile(
   s0: number,
   s1: number,
   step: number,
-  profile: Profile,
+  profileAt: Profile | ((s: number) => Profile),
   origin: { x: number; y: number; z: number },
 ): SweepGeometry {
   const ss = stations(s0, s1, step);
-  const segs = profile.length - 1;
+  // A profile per station (same point count) gives e.g. a deck of varying width.
+  const profiles = ss.map((s) => (typeof profileAt === 'function' ? profileAt(s) : profileAt));
+  const segs = profiles[0]!.length - 1;
   const vertsPerStrip = ss.length * 2;
   const positions = new Float32Array(segs * vertsPerStrip * 3);
   const normals = new Float32Array(segs * vertsPerStrip * 3);
@@ -42,16 +44,17 @@ export function sweepProfile(
   let v = 0;
   let t = 0;
   for (let k = 0; k < segs; k++) {
-    const [la, ha] = profile[k]!;
-    const [lb, hb] = profile[k + 1]!;
-    // Outward normal of the segment in the (lateral, up) plane.
-    const nl0 = hb - ha;
-    const nh0 = -(lb - la);
-    const nlen = Math.hypot(nl0, nh0) || 1;
-    const nl = nl0 / nlen;
-    const nh = nh0 / nlen;
     const base = v;
-    for (const s of ss) {
+    ss.forEach((s, j) => {
+      const profile = profiles[j]!;
+      const [la, ha] = profile[k]!;
+      const [lb, hb] = profile[k + 1]!;
+      // Outward normal of the segment in the (lateral, up) plane.
+      const nl0 = hb - ha;
+      const nh0 = -(lb - la);
+      const nlen = Math.hypot(nl0, nh0) || 1;
+      const nl = nl0 / nlen;
+      const nh = nh0 / nlen;
       path.sample(s, smp);
       // Left normal of the heading in x/z (z = south): (dz, -dx).
       const lx = smp.dz;
@@ -65,7 +68,7 @@ export function sweepProfile(
         normals[v * 3 + 2] = lz * nl;
         v++;
       }
-    }
+    });
     for (let i = 0; i < ss.length - 1; i++) {
       const a0 = base + i * 2;
       const b0 = a0 + 1;

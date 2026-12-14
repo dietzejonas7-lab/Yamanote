@@ -1,6 +1,7 @@
 /**
- * Graybox platforms along our track (OSM outlines, extruded) and a stop
- * marker at each of our stop positions. Built once: only a few platforms.
+ * Graybox platforms along the tracks of our level (OSM outlines, edges at
+ * the clearance from their tracks, extruded) and a stop marker at each of
+ * our stop positions. Built once: only a few platforms.
  */
 import { BoxGeometry, ExtrudeGeometry, Group, Mesh, MeshStandardMaterial, Shape, Vector2 } from 'three';
 import { CAB_EYE_BEHIND_FRONT_M } from '../sim/e235.ts';
@@ -49,7 +50,7 @@ export function createPlatforms(route: RouteData, path: TrackPath, stops: readon
   group.name = 'platforms';
   const concrete = new MeshStandardMaterial({ color: 0xb4b2ab, roughness: 0.95 });
   for (const p of route.platforms) {
-    if (runsAlongTrack(path, p)) group.add(platformMesh(platformOutline(path, p), concrete));
+    if (runsAlongTrack(path, p, route.sideTracks)) group.add(platformMesh(platformOutline(path, p, route.sideTracks), concrete));
   }
   const post = new MeshStandardMaterial({ color: 0x5d5f5c, roughness: 0.8 });
   const board = new MeshStandardMaterial({ color: 0xf0c419, roughness: 0.6 });

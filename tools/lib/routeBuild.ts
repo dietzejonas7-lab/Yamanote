@@ -20,6 +20,7 @@ import { cumulativeLengths, dist, projectOnPolyline, radiusAt, type P2 } from '.
 import type { OsmIndex, OsmWay } from './osm.ts';
 import { collectPlatforms, fitPlatform } from './platforms.ts';
 import type { RouteStation } from './stations.ts';
+import { buildSideTracks } from './sideTracks.ts';
 
 const STEP_M = 1;
 /** Platforms closer than this (outline to centreline) count as "at our track". */
@@ -167,8 +168,20 @@ export function buildRoute(idx: OsmIndex, opt: BuildOptions): { route: RouteData
     );
   }
 
+  // 8. The other tracks beside ours on the same level.
+  const side = buildSideTracks({
+    idx,
+    toP2,
+    points,
+    cum,
+    length,
+    ownWays: new Set(chain.spans.map((sp) => sp.wayId)),
+    layerAt: trackLayerAt,
+  });
+  report.push(...side.report);
+
   const route: RouteData = {
-    version: 2,
+    version: 3,
     id: opt.id,
     origin: { lat: ORIGIN.lat, lon: ORIGIN.lon },
     source: { osmBase: opt.osmBase, relation: rel.id, license: 'ODbL 1.0 – © OpenStreetMap contributors' },
@@ -186,6 +199,7 @@ export function buildRoute(idx: OsmIndex, opt: BuildOptions): { route: RouteData
     stops,
     stations,
     platforms,
+    sideTracks: side.tracks,
   };
   return { route, report };
 }
