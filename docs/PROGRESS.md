@@ -25,6 +25,8 @@ Calls und 65–78 k Dreiecke je Bild.
   zwischenspeichern. Der Build schreibt `version.json` (Commit-Kennung, `vite.config.ts`); die App
   fragt sie beim Start und bei jeder Rückkehr in den Vordergrund ab und öffnet sich bei neuer Version
   mit `?v=<build>` neu (einmal je Version und Tab, keine Schleife). Im Screenshot-Modus aus.
+  Der Modell-Viewer macht dasselbe; die `.glb`-Modelle und der Link „Zugmodell ansehen“ tragen
+  ebenfalls `?v=<build>`, sonst zeigte das Handy nach einem Merge bis zu 10 min das alte Modell.
 - Hilfsskripte: `npm run shot -- <s…>` (Screenshots nach `shots/`, benötigt vorher `npm run build`),
   `npm run thumbs [-- <ordner>]` (Referenzfotos → `reference/**/thumbs/`, 640 px).
 - `CLAUDE.md` mit dem Projektkontext.

@@ -13,6 +13,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { createRenderer } from '../render/renderer.ts';
 import { createScene } from '../render/scene.ts';
 import { loadModel } from '../train/trainModel.ts';
+import { startAutoUpdate } from '../ui/autoUpdate.ts';
 import { SUBJECTS, parseSubject, subjectCaption, subjectCars, type SubjectName } from './subjects.ts';
 import { createSurroundings } from './surroundings.ts';
 import { VIEWS, frameView, parseCamera, parseView, viewDirection, type ViewName } from './views.ts';
@@ -48,6 +49,7 @@ function toolbar(items: [string, string][], onClick: (key: string) => void): HTM
 
 async function main(): Promise<void> {
   const q = new URLSearchParams(window.location.search);
+  startAutoUpdate(!q.has('shot'));
   const container = document.getElementById('app')!;
   const ui = document.getElementById('viewer-ui')!;
   const { renderer, resize } = createRenderer(container);

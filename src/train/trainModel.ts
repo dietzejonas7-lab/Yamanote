@@ -7,8 +7,13 @@ export const E235_CAB_CAR_MODEL = 'e235-kuha.glb';
 /** モハE235, motor car with a lowered pantograph. */
 export const E235_MOTOR_CAR_MODEL = 'e235-moha.glb';
 
+/**
+ * The .glb keeps its name across deployments and GitHub Pages lets browsers
+ * cache it for 10 minutes; ?v=<build> gives each deployment a URL no cache
+ * has seen, so a phone never shows an old model next to new code.
+ */
 export function modelUrl(name: string): string {
-  return `${import.meta.env.BASE_URL}models/${name}`;
+  return `${import.meta.env.BASE_URL}models/${name}?v=${__BUILD_ID__}`;
 }
 
 export async function loadModel(name: string): Promise<Group> {
