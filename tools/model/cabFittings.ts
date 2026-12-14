@@ -23,7 +23,7 @@ export function addCabFittings(parts: Parts, f: CabFrame): void {
   const zm = f.zFront - m.fromFront;
   black.push(boxFromTo(m.x - m.w / 2, m.y - m.h / 2, zm, m.x + m.w / 2, m.y + m.h / 2, zm + 0.05));
   black.push(rod([m.x + 0.05, m.y, zm + 0.05], [W - 0.06, m.y + 0.05, f.zFront], 0.012));
-  parts.add('screen', planeZ(zm - 0.002, -1, rect(m.x - m.w / 2 + 0.012, m.y - m.h / 2 + 0.015, m.x + m.w / 2 - 0.012, m.y + m.h / 2 - 0.012)), 'cabScreens');
+  parts.add('screen', planeZ(zm - 0.002, -1, rect(m.x - m.w / 2 + 0.012, m.y - m.h / 2 + 0.015, m.x + m.w / 2 - 0.012, m.y + m.h / 2 - 0.012)), 'cabMonitor');
   // Emergency-brake box above the left side window (labelled 非常ブレーキ on R2), and a small black box beside it.
   light.push(boxFromTo(W - 0.1, 2.99, f.zFront - 0.75, W, 3.14, f.zFront - 0.42));
   black.push(boxFromTo(W - 0.12, 3.06, f.zFront - 0.98, W, 3.13, f.zFront - 0.86));
