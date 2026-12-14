@@ -4,12 +4,14 @@
  * - `?auto`: start with the autopilot switched on.
  * - `?shot`: screenshot mode for tools/shot.ts (no start overlay, no motion,
  *   sets `window.__yamanoteReady` once a few frames are rendered).
+ * - `?outside`: start in the outside view.
  */
 export interface AppParams {
   /** Start position along s; undefined = default start (first station). */
   startS: number | undefined;
   auto: boolean;
   shot: boolean;
+  outside: boolean;
 }
 
 export function parseParams(search: string): AppParams {
@@ -20,5 +22,6 @@ export function parseParams(search: string): AppParams {
     startS: Number.isFinite(s) && s >= 0 ? s : undefined,
     auto: q.has('auto'),
     shot: q.has('shot'),
+    outside: q.has('outside'),
   };
 }

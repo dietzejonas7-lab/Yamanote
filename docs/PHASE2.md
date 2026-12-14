@@ -60,10 +60,13 @@ Vorher mit `npm run thumbs` verkleinern; nur die Verkleinerungen ansehen.
    Faltenbalg. Maße aus den Textquellen und, wo keine Quelle ein Maß nennt, perspektivisch auf
    den freien Fotos abgemessen (≈, `docs/E235_DIMENSIONS.md`). Modellansicht mit Wagenauswahl
    und Nahansichten vorn/hinten.
-   b) offen: weitere Wagentypen (モハE234, サハ, クハE234 mit Schlusslicht), 2–3 LOD-Stufen,
-   11 Wagen folgen dem Gleis (Drehgestelle wie die Kamera).
-6. **Außenkamera**
-   Umschalter Führerstand/außen, Kamera um den Zug.
+   b) 11 Wagen folgen dem Gleis ✅ (Wagenreihung `src/sim/e235Formation.ts`, jeder Kasten auf der
+   Sehne durch seine Drehgestelle, `src/train/trainSet.ts`; fehlende Typen vorerst mit vorhandenen
+   Modellen). Offen: eigene Modelle モハE234, サハE234, Wagen 6 mit zwei Stromabnehmern, Schlusslicht
+   クハE234, 2–3 LOD-Stufen.
+6. **Außenkamera** ✅
+   Umschalter Führerstand/außen (Knopf „AUSSEN“), Kamera kreist um den Wagen 11: wischen dreht,
+   zwei Finger/Mausrad zoomen (`src/render/outsideCamera.ts`).
 7. **LED-Anzeigen**
    Pixelmatrix als Canvas-Textur mit Leuchteffekt: Band in Uguisu-Grün, „山手線“ und
    „上野・池袋方面“ im Wechsel, jeweils mit englischer Zeile.

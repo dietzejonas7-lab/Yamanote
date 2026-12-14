@@ -223,6 +223,14 @@ Calls und 65–78 k Dreiecke je Bild.
   „WISCHER“ über AUTO schaltet ihn ein/aus; er wischt 80° hoch und zurück in 1,4 s und parkt nach dem
   letzten Hub (`src/sim/wiper.ts`, PLACEHOLDER `wiper-motion`). Im Außenmodell steht er noch still
   (bewegt wird er, sobald der Zug außen zu sehen ist). Sonnenblende vorerst nicht (Nutzer).
+- **Ganzer Zug + Außenkamera** (Schritt 5b/6): Wagenreihung der 0er nach W235 (`src/sim/e235Formation.ts`,
+  Wagen 11 → 1, 6M5T). Alle 11 Wagen folgen dem Gleis, jeder Wagenkasten auf der Sehne durch seine eigenen
+  Drehgestelle (`carFrame()` in `src/world/carBody.ts`, Modelle geklont, `src/train/trainSet.ts`). Fehlende
+  Typen zeigen vorerst vorhandene Modelle (PLACEHOLDER `e235-car-types`), Wagen 1 und 3 gedreht. Knopf
+  „AUSSEN“: Außenansicht, die Kamera kreist um Wagen 11 (wischen dreht, zwei Finger/Mausrad zoomen,
+  Start vorn rechts, `src/render/outsideCamera.ts`); der Führerstand ist dann ausgeblendet, im Führerstand
+  der Zug. Der Fahrerwischer bewegt sich jetzt auch außen. `?outside` / `npm run shot -- --outside`.
+  Headless: Außenansicht ≈ 180 Draw Calls, 183 k Dreiecke → LOD als Nächstes sinnvoll.
 
 ## Als Nächstes
 
@@ -249,8 +257,8 @@ Calls und 65–78 k Dreiecke je Bild.
 - Führerstand Schritt 4 ist fertig. Offen als Vorschläge: Umschauen im Führerstand (Blick aufs Pult,
   damit der 3D-Fahrschalter sichtbar wird), Sonnenblende (Nutzer: vorerst nicht). Hilfreich: Fotos/Videos
   mit lesbaren Pultbildschirmen, Fahrschalter von der Seite, Wischer bei Regen.
-- Als Nächstes laut Plan: Schritt 5b (übrige Wagentypen, LOD, ganzer Zug auf dem Gleis), dann
-  Außenkamera (6), LED-Anzeigen (7), Monatsblumen (8).
+- Als Nächstes laut Plan: Rest von Schritt 5b (eigene Modelle モハE234/サハE234/Wagen 6, Schlusslicht,
+  LOD), LED-Anzeigen (7), Monatsblumen (8). Rückmeldung des Nutzers zur Außenkamera abwarten.
 
 ## Offene Probleme
 
