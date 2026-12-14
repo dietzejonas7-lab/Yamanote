@@ -238,6 +238,21 @@ Calls und 65–78 k Dreiecke je Bild.
   Hysterese (`src/train/trainSet.ts`). Außenansicht headless: 59 statt 179 Draw Calls, 130 k statt 183 k
   Dreiecke, optisch kein Unterschied. Ein Test prüft, dass die Fernfassungen ≥ 20 % weniger Dreiecke und
   denselben Umriss haben.
+- LED-Anzeigen + Novemberblätter (Phase 2, Schritt 7 und Teil von 8; TF3-Bilder des Nutzers vom
+  14.12.2026, nur ausgemessen): Anzeigefläche 1,40 m (U2) = Schlusslicht 0,10 m | 0,025 m | Anzeige
+  1,15 m | 0,025 m | Schlusslicht 0,10 m (Mod 41 : 11 : 467 px). Matrix 48 × 272 LEDs (im Mod
+  gezählt, PLACEHOLDER `led-matrix-res`). Modell: Schlusslichter (`tailLamps`, Material `tailLamp`)
+  und Knoten `led_display` in Nah- und Fernfassung beider Steuerwagen; Leuchten unbeleuchtet
+  gespeichert, das Spiel schaltet vorn Scheinwerfer, hinten Schlusslichter (`src/train/ledDisplay.ts`).
+  Matrix als Canvas-Textur (4 px je LED, runde Punkte, unbeleuchtete Punkte, Leuchtschein per Blur;
+  `src/train/ledMatrix.ts`), neu gezeichnet nur bei neuem Inhalt. Vorn und hinten im Stand: „山手線 /
+  Yamanote Line“ und „上野・池袋方面 / For Ueno & Ikebukuro“ alle 3 s im Wechsel, weiße Schrift,
+  grüne Leiste aus U2 (`e235-led-layout`). Hinten ab 20 km/h (`flower-switch-speed`) bis zum
+  Stillstand die Novemberblätter: selbst gezeichnete Ginkgo- und Ahornblätter (`src/train/ledFlowers.ts`),
+  zwei Bilder im 3-s-Takt (Blätter drehen und sinken etwas, `flower-animation`); alle Monate zeigen
+  vorerst November (`flower-motifs`). Logik in `src/sim/e235Led.ts`. Außenansicht: Knopf „HECK“
+  kreist um das Zugende. Tests/Werkzeuge: `?rear`, `?flowers`, `npm run shot -- --outside --rear
+  --flowers <s>`, im Screenshot-Modus `window.__yamanoteLed` (Canvas beider Anzeigen).
 
 ## Als Nächstes
 
@@ -255,8 +270,9 @@ Calls und 65–78 k Dreiecke je Bild.
   Vergleichsbilder mit freier Kamera: `npm run model && npm run build && npm run shot:model -- kuha
   --cam px,py,pz,tx,ty,tz[,fov]` (Modellmeter, Plattform liegt auf +x).
 - Klären, ob U1/U2 eigene Fotos sind (dann nach `reference/e235/`).
-- Monatsblumen (Schritt 8): eigene Pixelmotive zeichnen. Bilder von Mod-Texturen nur für allgemeine
-  Fakten (zwei Animationsbilder je Monat, Blumen am unteren Rand auf Schwarz), nichts übernehmen.
+- Monatsblumen (Schritt 8): November ist fertig; die übrigen elf Monate selbst zeichnen (Nutzer
+  wollte erst nur die Blätter). Bilder von Mod-Texturen nur für allgemeine Fakten, nichts übernehmen.
+  Monat in den Einstellungen überschreibbar machen.
 - Licht der Spielszene (`src/render/scene.ts`) ist für three r155+ zu dunkel (Intensitäten ohne π) –
   spätestens mit dem Zug im Spiel anpassen.
 - Phase 2, Schritt 5b ohne Fotos möglich: übrige Wagentypen, LOD (Wagen jetzt 15–18 k Dreiecke, für 11 Wagen nötig), ganzer Zug auf dem Gleis +
@@ -264,8 +280,9 @@ Calls und 65–78 k Dreiecke je Bild.
 - Führerstand Schritt 4 ist fertig. Offen als Vorschläge: Umschauen im Führerstand (Blick aufs Pult,
   damit der 3D-Fahrschalter sichtbar wird), Sonnenblende (Nutzer: vorerst nicht). Hilfreich: Fotos/Videos
   mit lesbaren Pultbildschirmen, Fahrschalter von der Seite, Wischer bei Regen.
-- Als Nächstes laut Plan: Rest von Schritt 5b (eigene Modelle モハE234/サハE234/Wagen 6, Schlusslicht
-  クハE234 – dafür Bilder nötig), LED-Anzeigen (7), Monatsblumen (8).
+- Als Nächstes laut Plan: übrige Monatsblumen (8). Wagen sind für den Nutzer „erstmal“ in Ordnung
+  (eigene Modelle モハE234/サハE234/Wagen 6 später). Layout der Zielanzeige mit einem Bild der echten
+  Front prüfen (`e235-led-layout`).
 
 ## Offene Probleme
 

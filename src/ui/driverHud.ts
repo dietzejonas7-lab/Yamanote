@@ -18,6 +18,8 @@ export interface DriverHudActions {
   wiper(on: boolean): void;
   /** Outside view on or off (cab view). */
   outside(on: boolean): void;
+  /** Outside view: orbit the rear end of the train instead of the lead end. */
+  rear(on: boolean): void;
 }
 
 export interface DriverHud {
@@ -30,6 +32,7 @@ export function createDriverHud(
   stations: readonly StationData[],
   actions: DriverHudActions,
   outside = false,
+  rearView = false,
 ): DriverHud {
   const box = document.createElement('div');
   box.className = 'driver-hud';
@@ -61,10 +64,25 @@ export function createDriverHud(
   view.setAttribute('aria-label', 'Außenansicht');
   view.setAttribute('aria-pressed', String(outside));
   gauge.appendChild(view);
+  // Only in the outside view: look at the rear end (tail lamps, flowers).
+  const rear = document.createElement('button');
+  rear.type = 'button';
+  rear.className = 'auto-button';
+  rear.textContent = 'HECK';
+  rear.setAttribute('aria-label', 'Zugende ansehen');
+  rear.setAttribute('aria-pressed', String(rearView));
+  rear.hidden = !outside;
+  gauge.appendChild(rear);
   view.addEventListener('click', () => {
     const on = view.getAttribute('aria-pressed') !== 'true';
     view.setAttribute('aria-pressed', String(on));
+    rear.hidden = !on;
     actions.outside(on);
+  });
+  rear.addEventListener('click', () => {
+    const on = rear.getAttribute('aria-pressed') !== 'true';
+    rear.setAttribute('aria-pressed', String(on));
+    actions.rear(on);
   });
   wiper.addEventListener('click', () => {
     const on = wiper.getAttribute('aria-pressed') !== 'true';

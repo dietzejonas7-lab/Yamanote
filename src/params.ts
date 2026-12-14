@@ -5,6 +5,8 @@
  * - `?shot`: screenshot mode for tools/shot.ts (no start overlay, no motion,
  *   sets `window.__yamanoteReady` once a few frames are rendered).
  * - `?outside`: start in the outside view.
+ * - `?flowers`: the rear LED display shows the flower from the start.
+ * - `?rear`: the outside view looks at the rear end of the train.
  */
 export interface AppParams {
   /** Start position along s; undefined = default start (first station). */
@@ -12,6 +14,8 @@ export interface AppParams {
   auto: boolean;
   shot: boolean;
   outside: boolean;
+  flowers: boolean;
+  rear: boolean;
 }
 
 export function parseParams(search: string): AppParams {
@@ -23,5 +27,7 @@ export function parseParams(search: string): AppParams {
     auto: q.has('auto'),
     shot: q.has('shot'),
     outside: q.has('outside'),
+    flowers: q.has('flowers'),
+    rear: q.has('rear'),
   };
 }

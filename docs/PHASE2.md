@@ -68,10 +68,10 @@ Vorher mit `npm run thumbs` verkleinern; nur die Verkleinerungen ansehen.
 6. **Außenkamera** ✅
    Umschalter Führerstand/außen (Knopf „AUSSEN“), Kamera kreist um den Wagen 11: wischen dreht,
    zwei Finger/Mausrad zoomen (`src/render/outsideCamera.ts`).
-7. **LED-Anzeigen**
+7. **LED-Anzeigen** ✅ (Layout noch nach echtem Foto prüfen)
    Pixelmatrix als Canvas-Textur mit Leuchteffekt: Band in Uguisu-Grün, „山手線“ und
    „上野・池袋方面“ im Wechsel, jeweils mit englischer Zeile.
-8. **Monatsblumen**
+8. **Monatsblumen** (November ✅, übrige Monate offen)
    Zwölf selbst gezeichnete Pixelmotive (gleiche Blume pro Monat, keine Kopie fremder Bilder),
    3-s-Animation, Umschalten am Zugende ab einer Geschwindigkeit (`flower-switch-speed`),
    Monat vom Gerät, in den Einstellungen überschreibbar.
