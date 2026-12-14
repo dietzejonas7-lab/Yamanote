@@ -216,6 +216,13 @@ Calls und 65–78 k Dreiecke je Bild.
   Querformat: senkrechter Bildwinkel mindestens 54° statt 40° (`src/render/cameraFov.ts`, Vorschlag des
   Nutzers „weiter rauszoomen statt runter“), damit die Bildschirme ganz im Bild sind (≈ 96° waagerecht
   bei 20:9).
+- **Scheibenwischer** (Schritt 4c): Nach dem Nutzer bewegt sich im Betrieb meistens nur der liegende
+  Wischer mit dem Drehpunkt unter dem Fahrerplatz (von außen der rechte der beiden liegenden). Er ist
+  jetzt ein eigener Knoten `wiperDriver` (Ursprung im Drehpunkt) im Führerstandsmodell und im
+  Steuerwagenmodell (`tools/model/wiper.ts`, gemeinsame Geometrie für alle drei Wischer). Knopf
+  „WISCHER“ über AUTO schaltet ihn ein/aus; er wischt 80° hoch und zurück in 1,4 s und parkt nach dem
+  letzten Hub (`src/sim/wiper.ts`, PLACEHOLDER `wiper-motion`). Im Außenmodell steht er noch still
+  (bewegt wird er, sobald der Zug außen zu sehen ist). Sonnenblende vorerst nicht (Nutzer).
 
 ## Als Nächstes
 
@@ -239,10 +246,11 @@ Calls und 65–78 k Dreiecke je Bild.
   spätestens mit dem Zug im Spiel anpassen.
 - Phase 2, Schritt 5b ohne Fotos möglich: übrige Wagentypen, LOD (Wagen jetzt 15–18 k Dreiecke, für 11 Wagen nötig), ganzer Zug auf dem Gleis +
   Außenkamera (Schritt 6).
-- Führerstand Schritt 4 (Rest): Umschauen im Führerstand (Blick aufs Pult, damit der 3D-Fahrschalter
-  sichtbar wird – Vorschlag, Nutzer fragen), Rundinstrumente an der Rückwand, Sonnenblende, Wischer innen. Dafür hilfreich: Bilder aus der
-  Fahrerperspektive (Pult von vorn/oben), Fahrschalter von der Seite. Rückmeldung des Nutzers zur
-  Grundform abwarten (Höhen, Bildausschnitt im Hochformat).
+- Führerstand Schritt 4 ist fertig. Offen als Vorschläge: Umschauen im Führerstand (Blick aufs Pult,
+  damit der 3D-Fahrschalter sichtbar wird), Sonnenblende (Nutzer: vorerst nicht). Hilfreich: Fotos/Videos
+  mit lesbaren Pultbildschirmen, Fahrschalter von der Seite, Wischer bei Regen.
+- Als Nächstes laut Plan: Schritt 5b (übrige Wagentypen, LOD, ganzer Zug auf dem Gleis), dann
+  Außenkamera (6), LED-Anzeigen (7), Monatsblumen (8).
 
 ## Offene Probleme
 

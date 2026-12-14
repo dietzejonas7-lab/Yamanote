@@ -13,6 +13,7 @@ import { addEnd, addRoof, openingOutline } from './body.ts';
 import { addSides, type SideOpenings } from './sideWall.ts';
 import { addBogie } from './bogie.ts';
 import { addFront } from './front.ts';
+import { buildDriverWiper } from './wiper.ts';
 import { Parts } from './parts.ts';
 import { bodySection, type BodySection } from './profile.ts';
 import { addAirConditioner } from './airConditioner.ts';
@@ -104,7 +105,9 @@ function cabCar(antennas: readonly RoofAntenna[], name: string): Group {
   addCrewSteps(parts, s.halfWidth, zFace - CREW_DOOR.u1, zFace - CREW_DOOR.u0);
   runningGear(parts, s, false, AC_CAB_CAR_Z_M);
   addCoupler(parts, REAR_END_Z, -CAR_LENGTH_M / 2);
-  return parts.build(name);
+  const car = parts.build(name);
+  car.add(buildDriverWiper(zFace));
+  return car;
 }
 
 /** クハE235: cab car leading the inner loop (car 11), cab at +z. */

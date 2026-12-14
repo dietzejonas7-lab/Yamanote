@@ -101,6 +101,11 @@ export const WIPERS: Wiper[] = [
   { pivot: [0.809, 2.09], tip: [0.124, 2.31], blade: [[-0.12, 2.31], [0.4, 2.31]] },
   { pivot: [0.907, 2.09], tip: [1.3, 2.72], blade: [[1.3, 2.6], [1.302, 3.12]] },
 ];
+/**
+ * The wiper that moves in service (user, 14.12.2026: mostly only the lying
+ * one furthest right seen from outside, pivot under the driver's place).
+ */
+export const DRIVER_WIPER_INDEX = 1;
 /** Round cap on each wiper pivot. */
 export const WIPER_PIVOT_RADIUS_M = 0.02;
 

@@ -1,5 +1,6 @@
 /**
- * Driver HUD: master controller, speedometer, next stop, autopilot button.
+ * Driver HUD: master controller, speedometer, next stop, autopilot and
+ * wiper buttons.
  * Portrait and landscape layouts live in driverHud.css.
  */
 import './driverHud.css';
@@ -13,6 +14,8 @@ import { createStopPanel } from './stopPanel.ts';
 export interface DriverHudActions {
   lever(notch: Notch): void;
   autopilot(on: boolean): void;
+  /** Driver's windscreen wiper on or off. */
+  wiper(on: boolean): void;
 }
 
 export interface DriverHud {
@@ -41,6 +44,18 @@ export function createDriverHud(
   auto.setAttribute('aria-label', 'Autopilot');
   auto.setAttribute('aria-pressed', 'false');
   gauge.appendChild(auto);
+  const wiper = document.createElement('button');
+  wiper.type = 'button';
+  wiper.className = 'auto-button';
+  wiper.textContent = 'WISCHER';
+  wiper.setAttribute('aria-label', 'Scheibenwischer');
+  wiper.setAttribute('aria-pressed', 'false');
+  gauge.appendChild(wiper);
+  wiper.addEventListener('click', () => {
+    const on = wiper.getAttribute('aria-pressed') !== 'true';
+    wiper.setAttribute('aria-pressed', String(on));
+    actions.wiper(on);
+  });
   const lever = createMasterController(box, actions.lever);
 
   let autoOn = false;

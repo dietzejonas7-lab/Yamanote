@@ -86,6 +86,7 @@ async function main(): Promise<void> {
   const driverHud = createDriverHud(hud, route.stations, {
     lever: (n) => setLever(drive, n),
     autopilot: (on) => setAutopilot(drive, on),
+    wiper: (on) => cab.setWiper(on),
   });
   const credits = createCreditsPanel(hud, __BUILD_ID__);
   createSettingsPanel(hud, settings, {
