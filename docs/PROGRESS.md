@@ -141,6 +141,8 @@ Calls und 65–78 k Dreiecke je Bild.
   dasselbe): Kupplungskopf mit Block, Vertiefung, Führungshorn, Schlitzen und zwei Luftanschlüssen,
   hutförmiger Träger, zwei Federaufhängungen mit sichtbarer Feder, zwei T-Stützen auf der Schürze
   (`src/sim/e235Coupler.ts`, `tools/model/coupler.ts`, neues Material `coupler`).
+  Punktraster symmetrisch (jede zweite Reihe war um einen ganzen Punktabstand verschoben: links fehlte
+  die äußerste Spalte, Hinweis des Nutzers).
 
 ## Als Nächstes
 
