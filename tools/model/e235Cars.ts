@@ -10,6 +10,9 @@ import { MASK_DEPTH_M } from '../../src/sim/e235Front.ts';
 import { AC_CAB_CAR_Z_M, AC_MIDDLE_CAR_Z_M, CAB_E234_ROOF_ANTENNAS, CAB_ROOF_ANTENNAS, type RoofAntenna } from '../../src/sim/e235Equipment.ts';
 import type { Group } from 'three';
 import { addEnd, addRoof, openingOutline } from './body.ts';
+import { addSaloonShell } from './saloon.ts';
+import { addSaloonFittings } from './saloonFittings.ts';
+import { cabCarSaloon } from '../../src/sim/e235Interior.ts';
 import { addSides, type SideOpenings } from './sideWall.ts';
 import { addBogie, addSimpleBogie } from './bogie.ts';
 import { addFront, ledDisplayAnchor } from './front.ts';
@@ -112,6 +115,7 @@ function cabCar(antennas: readonly RoofAntenna[], name: string, detail: Detail):
   const cabWindow = openingOutline(fromFront(CAB_SIDE_WINDOW), (z) => z, WINDOW_CORNER_M);
   side.windows.push(cabWindow);
   side.cabWindow = cabWindow;
+  side.seeThrough = detail === 'full';
   side.crewDoor = {
     door: openingOutline(fromFront(CREW_DOOR), (z) => z, 0.03),
     window: openingOutline(fromFront(CREW_DOOR_WINDOW), (z) => z, 0.04),
@@ -119,6 +123,11 @@ function cabCar(antennas: readonly RoofAntenna[], name: string, detail: Detail):
   addRoof(parts, s, REAR_END_Z, zCorner);
   addRoofEdgeStrips(parts, s, REAR_END_Z, zCorner);
   addSides(parts, s, REAR_END_Z, zCorner, side);
+  if (detail === 'full') {
+    const saloon = cabCarSaloon();
+    addSaloonShell(parts, s, saloon, REAR_END_Z, side.windows.filter((w) => w !== cabWindow));
+    addSaloonFittings(parts, saloon, REAR_END_Z);
+  }
   addEnd(parts, s, REAR_END_Z, -1, detail === 'far');
   addFront(parts, s, zCorner, zFace);
   addCabRoofAntennas(parts, s, zFace, antennas);

@@ -8,6 +8,7 @@ import {
   BODY_LENGTH_CAB_CAR_M,
   BODY_LENGTH_M,
   BODY_WIDTH_M,
+  FLOOR_HEIGHT_M,
   LINE_GREEN,
   ROOF_TOP_M,
 } from '../../src/sim/e235Body.ts';
@@ -205,5 +206,20 @@ describe('generated models', () => {
     const hoses = boxOf(saha, 'hoses');
     expect(hoses.max.z).toBeLessThanOrEqual(CAR_LENGTH_M / 2 + 0.03);
     expect(hoses.min.y).toBeGreaterThan(0.25);
+  });
+
+  it('has a passenger room with see-through windows in the near cab cars only', async () => {
+    for (const name of ['kuha', 'kuha234']) {
+      const scene = await parseGlb(`public/models/e235-${name}.glb`);
+      for (const mesh of ['saloonFloor', 'saloonWall', 'seatBack', 'partition', 'strap', 'window']) expect(scene.getObjectByName(mesh), `${name} ${mesh}`).toBeDefined();
+      const window = scene.getObjectByName('window') as Mesh;
+      expect((window.material as MeshStandardMaterial).transparent).toBe(true);
+      const floor = boxOf(scene, 'saloonFloor');
+      expect(floor.min.y).toBeCloseTo(FLOOR_HEIGHT_M, 4);
+      expect(floor.max.z).toBeLessThan(REAR_END_Z + BODY_LENGTH_CAB_CAR_M - 2.5);
+      expect(floor.max.x).toBeLessThan(1.39);
+    }
+    const far = await parseGlb('public/models/e235-kuha-far.glb');
+    expect(far.getObjectByName('saloonFloor')).toBeUndefined();
   });
 });

@@ -34,7 +34,10 @@ export function updateCabFov(camera: PerspectiveCamera): void {
 export function enableShadows(root: Object3D, cast = true): void {
   root.traverse((o) => {
     if (!(o as Mesh).isMesh) return;
-    o.castShadow = cast;
+    // See-through parts (windows, partitions) let the sun through.
+    const material = (o as Mesh).material;
+    const clear = !Array.isArray(material) && material.transparent;
+    o.castShadow = cast && !clear;
     o.receiveShadow = true;
   });
 }

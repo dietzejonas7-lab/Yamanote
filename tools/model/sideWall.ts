@@ -38,6 +38,8 @@ export interface SideOpenings {
   crewDoor?: { door: Pt[]; window: Pt[] };
   /** The cab side window (one of `windows`), split near its front. */
   cabWindow?: Pt[];
+  /** Passenger windows and door windows see-through (the car has a room inside). */
+  seeThrough?: boolean;
 }
 
 /** Door opening from z0 to z1 (z0 < z1), rounded at the top. */
@@ -83,13 +85,13 @@ function panel(parts: Parts, s: BodySection, side: Side, c: Cut, inward: number,
 }
 
 /** Recessed glass with its reveal, behind a hole in a surface at |x| = x. */
-function glazing(parts: Parts, hole: Pt[], side: Side, x: number, depth: number): void {
+function glazing(parts: Parts, hole: Pt[], side: Side, x: number, depth: number, clear = false): void {
   parts.add('black', reveal(hole, side, x, depth), 'black');
-  parts.add('glass', sideFlat(grow(hole, 0.02), side, x - depth), 'glass');
+  parts.add(clear ? 'window' : 'glass', sideFlat(grow(hole, 0.02), side, x - depth), clear ? 'window' : 'glass');
 }
 
 /** Passenger door: green leaves with windows, rubber seal, green panel above. */
-function door(parts: Parts, s: BodySection, c: Cut, side: Side): void {
+function door(parts: Parts, s: BodySection, c: Cut, side: Side, clear: boolean): void {
   parts.add('stainless', reveal(cutOutline(c), side, s.sideX, DOOR_DEPTH_M), 'body');
   const zc = (c.z0 + c.z1) / 2;
   const half = DOOR_LEAVES_WIDTH_M / 2 + 0.02;
@@ -99,7 +101,7 @@ function door(parts: Parts, s: BodySection, c: Cut, side: Side): void {
     const win = roundedRect(wc, (DOOR_WINDOW_BOTTOM_M + DOOR_WINDOW_TOP_M) / 2, DOOR_WINDOW_WIDTH_M, DOOR_WINDOW_TOP_M - DOOR_WINDOW_BOTTOM_M, 0.04);
     const leaf: Cut = { z0: Math.min(zc, zc + dir * half), z1: Math.max(zc, zc + dir * half), bottom: c.bottom, top: c.top + 0.02 };
     panel(parts, s, side, leaf, DOOR_DEPTH_M, [win], 'green', 'green');
-    glazing(parts, win, side, x, LEAF_GLASS_DEPTH_M);
+    glazing(parts, win, side, x, LEAF_GLASS_DEPTH_M, clear);
   }
   const t = s.taperTop;
   const seal = new BoxGeometry(0.012, c.top - t, 0.02);
@@ -145,8 +147,9 @@ export function addSides(parts: Parts, s: BodySection, z0: number, z1: number, o
       z = c.z1;
     }
     parts.add('stainless', along(full, side, z, z1), 'body');
-    for (const win of openings.windows) glazing(parts, win, side, s.halfWidth, GLASS_DEPTH_M);
-    for (const c of doors) door(parts, s, c, side);
+    const clear = openings.seeThrough === true;
+    for (const win of openings.windows) glazing(parts, win, side, s.halfWidth, GLASS_DEPTH_M, clear && win !== openings.cabWindow);
+    for (const c of doors) door(parts, s, c, side, clear);
     if (crew && openings.crewDoor) crewDoor(parts, s, crew, openings.crewDoor.window, side);
   }
   addWindowDetails(parts, s, openings.windows, openings.cabWindow);
