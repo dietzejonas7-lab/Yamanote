@@ -196,6 +196,10 @@ Calls und 65–78 k Dreiecke je Bild.
   Rundinstrumente über dem Seitenfenster, Schalttafel und Regal links der Rückwandtür, Schildkasten,
   gelbe Matte, Kiste hinten rechts, Klimagerät mit Rahmen (`cabFittings.ts`, `cabRoom.ts`). Kamera über
   dem Fahrersitz (2,8 m, 0,8 m links, 1,8 m hinter der Spitze), Blick 6° nach unten.
+- Hinweis des Nutzers: die linke Führerstandstür lag direkt vor/neben dem Sitz, in der Mod liegt sie
+  dahinter. Pult flacher (Vorderkante 0,68 m hinter der Front, Gehäuse 0,15–0,25 m), Sitz 0,8 m hinter
+  der Front, Podest endet an der Tür (d 0,35–1,08 m), Lehne steht auf der Sitzfläche; Kamera 1,7 m hinter
+  der Spitze.
 
 ## Als Nächstes
 

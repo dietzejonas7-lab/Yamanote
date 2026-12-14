@@ -22,11 +22,11 @@ export const FRONT_TO_BOGIE_M = (CAR_LENGTH_M - BOGIE_CENTRE_DISTANCE_M) / 2;
 // PLACEHOLDER(cab-eye-position): camera in the cab relative to the front end of
 // the train: distance behind it, height above top of rail, lateral offset
 // (positive = left in the direction of travel). Over the driver's seat of the
-// cab model (src/sim/e235Cab.ts: seat 1.05 m behind the front wall, which is
+// cab model (src/sim/e235Cab.ts: seat 0.8 m behind the front wall, crew door behind it, which is
 // 0.3 m behind the coupling plane), a little behind and above a seated
 // driver's eye like the cab view of the TF3 mod, so desk and instruments stay
 // in the picture; on the seat's centre line 0.8 m left.
-export const CAB_EYE_BEHIND_FRONT_M = 1.8;
+export const CAB_EYE_BEHIND_FRONT_M = 1.7;
 export const CAB_EYE_HEIGHT_M = 2.8;
 export const CAB_EYE_LATERAL_M = 0.8;
 
