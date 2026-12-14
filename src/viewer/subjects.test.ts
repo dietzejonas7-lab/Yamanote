@@ -4,14 +4,16 @@ import { parseSubject, subjectCars } from './subjects.ts';
 
 describe('viewer subjects', () => {
   it('falls back to the cab car', () => {
-    expect(parseSubject('pair')).toBe('pair');
+    expect(parseSubject('set')).toBe('set');
+    expect(parseSubject('saha')).toBe('saha');
     expect(parseSubject(null)).toBe('kuha');
     expect(parseSubject('train')).toBe('kuha');
   });
 
-  it('couples the pair one car length apart', () => {
-    const cars = subjectCars('pair');
-    expect(cars).toHaveLength(2);
+  it('couples the three cars one car length apart', () => {
+    const cars = subjectCars('set');
+    expect(cars).toHaveLength(3);
     expect(cars[0]![1] - cars[1]![1]).toBe(CAR_LENGTH_M);
+    expect(cars[1]![1] - cars[2]![1]).toBe(CAR_LENGTH_M);
   });
 });

@@ -164,14 +164,24 @@ Calls und 65–78 k Dreiecke je Bild.
   Dachblech mit Längsrippen (eigenes Mesh `roofRibs`, beide Wagen). Antennen des Steuerwagens nach
   dem Mod in `antennas.ts` (drei Kegelmasten auf Fußplatten, eine Kuppel). `loft` nimmt jetzt auch je
   Punkt ein eigenes z. kuha 18,0 k Dreiecke / 19 Meshes, moha 14,8 k / 14.
+- Dachgarten der Mittelwagen nach TF3 (Wagen 2 und 3 des Mods = Wagen 10 und 9 des echten Zugs laut
+  Formationstabelle W235: クハE235 · サハE235 · モハE235): neues Modell `e235-saha.glb`
+  (Beiwagen ohne Stromabnehmer, Türversatz von Wagen 10 noch offen: `e235-car10-door`); Klimagerät
+  der Mittelwagen 0,8 m aus der Mitte. Stromabnehmer neu (`pantograph.ts`): Platten, Isolatoren,
+  X-Rahmen, Lagerbock, Hubzylinder, Arme aus Längen berechnet (eingeklappt), Kopf mit gebogenen
+  Hörnern; jetzt am Ende zum Steuerwagen hin wie im Mod. Ableiter und flache Kabelstränge
+  (`roof.ts`), erhöhte Randstreifen auf allen Dächern (`roofPlate.ts`). Viewer: Wagen 10, Wagen 9,
+  „Drei Wagen“. kuha 18,1 k Dreiecke / 20 Meshes, saha 13,0 k / 13, moha 15,3 k / 15.
 
 ## Als Nächstes
 
 - **Stand 14.12.2026:** Front ist für den Nutzer „erstmal so“ in Ordnung (PR #12: gerade Oberkante,
   Zielanzeige, Kupplung, Punktraster, Dach, Unterbau, drei Wischer). Mit der **Seitenansicht** ist er
   noch nicht ganz zufrieden – was genau, sagt er mit den neuen Bildern. Dachgarten des Steuerwagens
-  nach TF3 umgebaut (Rückmeldung des Nutzers abwarten); danach weitere Wagen und Führerstand.
-  Im Mod noch nicht nachgebaut: erhöhte glatte Streifen an den Dachkanten (Bild 3/4 vom 14.12.).
+  nach TF3 umgebaut, für gut befunden („ja besser“); Wagen 10 und 9 nach TF3 gebaut (Rückmeldung
+  abwarten). Danach: Türversatz Wagen 10, weitere Wagentypen (モハE234, サハE234, クハE234),
+  Führerstand. Der Mod zeigt den Stromabnehmer gehoben; wir haben ihn eingeklappt (Fahrdrahthöhe
+  unbekannt), Heben kommt mit der Oberleitung.
 - Der Nutzer schickt viele Detailbilder aus einem Transport-Fever-3-Mod der E235 (frei bewegliche
   Kamera), **auch vom Führerstand**. Nur ansehen und abmessen, nicht ins Repo, nichts nachzeichnen;
   Werte als „TF3-Mod“, ≈ und PLACEHOLDER, echte Fotos haben Vorrang. Ziele: Seitenansicht, Tiefen der

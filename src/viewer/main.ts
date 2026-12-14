@@ -2,7 +2,7 @@
  * Model viewer (viewer.html): shows the generated train models with rails
  * and a platform for checking shape and proportions, on the phone or headless.
  *
- * URL: `?car=kuha|moha|pair` and `?view=front|side|quarter` set the first
+ * URL: `?car=kuha|saha|moha|set` and `?view=front|side|quarter` set the first
  * subject and view; `?shot` sets `window.__yamanoteReady` once rendered
  * (tools/shot-model.ts).
  */
