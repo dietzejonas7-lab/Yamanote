@@ -1,13 +1,18 @@
 /** The driver's cab model, carried along with the lead car body. */
 import { Matrix4, Mesh, MeshStandardMaterial, type Object3D, Vector3 } from 'three';
+import { masterHandleAngle } from '../sim/e235MasterController.ts';
+import type { Notch } from '../sim/train.ts';
 import type { CarFrame } from '../world/carBody.ts';
 import { E235_CAB_MODEL, loadModel } from './trainModel.ts';
 
 export interface Cab {
   /** Resolves once the model is in the scene (or failed to load). */
   ready: Promise<void>;
-  /** Puts the cab into the pose of the lead car. */
-  update(frame: CarFrame): void;
+  /**
+   * Puts the cab into the pose of the lead car and moves the master
+   * controller handle towards `lever` (dt: seconds since the last frame).
+   */
+  update(frame: CarFrame, lever: Notch, dt: number): void;
 }
 
 /**
@@ -17,15 +22,27 @@ export interface Cab {
  */
 const CAB_FILL = 0.35;
 
+/** Name of the handle node in e235-cab.glb (tools/model/cabController.ts). */
+const MASTER_HANDLE_NODE = 'masterHandle';
+/**
+ * Time constant of the handle following the lever: a hand moves it notch by
+ * notch quickly but not instantly. Animation choice, not a measured value.
+ */
+const HANDLE_LAG_S = 0.06;
+
 function addFill(root: Object3D): void {
   root.traverse((o) => {
     if (!(o instanceof Mesh) || !(o.material instanceof MeshStandardMaterial)) return;
+    // Lit parts (scale lamps) keep their own glow.
+    if (o.material.emissive.getHex() !== 0) return;
     o.material.emissive.copy(o.material.color).multiplyScalar(CAB_FILL);
   });
 }
 
 export function createCab(parent: Object3D): Cab {
   let model: Object3D | null = null;
+  let handle: Object3D | null = null;
+  let angle = 0;
   const m = new Matrix4();
   const l = new Vector3();
   const u = new Vector3();
@@ -34,14 +51,21 @@ export function createCab(parent: Object3D): Cab {
     .then((group) => {
       group.matrixAutoUpdate = false;
       addFill(group);
+      handle = group.getObjectByName(MASTER_HANDLE_NODE) ?? null;
+      if (!handle) console.error('cab model: no master controller handle');
       model = group;
       parent.add(group);
     })
     .catch((e: unknown) => console.error('cab model:', e));
   return {
     ready,
-    update(frame) {
+    update(frame, lever, dt) {
       if (!model) return;
+      if (handle) {
+        const target = masterHandleAngle(lever);
+        angle = target + (angle - target) * Math.exp(-Math.max(0, dt) / HANDLE_LAG_S);
+        handle.rotation.x = angle;
+      }
       m.makeBasis(l.fromArray(frame.left), u.fromArray(frame.up), f.fromArray(frame.forward));
       m.setPosition(...frame.origin);
       model.matrix.copy(m);

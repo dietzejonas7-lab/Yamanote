@@ -113,7 +113,7 @@ async function main(): Promise<void> {
     lastS = s;
 
     cabView(path, s, eye);
-    cab.update(eye.body);
+    cab.update(eye.body, drive.lever, frameSeconds);
     camera.position.set(eye.x, eye.y, eye.z);
     // Along the (pitched) body axis.
     const [fx, fy, fz] = eye.body.forward;

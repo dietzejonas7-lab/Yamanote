@@ -42,9 +42,9 @@ Vorher mit `npm run thumbs` verkleinern; nur die Verkleinerungen ansehen.
    TF3-Mod, Instrumente nach echten Daten. Eigenes Modell `public/models/e235-cab.glb`
    (`tools/model/cab*.ts`, Maße `src/sim/e235Cab.ts`), fährt im Spiel mit der Lage des
    Wagenkastens mit (`src/train/cab.ts`); Bildschirme vorerst dunkle Flächen.
-4. **Führerstand: Bedienelemente + Anzeigen**
-   3D-Einhebel-Fahrschalter synchron zum Touch-Hebel, Tacho/Monitore als Canvas-Texturen,
-   Scheibenwischer.
+4. **Führerstand: Bedienelemente + Anzeigen** (in Arbeit)
+   3D-Einhebel-Fahrschalter synchron zum Touch-Hebel ✅ (Knoten `masterHandle` in
+   `e235-cab.glb`, `src/train/cab.ts`), Tacho/Monitore als Canvas-Texturen, Scheibenwischer.
 5. **Außenmodell + LOD**
    a) **Detailmodell** ✅ (vorgezogen, weil der Platzhalter „viel zu simpel“ aussah):
    `e235-kuha.glb` (クハE235, Wagen 11, führt den Innenring) und `e235-moha.glb` (モハE235 mit

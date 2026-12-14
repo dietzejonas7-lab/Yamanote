@@ -200,6 +200,12 @@ Calls und 65–78 k Dreiecke je Bild.
   dahinter. Pult flacher (Vorderkante 0,68 m hinter der Front, Gehäuse 0,15–0,25 m), Sitz 0,8 m hinter
   der Front, Podest endet an der Tür (d 0,35–1,08 m), Lehne steht auf der Sitzfläche; Kamera 1,7 m hinter
   der Spitze.
+- **3D-Fahrschalter** (Phase 2, Schritt 4a): schwarze Platte mit Schlitz, Stufenskala (EB rot, N grün,
+  sonst weiß, `lamp`-Material leuchtet) und Leuchtring nach der Mod (`tools/model/cabController.ts`);
+  der Hebel ist ein eigener Knoten `masterHandle` (Ursprung im Drehpunkt) und folgt im Spiel dem
+  Touch-Hebel (`drive.lever`, 5° je Stufe, N senkrecht, kurz nachlaufend, `src/train/cab.ts`).
+  Maße/Winkel `src/sim/e235MasterController.ts` (PLACEHOLDER `mc-handle-angle`). Aus der
+  Fahrerkamera ist er nicht zu sehen (liegt unter dem Bildausschnitt) – nur im Modell-Viewer.
 
 ## Als Nächstes
 
@@ -223,7 +229,8 @@ Calls und 65–78 k Dreiecke je Bild.
   spätestens mit dem Zug im Spiel anpassen.
 - Phase 2, Schritt 5b ohne Fotos möglich: übrige Wagentypen, LOD (Wagen jetzt 15–18 k Dreiecke, für 11 Wagen nötig), ganzer Zug auf dem Gleis +
   Außenkamera (Schritt 6).
-- Führerstand Schritt 4: 3D-Fahrschalter synchron zum Touch-Hebel, Bildschirme als Canvas-Texturen,
+- Führerstand Schritt 4 (Rest): Umschauen im Führerstand (Blick aufs Pult, damit der 3D-Fahrschalter
+  sichtbar wird – Vorschlag, Nutzer fragen), Bildschirme als Canvas-Texturen,
   Rundinstrumente an der Rückwand, Sonnenblende, Wischer innen. Dafür hilfreich: Bilder aus der
   Fahrerperspektive (Pult von vorn/oben), Fahrschalter von der Seite. Rückmeldung des Nutzers zur
   Grundform abwarten (Höhen, Bildausschnitt im Hochformat).

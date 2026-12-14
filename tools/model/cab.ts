@@ -5,6 +5,7 @@
  */
 import type { Group } from 'three';
 import { addCabCabinet } from './cabCabinet.ts';
+import { addMasterControllerPlate, buildMasterHandle } from './cabController.ts';
 import { addCabDesk } from './cabDesk.ts';
 import { addCabFittings } from './cabFittings.ts';
 import { addCabRoom, cabFrame } from './cabRoom.ts';
@@ -20,5 +21,8 @@ export function buildCab(): Group {
   addCabCabinet(parts, f);
   addCabSeat(parts, f);
   addCabFittings(parts, f);
-  return parts.build('E235-cab');
+  addMasterControllerPlate(parts, f);
+  const cab = parts.build('E235-cab');
+  cab.add(buildMasterHandle(f));
+  return cab;
 }
