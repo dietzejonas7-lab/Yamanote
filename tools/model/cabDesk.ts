@@ -2,8 +2,8 @@
  * Driver's desk after the TF3 mod: grey desk with knee space, black
  * instrument housing with its face items, master-controller plate, dark lip
  * with the ATS tab, switch block towards the cabinets. Sizes in
- * src/sim/e235Cab.ts. Screens are dark surfaces for now; levers and live
- * displays come in the next step.
+ * src/sim/e235Cab.ts. Screens are dark surfaces for now; live displays come
+ * later.
  */
 import type { BufferGeometry } from 'three';
 import {
@@ -74,8 +74,7 @@ function body(parts: Parts, f: CabFrame): void {
   parts.add('interiorDark', boxFromTo(0.86, SURF - 0.17, z(LIP + 0.08), 1.1, SURF - 0.06, z(LIP)), 'cabDark');
   parts.add('red', planeZ(z(LIP + 0.08) - 0.002, -1, circle(1.03, SURF - 0.115, 0.018, 12)), 'cabRed');
   parts.add('equipment', planeZ(z(LIP + 0.05) - 0.002, -1, circle(0.62, SURF - 0.06, 0.022, 12)), 'cabEquipment');
-  // On the work surface: master-controller plate on the left, a handle bar in the middle.
-  parts.add('black', planeY(SURF + 0.002, 1, rect(1.07, z(LIP - 0.03), 1.34, z(LIP - 0.24))), 'cabBlack');
+  // On the work surface: a handle bar in the middle (master controller: cabController.ts).
   parts.add('black', boxFromTo(0.56, SURF, z(LIP - 0.2), 0.76, SURF + 0.03, z(LIP - 0.23)), 'cabBlack');
 }
 

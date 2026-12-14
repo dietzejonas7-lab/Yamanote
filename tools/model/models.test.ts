@@ -13,6 +13,7 @@ import {
 } from '../../src/sim/e235Body.ts';
 import { AC_TOP_M, PANTOGRAPH_LOWERED_M, WHEEL_DIAMETER_M } from '../../src/sim/e235Equipment.ts';
 import { CAB_FLOOR_M, DESK_SURFACE_M, HOUSING_TOP_M, SEAT_HEIGHT_M } from '../../src/sim/e235Cab.ts';
+import { MC_PIVOT_Y_M, MC_SLOT_X_M } from '../../src/sim/e235MasterController.ts';
 import { RAIL_CENTRE_OFFSET_M } from '../../src/world/trackConstants.ts';
 import { exportGlb } from '../lib/glb.ts';
 import { MODELS } from './models.ts';
@@ -97,5 +98,15 @@ describe('generated models', () => {
     expect(screens.max.y).toBeLessThan(HOUSING_TOP_M);
     expect(screens.min.y).toBeGreaterThan(DESK_SURFACE_M);
     expect(boxOf(scene, 'cabSeat').max.y).toBeGreaterThan(SEAT_HEIGHT_M);
+  });
+
+  it('keeps the master controller handle as its own node at the pivot, grip above the desk', async () => {
+    const scene = await parseGlb('public/models/e235-cab.glb');
+    const handle = scene.getObjectByName('masterHandle');
+    expect(handle).toBeDefined();
+    expect(handle!.position.x).toBeCloseTo(MC_SLOT_X_M, 4);
+    expect(handle!.position.y).toBeCloseTo(MC_PIVOT_Y_M, 4);
+    const grip = boxOf(scene, 'mcStem', 'mcGrip');
+    expect(grip.max.y).toBeGreaterThan(DESK_SURFACE_M + 0.08);
   });
 });
