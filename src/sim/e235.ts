@@ -19,16 +19,16 @@ export const BOGIE_CENTRE_DISTANCE_M = 13.8;
  */
 export const FRONT_TO_BOGIE_M = (CAR_LENGTH_M - BOGIE_CENTRE_DISTANCE_M) / 2;
 
-// PLACEHOLDER(cab-eye-position): driver's eye relative to the front end of the
-// train: distance behind it, height above top of rail, lateral offset
-// (positive = left in the direction of travel). Seated driver of the cab model
-// (src/sim/e235Cab.ts): seat 1.1 m behind the front wall, which is 0.3 m
-// behind the coupling plane; eye 0.85 m above the 1.9 m cushion, head leaning
-// back 0.2 m behind the seat centre (camera choice: the screens stay ~0.8 m
-// away), on the seat's centre line 0.85 m left (seat by the left wall, photo R2).
-export const CAB_EYE_BEHIND_FRONT_M = 1.6;
-export const CAB_EYE_HEIGHT_M = 2.75;
-export const CAB_EYE_LATERAL_M = 0.85;
+// PLACEHOLDER(cab-eye-position): camera in the cab relative to the front end of
+// the train: distance behind it, height above top of rail, lateral offset
+// (positive = left in the direction of travel). Over the driver's seat of the
+// cab model (src/sim/e235Cab.ts: seat 1.05 m behind the front wall, which is
+// 0.3 m behind the coupling plane), a little behind and above a seated
+// driver's eye like the cab view of the TF3 mod, so desk and instruments stay
+// in the picture; on the seat's centre line 0.8 m left.
+export const CAB_EYE_BEHIND_FRONT_M = 1.8;
+export const CAB_EYE_HEIGHT_M = 2.8;
+export const CAB_EYE_LATERAL_M = 0.8;
 
 // ---------------------------------------------------------------------------
 // Performance. Source unless marked: ja.wikipedia „JR東日本E235系電車“,

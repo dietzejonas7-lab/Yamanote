@@ -109,7 +109,7 @@ function frontWall(parts: Parts, f: CabFrame): void {
   const screen = roundedRect(0, WINDSCREEN_BOTTOM_M + h / 2, 2 * CAB_WINDSCREEN_HALF_WIDTH_M, h, 0.1);
   parts.add('interior', planeZ(f.zFront, -1, endOutline(), [screen]), 'cabWalls');
   parts.add('interiorDark', revealZ(screen, f.zFront, f.zFace - 0.02), 'cabDark');
-  // Overhead box along the windscreen top (plain grey on photos R1/R2).
+  // Overhead console along the windscreen top, its back face with louvres.
   const zb = f.zFront - OVERHEAD_DEPTH_M;
   const box: Pt[] = [
     [f.zFront, DIVIDER_M],
@@ -118,10 +118,30 @@ function frontWall(parts: Parts, f: CabFrame): void {
     [zb, OVERHEAD_LOW_M],
   ];
   parts.add('interior', prismX(box, -CAB_WINDSCREEN_HALF_WIDTH_M, CAB_WINDSCREEN_HALF_WIDTH_M), 'cabWalls');
+  const louvres = [-0.85, 0, 0.85].flatMap((x) =>
+    [0, 1, 2].map((k) => planeZ(zb - 0.003, -1, rect(x - 0.3, 3.2 + k * 0.045, x + 0.3, 3.22 + k * 0.045))),
+  );
+  parts.add('black', louvres, 'cabBlack');
 }
 
 function ceiling(parts: Parts, f: CabFrame): void {
   parts.add('interior', planeY(C, -1, rect(-CW, f.zBack, CW, f.zFront)), 'cabWalls');
+  // Air-conditioning unit in the middle of the ceiling (mod): light frame
+  // hanging below the ceiling, black recessed field with slats.
+  const z0 = f.zFront - 1.65;
+  const z1 = f.zFront - 0.65;
+  const [hx, t, drop] = [0.75, 0.08, 0.1];
+  const frame = [
+    boxFromTo(-hx, C - drop, z0, hx, C, z0 + t),
+    boxFromTo(-hx, C - drop, z1 - t, hx, C, z1),
+    boxFromTo(-hx, C - drop, z0, -hx + t, C, z1),
+    boxFromTo(hx - t, C - drop, z0, hx, C, z1),
+  ];
+  parts.add('interior', frame, 'cabWalls');
+  parts.add('black', planeY(C - 0.05, -1, rect(-hx + t, z0 + t, hx - t, z1 - t)), 'cabBlack');
+  const slats: BufferGeometry[] = [];
+  for (let z = z0 + t + 0.04; z < z1 - t - 0.02; z += 0.06) slats.push(boxFromTo(-hx + t, C - 0.085, z, hx - t, C - 0.05, z + 0.01));
+  parts.add('interiorDark', slats, 'cabDark');
 }
 
 function backWall(parts: Parts, f: CabFrame): void {
@@ -137,18 +157,8 @@ function backWall(parts: Parts, f: CabFrame): void {
   parts.add('stainless', revealZ(rect(-BD, F, BD, BDT), z - 0.03, z), 'cabTrim');
   parts.add('black', planeZ(z - 0.03, 1, rect(-BD, F, BD, BDT), [doorWindow]), 'cabBlack');
   parts.add('glass', [...windows, doorWindow].map((w) => planeZ(z - 0.04, 1, w)), 'cabGlass');
-  // Tall switch panels in the corners beside the crew doors (mod).
-  const panels: BufferGeometry[] = [];
-  const faces: BufferGeometry[] = [];
-  for (const side of [1, -1]) {
-    const [x0, x1] = [side * 1.24, side * 1.39].sort((a, b) => a - b) as [number, number];
-    panels.push(boxFromTo(x0, 1.7, z, x1, 2.9, z + 0.05));
-    faces.push(planeZ(z + 0.052, 1, rect(x0 + 0.025, 1.95, x1 - 0.025, 2.75)));
-  }
-  parts.add('interior', panels, 'cabWalls');
-  parts.add('interiorDark', faces, 'cabDark');
-  // Open shelf unit at the right rear (mod).
-  const sx: [number, number] = [-0.98, -0.42];
+  // Open shelf unit left of the door (mod, photo 32), low box in the right rear corner (photo 36).
+  const sx: [number, number] = [0.42, 0.98];
   const sz: [number, number] = [z, z + 0.32];
   const top = F + 1.0;
   const shelf = [
@@ -157,6 +167,9 @@ function backWall(parts: Parts, f: CabFrame): void {
     ...[0, 0.25, 0.5, 0.75, 0.98].map((k) => boxFromTo(sx[0], F + k, sz[0], sx[1], F + k + 0.02, sz[1])),
   ];
   parts.add('interiorDark', shelf, 'cabDark');
+  parts.add('interior', boxFromTo(-W + 0.02, F, z, -0.75, F + 0.6, z + 0.45), 'cabWalls');
+  // Yellow mat in front of the door (mod).
+  parts.add('yellow', boxFromTo(-BD + 0.02, F, z + 0.04, BD - 0.02, F + 0.006, z + 0.45), 'cabMats');
 }
 
 function floor(parts: Parts, f: CabFrame): void {

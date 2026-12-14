@@ -69,3 +69,11 @@ export function revealX(pts: Pt[], x0: number, x1: number): BufferGeometry {
   // Drawn in (z, y) and built along its own z, which Z_TO_X turns into −x.
   return revealZ(pts, -Math.max(x0, x1), -Math.min(x0, x1)).applyMatrix4(Z_TO_X);
 }
+
+/** Circle (polygon), counter-clockwise. */
+export function circle(cx: number, cy: number, r: number, n = 16): Pt[] {
+  return Array.from({ length: n }, (_, i): Pt => {
+    const a = (2 * Math.PI * i) / n;
+    return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+  });
+}

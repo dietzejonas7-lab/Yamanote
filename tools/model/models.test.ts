@@ -12,7 +12,7 @@ import {
   ROOF_TOP_M,
 } from '../../src/sim/e235Body.ts';
 import { AC_TOP_M, PANTOGRAPH_LOWERED_M, WHEEL_DIAMETER_M } from '../../src/sim/e235Equipment.ts';
-import { CAB_FLOOR_M, DESK_SURFACE_M, SCREEN_HOOD_M, SEAT_HEIGHT_M } from '../../src/sim/e235Cab.ts';
+import { CAB_FLOOR_M, DESK_SURFACE_M, HOUSING_TOP_M, SEAT_HEIGHT_M } from '../../src/sim/e235Cab.ts';
 import { RAIL_CENTRE_OFFSET_M } from '../../src/world/trackConstants.ts';
 import { exportGlb } from '../lib/glb.ts';
 import { MODELS } from './models.ts';
@@ -92,9 +92,9 @@ describe('generated models', () => {
     expect(all.max.y).toBeLessThan(ROOF_TOP_M);
     expect(boxOf(scene, 'cabFloor').min.y).toBeCloseTo(CAB_FLOOR_M, 4);
     const screens = boxOf(scene, 'cabScreens');
-    // On the driver's (left, +x) half, below the hood and above the work surface.
+    // On the driver's (left, +x) half, below the housing top and above the work surface.
     expect(screens.max.x).toBeGreaterThan(0.5);
-    expect(screens.max.y).toBeLessThan(SCREEN_HOOD_M);
+    expect(screens.max.y).toBeLessThan(HOUSING_TOP_M);
     expect(screens.min.y).toBeGreaterThan(DESK_SURFACE_M);
     expect(boxOf(scene, 'cabSeat').max.y).toBeGreaterThan(SEAT_HEIGHT_M);
   });

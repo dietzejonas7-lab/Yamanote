@@ -25,7 +25,9 @@ export type MaterialName =
   | 'cabFloor'
   | 'screen'
   | 'seat'
-  | 'yellow';
+  | 'yellow'
+  | 'red'
+  | 'desk';
 
 function standard(name: string, color: number, roughness: number, metalness = 0): MeshStandardMaterial {
   return new MeshStandardMaterial({ name, color, roughness, metalness });
@@ -57,12 +59,14 @@ export function createMaterials(): Record<MaterialName, MeshStandardMaterial> {
     lamp,
     led: standard('led', 0x0b0c0d, 0.15),
     ledBand,
-    // PLACEHOLDER(e235-cab): cab colours after photos R1/R2 and the TF3 mod.
+    // PLACEHOLDER(e235-cab): cab colours after the TF3 mod screenshots.
     interior: standard('interior', 0xb3b8bc, 0.7),
-    interiorDark: standard('interiorDark', 0x6e7277, 0.7),
+    interiorDark: standard('interiorDark', 0x4d5156, 0.7),
     cabFloor: standard('cabFloor', 0x676b70, 0.9),
     screen: standard('screen', 0x0e1a24, 0.5),
     seat: standard('seat', 0x2e3c94, 0.85),
     yellow: standard('yellow', 0xd8b31f, 0.8),
+    red: standard('red', 0xc0262b, 0.5),
+    desk: standard('desk', 0x85898e, 0.7),
   };
 }

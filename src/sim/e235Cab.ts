@@ -1,31 +1,29 @@
 /**
- * Driver's cab of the E235-0 (both cab cars alike). Room, desk and seat
- * follow two photos of the real cab the user sent on 14.12.2026 (R1: from
- * behind the driver, R2: from the right rear; docs/E235_DIMENSIONS.md);
- * where they show nothing (back wall, ceiling behind), the TF3 mod.
- * Heights above the top of rail; `fromFace` = metres behind the front face of
- * the body; x from the centre line, +x = left in the direction of travel
- * (driver's side).
+ * Driver's cab of the E235-0 (both cab cars alike), modelled 1:1 after the
+ * TF3 mod with proportions fitted to the real body (user decision
+ * 14.12.2026: "1:1 wie im Mod, nur die Proportionen passend"). Sizes are read
+ * off the mod screenshots with the windscreen, the crew door and the body
+ * width as scale. Heights above the top of rail; `d` = metres behind the
+ * inside of the front wall; x from the centre line, +x = left in the
+ * direction of travel (driver's side).
  *
  * No Three.js imports here (src/sim must stay engine-free).
  */
-
 import { FLOOR_HEIGHT_M } from './e235Body.ts';
-import { DIVIDER_M } from './e235Front.ts';
 
 // PLACEHOLDER(e235-cab): all values in this file unless a source is named.
 
 /**
  * Walkway floor at the floor height of the car (1.13 m): the crew doors
- * start at 1.14 m on the outside (e235Side.ts), and the desk then sits just
- * under the windscreen as in the mod.
+ * start at 1.14 m on the outside (e235Side.ts).
  */
 export const CAB_FLOOR_M = FLOOR_HEIGHT_M;
-/** Raised driver's platform under desk and seat (0.3 m above the walkway, mod). */
+/** Raised driver's platform under the seat (one step, mod). */
 export const DRIVER_PLATFORM_M = CAB_FLOOR_M + 0.3;
-/** Inside of the front wall, the back wall, side walls and the flat ceiling. */
+/** Inside of the front wall and of the back wall, behind the front face; side walls; flat ceiling. */
 export const CAB_FRONT_FROM_FACE_M = 0.12;
-export const CAB_BACK_FROM_FACE_M = 2.15;
+/** Mod: a switch panel fits between the crew door and the back wall. */
+export const CAB_BACK_FROM_FACE_M = 2.5;
 export const CAB_HALF_WIDTH_M = 1.4;
 export const CAB_CEILING_M = 3.36;
 /** Side walls turn into the ceiling with a sloped strip: wall top, where the flat ceiling starts. */
@@ -38,57 +36,55 @@ export const CAB_WINDSCREEN_HALF_WIDTH_M = 1.28;
 export const OVERHEAD_DEPTH_M = 0.55;
 export const OVERHEAD_LOW_M = 3.16;
 
-/**
- * Desk across the whole width (photos R1/R2, real cab クハE234-17/-22): one
- * black instrument console under the windscreen, a grey work surface in
- * front of it, grey cabinets below; knee space only under the driver.
- * x range, dashboard top under the windscreen.
- */
-export const DESK_X_M: readonly [number, number] = [-1.32, 1.4];
-export const KNEE_X_M: readonly [number, number] = [0.45, 1.22];
+/** Driver's desk from the left wall: x range, dashboard height under the windscreen. */
+export const DESK_X_M: readonly [number, number] = [0.36, 1.4];
 export const DASHBOARD_M = 2.18;
-/** Work surface (0.73 m above the platform, a usual desk height): height, front lip distance behind the front wall. */
-export const DESK_SURFACE_M = DRIVER_PLATFORM_M + 0.73;
-export const DESK_LIP_M = 0.95;
+/** Work surface: height (a little above the cabinet top, mod), front lip behind the front wall. */
+export const DESK_SURFACE_M = 2.1;
+export const DESK_LIP_M = 0.8;
 /**
- * Instrument face of the console, inclined 50° from the horizontal
- * (W235; E233: 65°). Its top (hood) is the lower edge of the windscreen as
- * seen from inside: on photo R1 the visible windscreen is 3.2 times as wide
- * as high, i.e. 0.8 m high under the overhead box (W235 gives 1 410 mm for
- * the desk equipment, which with the floor here would be 2.54 m; reference
- * level unclear).
+ * Black instrument housing standing on the desk (mod): x range, top height,
+ * top from/to behind the front wall, face inclined towards the driver.
+ * The visible windscreen above it is ~0.9 m high, as on photo R1.
  */
-export const SCREEN_TILT_DEG = 50;
-export const SCREEN_HOOD_M = DIVIDER_M - 0.8;
-/** Hood edge behind the front wall. */
-export const SCREEN_HOOD_FROM_FRONT_M = 0.45;
+export const HOUSING_X_M: readonly [number, number] = [0.24, 1.32];
+export const HOUSING_TOP_M = 2.36;
+export const HOUSING_TOP_D_M: readonly [number, number] = [0.25, 0.37];
+export const HOUSING_TILT_DEG = 60;
 
-export type ConsoleItemKind = 'screen' | 'panel' | 'switches';
+export type FaceItemKind = 'screen' | 'buttons' | 'gauge';
 /**
- * Items on the console face, left to right as the driver sees them (photo
- * R2): gauge screen (two round dials), main screen, panel with the red ring,
- * switch panel, the large screen on the assistant's side. Centre x, width,
- * height along the face; sizes from the photos (≈ ±3 cm, desk width as scale).
+ * Items on the housing face, left to right as the driver sees them (mod):
+ * dark screen, column with red/yellow buttons, TIMS screen, red-ring gauge
+ * panel. Centre x, width, height along the face.
  */
-export const CONSOLE_ITEMS: readonly { kind: ConsoleItemKind; x: number; w: number; h: number }[] = [
-  { kind: 'screen', x: 1.03, w: 0.26, h: 0.17 },
-  { kind: 'screen', x: 0.66, w: 0.3, h: 0.19 },
-  { kind: 'panel', x: 0.36, w: 0.13, h: 0.18 },
-  { kind: 'switches', x: -0.08, w: 0.32, h: 0.16 },
-  { kind: 'screen', x: -0.72, w: 0.38, h: 0.25 },
+export const FACE_ITEMS: readonly { kind: FaceItemKind; x: number; w: number; h: number }[] = [
+  { kind: 'screen', x: 1.09, w: 0.29, h: 0.19 },
+  { kind: 'buttons', x: 0.89, w: 0.07, h: 0.19 },
+  { kind: 'screen', x: 0.655, w: 0.36, h: 0.22 },
+  { kind: 'gauge', x: 0.345, w: 0.1, h: 0.18 },
 ];
 
-/** Driver's platform: x range, from/to behind the front wall. */
-export const PLATFORM_X_M: readonly [number, number] = [0.45, 1.4];
-export const PLATFORM_Z_M: readonly [number, number] = [0.55, 1.5];
-/** Driver's seat (next to the left wall, photo R2): centre (x, behind the front wall), cushion height and size. */
-export const SEAT_AT_M: readonly [number, number] = [0.85, 1.1];
-export const SEAT_HEIGHT_M = DRIVER_PLATFORM_M + 0.47;
-export const SEAT_SIZE_M: readonly [number, number] = [0.5, 0.48];
-export const SEAT_BACK_M = 0.62;
+/** Raised switch block between desk and cabinets: x range, top. */
+export const SWITCH_BLOCK_X_M: readonly [number, number] = [0.1, 0.36];
+export const SWITCH_BLOCK_TOP_M = 2.12;
+
+/** Cabinets on the assistant's side: 870 mm above the walkway (W235); reach back to the crew door. */
+export const CABINET_X_M: readonly [number, number] = [-1.4, 0.1];
+export const CABINET_TOP_M = CAB_FLOOR_M + 0.87;
+export const CABINET_BACK_D_M = 1.08;
+
+/** Driver's platform: x range, d range (one step in front of the crew door). */
+export const PLATFORM_X_M: readonly [number, number] = [0.1, 1.4];
+export const PLATFORM_D_M: readonly [number, number] = [0.45, 1.25];
+/** Driver's seat: centre (x, d), cushion height and size, backrest height. */
+export const SEAT_AT_M: readonly [number, number] = [0.8, 1.05];
+export const SEAT_HEIGHT_M = DRIVER_PLATFORM_M + 0.4;
+export const SEAT_SIZE_M: readonly [number, number] = [0.48, 0.46];
+export const SEAT_BACK_M = 0.7;
 
 /** Door into the passenger room in the back wall: half width, top; windows either side. */
 export const BACK_DOOR_HALF_WIDTH_M = 0.32;
 export const BACK_DOOR_TOP_M = 3.0;
-export const BACK_WINDOW_X_M: readonly [number, number] = [0.5, 1.22];
-export const BACK_WINDOW_Y_M: readonly [number, number] = [1.85, 2.65];
+export const BACK_WINDOW_X_M: readonly [number, number] = [0.55, 1.25];
+export const BACK_WINDOW_Y_M: readonly [number, number] = [1.95, 2.75];
