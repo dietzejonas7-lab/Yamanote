@@ -213,7 +213,9 @@ Calls und 65–78 k Dreiecke je Bild.
   (PLACEHOLDER `e235-cab-displays`). Das Modell trägt dafür leere Ankerknoten mit der Bildschirmgröße
   (`tools/model/cabScreenAnchors.ts`); die Lage auf der Gehäusefront rechnet `facePoint()` in
   `src/sim/e235Cab.ts` für Modell und Anker gleich. Armlehne am Fahrersitz entfernt (Mod hat keine).
-  Im Querformat sind die Bildschirme vom Bildausschnitt angeschnitten.
+  Querformat: senkrechter Bildwinkel mindestens 54° statt 40° (`src/render/cameraFov.ts`, Vorschlag des
+  Nutzers „weiter rauszoomen statt runter“), damit die Bildschirme ganz im Bild sind (≈ 96° waagerecht
+  bei 20:9).
 
 ## Als Nächstes
 
@@ -238,8 +240,7 @@ Calls und 65–78 k Dreiecke je Bild.
 - Phase 2, Schritt 5b ohne Fotos möglich: übrige Wagentypen, LOD (Wagen jetzt 15–18 k Dreiecke, für 11 Wagen nötig), ganzer Zug auf dem Gleis +
   Außenkamera (Schritt 6).
 - Führerstand Schritt 4 (Rest): Umschauen im Führerstand (Blick aufs Pult, damit der 3D-Fahrschalter
-  sichtbar wird – Vorschlag, Nutzer fragen), Bildausschnitt im Querformat (Bildschirme angeschnitten),
-  Rundinstrumente an der Rückwand, Sonnenblende, Wischer innen. Dafür hilfreich: Bilder aus der
+  sichtbar wird – Vorschlag, Nutzer fragen), Rundinstrumente an der Rückwand, Sonnenblende, Wischer innen. Dafür hilfreich: Bilder aus der
   Fahrerperspektive (Pult von vorn/oben), Fahrschalter von der Seite. Rückmeldung des Nutzers zur
   Grundform abwarten (Höhen, Bildausschnitt im Hochformat).
 

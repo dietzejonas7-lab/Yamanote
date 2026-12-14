@@ -7,8 +7,13 @@ const DEG = Math.PI / 180;
 
 /** Horizontal view we aim for (reached in landscape). */
 export const CAB_HFOV_TARGET_DEG = 70;
-/** Vertical limits: portrait would otherwise need > 110° to show 70° across. */
-export const CAB_VFOV_MIN_DEG = 40;
+/**
+ * Vertical limits: portrait would otherwise need > 110° to show 70° across.
+ * The minimum keeps the desk screens in the picture on wide landscape
+ * screens (their lower edge is ≈ 31° below the horizontal seen from the
+ * driver's eye, the view looks 6° down): wider instead of lower.
+ */
+export const CAB_VFOV_MIN_DEG = 54;
 export const CAB_VFOV_MAX_DEG = 75;
 
 /** Vertical FOV in degrees (Three.js PerspectiveCamera.fov) for width / height. */
