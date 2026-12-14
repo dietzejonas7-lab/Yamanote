@@ -1,8 +1,7 @@
 /**
- * The windscreen wiper that moves in service: switched on it sweeps up and
- * back like a car wiper; switched off it finishes its stroke and parks.
- * Plain numbers. Which one: WIPERS[MOVING_WIPER_INDEX] in
- * src/sim/e235Front.ts (user, 14.12.2026).
+ * Windscreen wiper motion: switched on, the moving wipers sweep out and back
+ * like car wipers; switched off they finish their stroke and park. Plain
+ * numbers. Which wipers and which way: MOVING_WIPERS in src/sim/e235Front.ts.
  */
 
 // PLACEHOLDER(wiper-motion): sweep angle and time for one stroke up and back.

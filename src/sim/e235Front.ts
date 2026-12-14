@@ -101,15 +101,25 @@ export const WIPERS: Wiper[] = [
   { pivot: [0.809, 2.09], tip: [0.124, 2.31], blade: [[-0.12, 2.31], [0.4, 2.31]] },
   { pivot: [0.907, 2.09], tip: [1.3, 2.72], blade: [[1.3, 2.6], [1.302, 3.12]] },
 ];
+/** A wiper that moves: its index in WIPERS, turning +1 = counter-clockwise seen from the front. */
+export interface WiperDrive {
+  index: number;
+  turn: 1 | -1;
+}
 /**
- * The wiper that moves in service (user, 14.12.2026, after seeing the outside
- * view: the one on the left seen from the cab, furthest right seen from the
- * front, on the driver's side). It sweeps from its parked position along the
- * windscreen edge towards the middle: counter-clockwise seen from the front
- * (+1; −1 would be clockwise).
+ * Which wipers move (user, 14.12.2026): the real train has a mode with only
+ * the driver-side wiper (index 2, sweeping from the windscreen edge to the
+ * middle, turn +1) and one with only the two lower wipers, in parallel
+ * (indices 0 and 1, sweeping up, turn −1). Shown: the two lower ones.
  */
-export const MOVING_WIPER_INDEX = 2;
-export const MOVING_WIPER_TURN: 1 | -1 = 1;
+export const MOVING_WIPERS: readonly WiperDrive[] = [
+  { index: 0, turn: -1 },
+  { index: 1, turn: -1 },
+];
+/** Every wiper is its own node `wiper<index>` in the cab and cab-car models, origin at its pivot. */
+export function wiperNodeName(index: number): string {
+  return `wiper${index}`;
+}
 /** Round cap on each wiper pivot. */
 export const WIPER_PIVOT_RADIUS_M = 0.02;
 
