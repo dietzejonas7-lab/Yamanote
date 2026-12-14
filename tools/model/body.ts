@@ -2,10 +2,17 @@
  * Car body shell of the E235: roof and corner lofted from the cross-section,
  * end walls, gangway. The side walls are in sideWall.ts.
  */
-import { FLOOR_HEIGHT_M, ROOF_RIB_HALF_SPAN_M, ROOF_RIB_HEIGHT_M, ROOF_RIB_PITCH_M } from '../../src/sim/e235Body.ts';
-import { GANGWAY_TOP_M, GANGWAY_WIDTH_M } from '../../src/sim/e235Equipment.ts';
+import {
+  BODY_END_GAP_M,
+  FLOOR_HEIGHT_M,
+  ROOF_RIB_HALF_SPAN_M,
+  ROOF_RIB_HEIGHT_M,
+  ROOF_RIB_PITCH_M,
+} from '../../src/sim/e235Body.ts';
+import { END_COVER_M, GANGWAY_TOP_M, GANGWAY_WIDTH_M, JUMPER_HOSES_M } from '../../src/sim/e235Equipment.ts';
 import type { Opening } from '../../src/sim/e235Side.ts';
-import { BoxGeometry, type BufferGeometry } from 'three';
+import { BoxGeometry, type BufferGeometry, CubicBezierCurve3, TubeGeometry, Vector3 } from 'three';
+import { boxFromTo } from './shapes.ts';
 import { cap, loft, roundedRect } from './loft.ts';
 import type { Parts } from './parts.ts';
 import type { BodySection, Pt } from './profile.ts';
@@ -53,8 +60,46 @@ export function openingOutline(o: Opening, zOf: (u: number) => number, corner: n
   return roundedRect((za + zb) / 2, (o.bottom + o.top) / 2, Math.abs(zb - za), o.top - o.bottom, corner);
 }
 
-/** End wall at z (facing ±z) with the gangway bellows towards the coupling plane. */
-export function addEnd(parts: Parts, s: BodySection, z: number, facing: Side): void {
+/** Anti-fall plates beside the gangway, standing out from the end wall at z into the gap. */
+function endCovers(s: BodySection, z: number, facing: Side): BufferGeometry[] {
+  const c = END_COVER_M;
+  const zOut = z + facing * c.out;
+  return [1, -1].map((side) => {
+    const x = side * (s.sideX(c.bottom) - c.inset);
+    return boxFromTo(x - c.thickness / 2, c.bottom, Math.min(z, zOut), x + c.thickness / 2, c.top, Math.max(z, zOut));
+  });
+}
+
+/** Jumper hoses: from sockets under the body end down to their lowest point in the coupling plane. */
+function jumperHoses(z: number, facing: Side): BufferGeometry[] {
+  const h = JUMPER_HOSES_M;
+  const zPlane = z + facing * BODY_END_GAP_M;
+  const zSocket = z - facing * h.socketIn;
+  const hoses: BufferGeometry[] = [];
+  for (const side of [1, -1]) {
+    h.x.forEach((x, i) => {
+      const low = h.low[i]!;
+      const curve = new CubicBezierCurve3(
+        new Vector3(side * x, h.socketY, zSocket),
+        new Vector3(side * x, low - 0.05, zSocket + facing * 0.05),
+        new Vector3(side * x, low, zPlane - facing * 0.25),
+        new Vector3(side * x, low, zPlane),
+      );
+      const g = new TubeGeometry(curve, 14, h.radius, 7, false);
+      g.deleteAttribute('uv');
+      hoses.push(g);
+    });
+  }
+  return hoses;
+}
+
+/**
+ * End wall at z (facing ±z) with the gangway bellows towards the coupling
+ * plane, the anti-fall plates and (unless `simple`) the jumper hoses.
+ */
+export function addEnd(parts: Parts, s: BodySection, z: number, facing: Side, simple = false): void {
+  parts.add('stainless', endCovers(s, z, facing), 'endCovers');
+  if (!simple) parts.add('rubber', jumperHoses(z, facing), 'hoses');
   parts.add('stainless', cap(s.closed, z, facing), 'body');
   const h = GANGWAY_TOP_M - (FLOOR_HEIGHT_M - 0.08);
   const bellows = new BoxGeometry(GANGWAY_WIDTH_M, h, BELLOWS_DEPTH_M);

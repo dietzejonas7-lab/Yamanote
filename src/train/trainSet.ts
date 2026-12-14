@@ -11,6 +11,7 @@ import type { TrackPath } from '../world/trackPath.ts';
 import { findWipers } from './cab.ts';
 import { enableShadows } from '../render/scene.ts';
 import { type EndDisplay, createEndDisplay, lightEnd } from './ledDisplay.ts';
+import { type SideDisplays, createSideDisplays } from './sideLed.ts';
 import type { LedContent } from '../sim/e235Led.ts';
 import {
   E235_CAB_CAR_E234_MODEL,
@@ -56,7 +57,8 @@ export interface TrainSet {
   /** Places the cars for the front end at `sFront`; turns the lead car's wipers. */
   update(path: TrackPath, sFront: number, wiperAngle: number): void;
   /** What the LED displays at the lead and the rear end show. */
-  showLed(front: LedContent, rear: LedContent): void;
+  /** End displays, and the page of the side displays (sim/e235Led.ts sideLed). */
+  showLed(front: LedContent, rear: LedContent, side: number): void;
   /** The canvases of both LED displays (for screenshot tools). */
   ledCanvases(): HTMLCanvasElement[];
 }
@@ -69,6 +71,7 @@ export function createTrainSet(parent: Object3D): TrainSet {
   const cars: { obj: Object3D; turned: boolean }[] = [];
   let wipers: { node: Object3D; turn: number }[] = [];
   let ends: [EndDisplay, EndDisplay] | null = null;
+  let sides: SideDisplays | null = null;
   const frame: CarFrame = { origin: [0, 0, 0], left: [1, 0, 0], up: [0, 1, 0], forward: [0, 0, 1] };
   const m = new Matrix4();
   const l = new Vector3();
@@ -98,6 +101,7 @@ export function createTrainSet(parent: Object3D): TrainSet {
       lightEnd(head.children, 'head');
       lightEnd(tail.children, 'tail');
       ends = [createEndDisplay(head.children), createEndDisplay(tail.children)];
+      sides = createSideDisplays([...head.children, ...tail.children]);
     }
   })().catch((e: unknown) => console.error('train models:', e));
 
@@ -123,11 +127,12 @@ export function createTrainSet(parent: Object3D): TrainSet {
       });
       for (const w of wipers) w.node.rotation.z = w.turn * wiperAngle;
     },
-    showLed(front, rear) {
+    showLed(front, rear, side) {
       if (!root.visible || !ends) return;
       ends[0].show(front);
       ends[1].show(rear);
+      sides?.show(side);
     },
-    ledCanvases: () => ends?.map((e) => e.canvas) ?? [],
+    ledCanvases: () => [...(ends?.map((e) => e.canvas) ?? []), ...(sides ? [sides.canvas] : [])],
   };
 }

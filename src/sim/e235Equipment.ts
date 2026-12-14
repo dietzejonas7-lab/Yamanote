@@ -122,3 +122,13 @@ export const CREW_STEP_BOTTOM_M = 0.5;
 export const CREW_STEP_RUNGS = 2;
 export const GANGWAY_WIDTH_M = 1.2;
 export const GANGWAY_TOP_M = 3.05;
+
+/*
+ * Between the cars (TF3 mod, user 14.12.2026; PLACEHOLDER(e235-car-ends)):
+ * stainless anti-fall plates beside the gangway, standing out from each body
+ * end into the gap near both car sides, and jumper hoses hanging in U-shapes
+ * from the underframe ends, three on each side, meeting in the coupling plane.
+ */
+export const END_COVER_M = { out: 0.16, bottom: 1.15, top: 2.28, thickness: 0.02, inset: 0.06 };
+/** Jumper hoses: lateral positions, socket height and set-back from the body end, lowest points, radius. */
+export const JUMPER_HOSES_M = { x: [0.5, 0.65, 0.8], socketY: 0.92, socketIn: 0.3, low: [0.58, 0.46, 0.34], radius: 0.022 };

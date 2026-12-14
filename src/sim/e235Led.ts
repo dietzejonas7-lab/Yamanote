@@ -5,6 +5,8 @@
  * rear end switches to the flower of the month (CLAUDE.md, user 14.12.2026:
  * the flowers only ever show at the rear cab car).
  */
+import { LED_DISPLAY_HEIGHT_M } from './e235Front.ts';
+import { SIDE_DISPLAY_M } from './e235Side.ts';
 
 /**
  * Pixel matrix of the display between the tail lamps. Counted on the TF3 mod
@@ -74,4 +76,26 @@ export function rearLed(st: RearLedState, t: number, month: number, always = REA
 /** Same content, same picture: the display redraws only when this key changes. */
 export function ledKey(c: LedContent): string {
   return c.kind === 'destination' ? `d${c.page}` : `f${c.month}.${c.frame}`;
+}
+
+/** LED pitch of the end display (square pixels). */
+export const LED_PITCH_M = LED_DISPLAY_HEIGHT_M / LED_ROWS;
+
+/**
+ * Side destination displays of the cab cars (SIDE_DISPLAY_M, e235Side.ts).
+ * PLACEHOLDER(e235-side-led): the same LED pitch as the end display is
+ * assumed; layout (line name on a green field, then the direction, Japanese
+ * and English pages alternating) not checked on the real train.
+ */
+export const SIDE_LED_ROWS = Math.round(SIDE_DISPLAY_M.height / LED_PITCH_M);
+export const SIDE_LED_COLS = Math.round(SIDE_DISPLAY_M.width / LED_PITCH_M);
+const [LINE, DIRECTION] = DESTINATION_PAGES;
+export const SIDE_PAGES = [
+  { line: LINE.ja, direction: DIRECTION.ja },
+  { line: LINE.en, direction: DIRECTION.en },
+] as const;
+
+/** Page of the side displays at time t (s): 0 Japanese, 1 English. */
+export function sideLed(t: number): number {
+  return Math.floor(t / LED_PAGE_S) % SIDE_PAGES.length;
 }

@@ -11,15 +11,15 @@ import { drawFlower } from './ledFlowers.ts';
 /** Canvas pixels per LED in the texture (rendering choice). */
 export const PX_PER_LED = 4;
 
-function canvas(w: number, h: number): HTMLCanvasElement {
+export function canvas(w: number, h: number): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
   return c;
 }
 
-const JA_FONT = '"Noto Sans CJK JP", "Noto Sans JP", "Hiragino Sans", sans-serif';
-const TEXT = '#f4f4f0';
+export const JA_FONT = '"Noto Sans CJK JP", "Noto Sans JP", "Hiragino Sans", sans-serif';
+export const TEXT = '#f4f4f0';
 
 /**
  * Destination page. PLACEHOLDER(e235-led-layout): white text on black, the
@@ -48,10 +48,29 @@ export interface LedPainter {
   paint(content: LedContent): void;
 }
 
+/** The display between the tail lamps (LED_COLS × LED_ROWS). */
 export function createLedPainter(): LedPainter {
+  const m = createLedMatrix(LED_COLS, LED_ROWS);
+  return {
+    canvas: m.canvas,
+    paint: (content) =>
+      m.paint((ctx) => {
+        if (content.kind === 'destination') drawDestination(ctx, content.page);
+        else drawFlower(ctx, content.month, content.frame);
+      }),
+  };
+}
+
+export interface LedMatrix {
+  readonly canvas: HTMLCanvasElement;
+  /** Redraws the matrix; `draw` paints at one canvas pixel per LED. */
+  paint(draw: (ctx: CanvasRenderingContext2D) => void): void;
+}
+
+export function createLedMatrix(cols: number, rows: number): LedMatrix {
   const P = PX_PER_LED;
-  const [W, H] = [LED_COLS * P, LED_ROWS * P];
-  const small = canvas(LED_COLS, LED_ROWS);
+  const [W, H] = [cols * P, rows * P];
+  const small = canvas(cols, rows);
   const sctx = small.getContext('2d', { willReadFrequently: true })!;
   const out = canvas(W, H);
   const ctx = out.getContext('2d')!;
@@ -65,8 +84,8 @@ export function createLedPainter(): LedPainter {
     d.fillRect(0, 0, W, H);
     d.fillStyle = '#fff';
     u.fillStyle = '#16181a';
-    for (let y = 0; y < LED_ROWS; y++) {
-      for (let x = 0; x < LED_COLS; x++) {
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
         d.beginPath();
         d.roundRect(x * P + 0.4, y * P + 0.4, P - 0.8, P - 0.8, P * 0.3);
         d.fill();
@@ -77,12 +96,11 @@ export function createLedPainter(): LedPainter {
 
   return {
     canvas: out,
-    paint(content) {
-      sctx.clearRect(0, 0, LED_COLS, LED_ROWS);
-      if (content.kind === 'destination') drawDestination(sctx, content.page);
-      else drawFlower(sctx, content.month, content.frame);
+    paint(draw) {
+      sctx.clearRect(0, 0, cols, rows);
+      draw(sctx);
       // Each LED is on or off: cut the smooth drawing at half coverage.
-      const img = sctx.getImageData(0, 0, LED_COLS, LED_ROWS);
+      const img = sctx.getImageData(0, 0, cols, rows);
       const a = img.data;
       for (let i = 0; i < a.length; i += 4) {
         if (a[i + 3]! < 110) a[i] = a[i + 1] = a[i + 2] = 0;

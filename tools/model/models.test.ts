@@ -11,9 +11,10 @@ import {
   LINE_GREEN,
   ROOF_TOP_M,
 } from '../../src/sim/e235Body.ts';
-import { AC_TOP_M, PANTOGRAPH_LOWERED_M, WHEEL_DIAMETER_M } from '../../src/sim/e235Equipment.ts';
+import { AC_TOP_M, END_COVER_M, PANTOGRAPH_LOWERED_M, WHEEL_DIAMETER_M } from '../../src/sim/e235Equipment.ts';
 import { CAB_FLOOR_M, DESK_SURFACE_M, HOUSING_TOP_M, SEAT_HEIGHT_M } from '../../src/sim/e235Cab.ts';
 import { FRONT_LED_WIDTH_M, LED_DISPLAY_NODE, LED_DISPLAY_WIDTH_M, WIPERS, wiperNodeName } from '../../src/sim/e235Front.ts';
+import { SIDE_DISPLAY_M, SIDE_DISPLAY_NODES, sideDisplayFromFront } from '../../src/sim/e235Side.ts';
 import { MC_PIVOT_Y_M, MC_SLOT_X_M } from '../../src/sim/e235MasterController.ts';
 import { RAIL_CENTRE_OFFSET_M } from '../../src/world/trackConstants.ts';
 import { exportGlb } from '../lib/glb.ts';
@@ -176,5 +177,33 @@ describe('generated models', () => {
       expect(tails.max.x - tails.min.x).toBeCloseTo(FRONT_LED_WIDTH_M, 3);
       expect(tails.max.z).toBeCloseTo(node!.position.z, 4);
     }
+  });
+
+  it('has a side display on both sides of each cab car, above the window between doors 2 and 3', async () => {
+    const zFace = REAR_END_Z + BODY_LENGTH_CAB_CAR_M;
+    for (const name of ['kuha', 'kuha234', 'kuha-far', 'kuha234-far']) {
+      const scene = await parseGlb(`public/models/e235-${name}.glb`);
+      for (const [nodeName, sign] of [[SIDE_DISPLAY_NODES.left, 1], [SIDE_DISPLAY_NODES.right, -1]] as const) {
+        const node = scene.getObjectByName(nodeName);
+        expect(node, `${name} ${nodeName}`).toBeDefined();
+        expect(Math.sign(node!.position.x)).toBe(sign);
+        expect(Math.abs(node!.position.x)).toBeGreaterThan(1.45);
+        expect(node!.position.z).toBeCloseTo(zFace - sideDisplayFromFront(), 4);
+        expect(node!.position.y).toBeCloseTo(SIDE_DISPLAY_M.bottom + SIDE_DISPLAY_M.height / 2, 4);
+        expect(node!.userData.width).toBeCloseTo(SIDE_DISPLAY_M.width, 6);
+      }
+    }
+  });
+
+  it('carries window and door frames, crew-door rails, end plates and (near only) jumper hoses', async () => {
+    const near = await parseGlb('public/models/e235-kuha.glb');
+    for (const mesh of ['frames', 'rails', 'endCovers', 'hoses']) expect(near.getObjectByName(mesh), mesh).toBeDefined();
+    const saha = await parseGlb('public/models/e235-saha.glb');
+    const covers = boxOf(saha, 'endCovers');
+    expect(covers.max.z).toBeCloseTo(-REAR_END_Z + END_COVER_M.out, 4);
+    expect(covers.min.z).toBeCloseTo(REAR_END_Z - END_COVER_M.out, 4);
+    const hoses = boxOf(saha, 'hoses');
+    expect(hoses.max.z).toBeLessThanOrEqual(CAR_LENGTH_M / 2 + 0.03);
+    expect(hoses.min.y).toBeGreaterThan(0.25);
   });
 });

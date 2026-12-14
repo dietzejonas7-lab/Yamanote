@@ -20,6 +20,7 @@ import { cap, loft, roundedRect } from './loft.ts';
 import type { Parts } from './parts.ts';
 import type { BodySection, Pt } from './profile.ts';
 import { grow, reveal, sideFlat, subdivide, type Side } from './side.ts';
+import { addCrewRails, addDoorFrame, addWindowDetails } from './sideDetails.ts';
 
 /** Modelling choices for the recesses (not measured). */
 const GLASS_DEPTH_M = 0.025;
@@ -35,6 +36,8 @@ export interface SideOpenings {
   doors: number[];
   /** Crew door: outline of the door and of its window. */
   crewDoor?: { door: Pt[]; window: Pt[] };
+  /** The cab side window (one of `windows`), split near its front. */
+  cabWindow?: Pt[];
 }
 
 /** Door opening from z0 to z1 (z0 < z1), rounded at the top. */
@@ -146,6 +149,9 @@ export function addSides(parts: Parts, s: BodySection, z0: number, z1: number, o
     for (const c of doors) door(parts, s, c, side);
     if (crew && openings.crewDoor) crewDoor(parts, s, crew, openings.crewDoor.window, side);
   }
+  addWindowDetails(parts, s, openings.windows, openings.cabWindow);
+  for (const c of doors) addDoorFrame(parts, s, c.z0, c.z1, t, c.top);
+  if (crew) addCrewRails(parts, s, crew.z0, crew.z1);
   const xb = s.sideX(s.bottom);
   const under: Pt[] = [
     [-xb, z0],
