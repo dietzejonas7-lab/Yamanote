@@ -58,8 +58,11 @@ function set(v: Vec3, x: number, y: number, z: number): void {
 const front: TrackSample = { x: 0, y: 0, z: 0, dx: 0, dz: -1 };
 const rear: TrackSample = { x: 0, y: 0, z: 0, dx: 0, dz: -1 };
 
-/** Car frame, then the eye in it, for the front end of the train at `sFront`. */
-export function cabView(path: TrackPath, sFront: number, out: CabView): CabView {
+/**
+ * Car-model frame of a car whose front end (coupling plane) is at `sFront`:
+ * body axis through both bogie centres, pitched with the gradient.
+ */
+export function carFrame(path: TrackPath, sFront: number, out: CarFrame): CarFrame {
   const sBogie = sFront - FRONT_TO_BOGIE_M;
   path.sample(sBogie, front);
   path.sample(sBogie - BOGIE_CENTRE_DISTANCE_M, rear);
@@ -69,15 +72,20 @@ export function cabView(path: TrackPath, sFront: number, out: CabView): CabView 
   const dx = len > 1e-6 ? ex / len : front.dx;
   const dz = len > 1e-6 ? ez / len : front.dz;
   const slope = (front.y - rear.y) / BOGIE_CENTRE_DISTANCE_M;
-  // Body axis through both bogie centres, pitched with the gradient.
   const n = Math.hypot(1, slope);
-  const { origin: o, left, up, forward: fw } = out.body;
+  const { origin: o, left, up, forward: fw } = out;
   set(fw, dx / n, slope / n, dz / n);
   set(left, dz, 0, -dx);
   // up = forward × left
   set(up, fw[1] * left[2] - fw[2] * left[1], fw[2] * left[0] - fw[0] * left[2], fw[0] * left[1] - fw[1] * left[0]);
   const toCentre = BOGIE_CENTRE_DISTANCE_M / 2;
   set(o, front.x - fw[0] * toCentre, front.y - fw[1] * toCentre, front.z - fw[2] * toCentre);
+  return out;
+}
+
+/** Car frame of the lead car, then the eye in it, for the front end of the train at `sFront`. */
+export function cabView(path: TrackPath, sFront: number, out: CabView): CabView {
+  const { origin: o, left, up, forward: fw } = carFrame(path, sFront, out.body);
   // The eye in model axes: lateral, height, distance ahead of the car centre.
   const lat = CAB_EYE_LATERAL_M;
   const h = CAB_EYE_HEIGHT_M;
@@ -85,7 +93,8 @@ export function cabView(path: TrackPath, sFront: number, out: CabView): CabView 
   out.x = o[0] + left[0] * lat + up[0] * h + fw[0] * ahead;
   out.y = o[1] + left[1] * lat + up[1] * h + fw[1] * ahead;
   out.z = o[2] + left[2] * lat + up[2] * h + fw[2] * ahead;
-  out.dx = dx;
-  out.dz = dz;
+  const h0 = Math.hypot(fw[0], fw[2]);
+  out.dx = fw[0] / h0;
+  out.dz = fw[2] / h0;
   return out;
 }

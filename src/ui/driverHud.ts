@@ -1,6 +1,6 @@
 /**
- * Driver HUD: master controller, speedometer, next stop, autopilot and
- * wiper buttons.
+ * Driver HUD: master controller, speedometer, next stop, autopilot, wiper
+ * and outside-view buttons.
  * Portrait and landscape layouts live in driverHud.css.
  */
 import './driverHud.css';
@@ -16,6 +16,8 @@ export interface DriverHudActions {
   autopilot(on: boolean): void;
   /** Driver's windscreen wiper on or off. */
   wiper(on: boolean): void;
+  /** Outside view on or off (cab view). */
+  outside(on: boolean): void;
 }
 
 export interface DriverHud {
@@ -27,6 +29,7 @@ export function createDriverHud(
   root: HTMLElement,
   stations: readonly StationData[],
   actions: DriverHudActions,
+  outside = false,
 ): DriverHud {
   const box = document.createElement('div');
   box.className = 'driver-hud';
@@ -51,6 +54,18 @@ export function createDriverHud(
   wiper.setAttribute('aria-label', 'Scheibenwischer');
   wiper.setAttribute('aria-pressed', 'false');
   gauge.appendChild(wiper);
+  const view = document.createElement('button');
+  view.type = 'button';
+  view.className = 'auto-button';
+  view.textContent = 'AUSSEN';
+  view.setAttribute('aria-label', 'Außenansicht');
+  view.setAttribute('aria-pressed', String(outside));
+  gauge.appendChild(view);
+  view.addEventListener('click', () => {
+    const on = view.getAttribute('aria-pressed') !== 'true';
+    view.setAttribute('aria-pressed', String(on));
+    actions.outside(on);
+  });
   wiper.addEventListener('click', () => {
     const on = wiper.getAttribute('aria-pressed') !== 'true';
     wiper.setAttribute('aria-pressed', String(on));

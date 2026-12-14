@@ -3,11 +3,11 @@ import { parseParams } from './params.ts';
 
 describe('parseParams', () => {
   it('defaults to no start position and normal mode', () => {
-    expect(parseParams('')).toEqual({ startS: undefined, auto: false, shot: false });
+    expect(parseParams('')).toEqual({ startS: undefined, auto: false, shot: false, outside: false });
   });
 
   it('reads the start position and shot flag', () => {
-    expect(parseParams('?s=250.5&shot&auto')).toEqual({ startS: 250.5, auto: true, shot: true });
+    expect(parseParams('?s=250.5&shot&auto&outside')).toEqual({ startS: 250.5, auto: true, shot: true, outside: true });
   });
 
   it('ignores invalid positions', () => {

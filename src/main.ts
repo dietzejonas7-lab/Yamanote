@@ -12,6 +12,9 @@ import { waitForStart } from './ui/screenMode.ts';
 import { loadSettings } from './ui/settings.ts';
 import { createSettingsPanel } from './ui/settingsPanel.ts';
 import { createCab } from './train/cab.ts';
+import { createTrainSet } from './train/trainSet.ts';
+import { attachOrbitInput, defaultOrbit, orbitPose } from './render/outsideCamera.ts';
+import { createWiper, stepWiper, wiperAngle } from './sim/wiper.ts';
 import { cabView, emptyCabView } from './world/carBody.ts';
 import { createChunkManager } from './world/chunkManager.ts';
 import { createGround } from './world/ground.ts';
@@ -59,6 +62,17 @@ async function main(): Promise<void> {
   const chunks = createChunkManager(scene, path);
   scene.add(createPlatforms(route, path, stops));
   const cab = createCab(scene, route.stations);
+  const train = createTrainSet(scene);
+  let outside = params.outside;
+  const setOutside = (on: boolean) => {
+    outside = on;
+    cab.setVisible(!on);
+    train.setVisible(on);
+  };
+  setOutside(outside);
+  const orbit = defaultOrbit();
+  attachOrbitInput(renderer.domElement, orbit, () => outside);
+  const wiper = createWiper();
 
   const onResize = () => {
     resize(camera);
@@ -86,8 +100,9 @@ async function main(): Promise<void> {
   const driverHud = createDriverHud(hud, route.stations, {
     lever: (n) => setLever(drive, n),
     autopilot: (on) => setAutopilot(drive, on),
-    wiper: (on) => cab.setWiper(on),
-  });
+    wiper: (on) => (wiper.on = on),
+    outside: setOutside,
+  }, outside);
   const credits = createCreditsPanel(hud, __BUILD_ID__);
   createSettingsPanel(hud, settings, {
     restart() {
@@ -100,8 +115,10 @@ async function main(): Promise<void> {
   const started = waitForStart(byId('start'), params.shot, () => settings.orientation);
 
   const eye = emptyCabView();
-  let cabReady = false;
-  void cab.ready.then(() => (cabReady = true));
+  let modelsReady = false;
+  void Promise.all([cab.ready, train.ready]).then(() => (modelsReady = true));
+  const camPos: [number, number, number] = [0, 0, 0];
+  const camTarget: [number, number, number] = [0, 0, 0];
   let lastS = sCurr;
   let last = performance.now();
   let framesRendered = 0;
@@ -114,11 +131,20 @@ async function main(): Promise<void> {
     lastS = s;
 
     cabView(path, s, eye);
-    cab.update(eye.body, drive, s, frameSeconds);
-    camera.position.set(eye.x, eye.y, eye.z);
-    // Along the (pitched) body axis.
-    const [fx, fy, fz] = eye.body.forward;
-    camera.lookAt(eye.x + fx, eye.y + fy - VIEW_PITCH_DOWN, eye.z + fz);
+    stepWiper(wiper, frameSeconds);
+    const wa = wiperAngle(wiper);
+    cab.update(eye.body, drive, s, frameSeconds, wa);
+    train.update(path, s, wa);
+    if (outside) {
+      orbitPose(orbit, eye.body, camPos, camTarget);
+      camera.position.set(...camPos);
+      camera.lookAt(...camTarget);
+    } else {
+      camera.position.set(eye.x, eye.y, eye.z);
+      // Along the (pitched) body axis.
+      const [fx, fy, fz] = eye.body.forward;
+      camera.lookAt(eye.x + fx, eye.y + fy - VIEW_PITCH_DOWN, eye.z + fz);
+    }
     renderer.render(scene, camera);
 
     driverHud.update(drive, s);
@@ -134,7 +160,7 @@ async function main(): Promise<void> {
         triangles: renderer.info.render.triangles,
       });
     }
-    if (params.shot && cabReady && ++framesRendered === 10) window.__yamanoteReady = true;
+    if (params.shot && modelsReady && ++framesRendered === 10) window.__yamanoteReady = true;
   });
 
   await started;
