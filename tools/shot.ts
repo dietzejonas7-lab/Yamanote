@@ -7,6 +7,7 @@
  *   npm run shot -- 1505 2740              # chosen positions (metres along s)
  *   npm run shot -- --no-hud               # without the HTML overlay (cab and world only)
  *   npm run shot -- --outside              # outside view of the train (file name -outside)
+ *   npm run shot -- --outside --rear --flowers   # the rear end, its LED showing the flower
  */
 import { mkdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -60,6 +61,7 @@ const chosen: Shot[] = args
 const shots = chosen.length > 0 ? chosen : fixedSet();
 const noHud = args.includes('--no-hud');
 const outside = args.includes('--outside');
+const flags = ['rear', 'flowers'].filter((f) => args.includes(`--${f}`));
 
 mkdirSync(OUT_DIR, { recursive: true });
 const server = await startPreview();
@@ -72,7 +74,7 @@ try {
     const page = await browser.newPage({ viewport, deviceScaleFactor: 1 });
     page.on('pageerror', (e) => console.error('page error:', e.message));
     for (const { name, s } of shots) {
-      await page.goto(`${baseUrl}?shot${outside ? '&outside' : ''}&s=${s.toFixed(2)}`);
+      await page.goto(`${baseUrl}?shot${outside ? '&outside' : ''}${flags.map((f) => `&${f}`).join('')}&s=${s.toFixed(2)}`);
       await page.waitForFunction('window.__yamanoteReady === true', undefined, { timeout: 30_000 });
       if (noHud) {
         await page.evaluate((id) => {
@@ -80,7 +82,7 @@ try {
           if (hud) hud.style.display = 'none';
         }, 'hud');
       }
-      const file = resolve(OUT_DIR, `${name}${outside ? '-outside' : ''}${noHud ? '-nohud' : ''}${suffix}.png`);
+      const file = resolve(OUT_DIR, `${name}${outside ? '-outside' : ''}${flags.map((f) => `-${f}`).join('')}${noHud ? '-nohud' : ''}${suffix}.png`);
       await page.screenshot({ path: file });
       console.log(`shot ${name} (s=${s.toFixed(1)}) → ${file}`);
     }

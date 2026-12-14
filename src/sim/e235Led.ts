@@ -1,0 +1,71 @@
+/**
+ * What the full-colour LED displays at both ends of the E235 show (no
+ * Three.js here): the lead end and, until the train is under way, the rear
+ * end alternate between the line name and the direction; after departure the
+ * rear end switches to the flower of the month (CLAUDE.md, user 14.12.2026:
+ * the flowers only ever show at the rear cab car).
+ */
+
+/**
+ * Pixel matrix of the display between the tail lamps. Counted on the TF3 mod
+ * screenshots (user, 14.12.2026): ≈ 48 rows over the panel height, pitch
+ * square, display 467 : 82 px wide : high.
+ * PLACEHOLDER(led-matrix-res): the real E235 resolution is not known.
+ */
+export const LED_ROWS = 48;
+export const LED_COLS = 272;
+
+/** Time each destination page stays on. PLACEHOLDER(led-page-time). */
+export const LED_PAGE_S = 3;
+/** The flower motifs change frame every 3 s (CLAUDE.md). */
+export const FLOWER_FRAME_S = 3;
+export const FLOWER_FRAMES = 2;
+/**
+ * Speed from which the rear display shows the flower after departure.
+ * PLACEHOLDER(flower-switch-speed): real value unknown. Back to the destination once
+ * the train stands (PLACEHOLDER as well).
+ */
+export const FLOWER_ON_MS = 20 / 3.6;
+export const STANDING_MS = 0.05;
+
+/** The two destination pages, with their English lines (inner loop from Tokyo). */
+export const DESTINATION_PAGES = [
+  { ja: '山手線', en: 'Yamanote Line' },
+  { ja: '上野・池袋方面', en: 'For Ueno & Ikebukuro' },
+] as const;
+
+export type LedContent = { kind: 'destination'; page: number } | { kind: 'flower'; month: number; frame: number };
+
+export interface RearLedState {
+  flowers: boolean;
+}
+
+export function createRearLed(): RearLedState {
+  return { flowers: false };
+}
+
+/** Follows the train speed (m/s): flowers from FLOWER_ON_MS, back when standing. */
+export function stepRearLed(st: RearLedState, v: number): void {
+  if (v >= FLOWER_ON_MS) st.flowers = true;
+  else if (v <= STANDING_MS) st.flowers = false;
+}
+
+function destination(t: number): LedContent {
+  return { kind: 'destination', page: Math.floor(t / LED_PAGE_S) % DESTINATION_PAGES.length };
+}
+
+/** Lead end at time t (s). */
+export function frontLed(t: number): LedContent {
+  return destination(t);
+}
+
+/** Rear end at time t (s); month 1–12. */
+export function rearLed(st: RearLedState, t: number, month: number): LedContent {
+  if (!st.flowers) return destination(t);
+  return { kind: 'flower', month, frame: Math.floor(t / FLOWER_FRAME_S) % FLOWER_FRAMES };
+}
+
+/** Same content, same picture: the display redraws only when this key changes. */
+export function ledKey(c: LedContent): string {
+  return c.kind === 'destination' ? `d${c.page}` : `f${c.month}.${c.frame}`;
+}

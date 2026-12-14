@@ -15,7 +15,8 @@ import { createCab } from './train/cab.ts';
 import { createTrainSet } from './train/trainSet.ts';
 import { attachOrbitInput, defaultOrbit, orbitPose } from './render/outsideCamera.ts';
 import { createWiper, stepWiper, wiperAngle } from './sim/wiper.ts';
-import { cabView, emptyCabView } from './world/carBody.ts';
+import { createRearLed, frontLed, rearLed, stepRearLed } from './sim/e235Led.ts';
+import { cabView, emptyCabView, emptyCarFrame, rearEnd } from './world/carBody.ts';
 import { createChunkManager } from './world/chunkManager.ts';
 import { createGround } from './world/ground.ts';
 import { createPlatforms } from './world/platforms.ts';
@@ -27,6 +28,8 @@ declare global {
   interface Window {
     /** Set in screenshot mode once the scene has been rendered. */
     __yamanoteReady?: boolean;
+    /** Screenshot mode: the LED display canvases (lead end, rear end), for tools. */
+    __yamanoteLed?: HTMLCanvasElement[];
   }
 }
 
@@ -64,6 +67,8 @@ async function main(): Promise<void> {
   const cab = createCab(scene, route.stations);
   const train = createTrainSet(scene);
   let outside = params.outside;
+  let rearView = params.rear;
+  const rearFrame = emptyCarFrame();
   const setOutside = (on: boolean) => {
     outside = on;
     cab.setVisible(!on);
@@ -73,6 +78,9 @@ async function main(): Promise<void> {
   const orbit = defaultOrbit();
   attachOrbitInput(renderer.domElement, orbit, () => outside);
   const wiper = createWiper();
+  const rearLedState = createRearLed();
+  rearLedState.flowers = params.flowers;
+  let ledClock = 0;
 
   const onResize = () => {
     resize(camera);
@@ -102,7 +110,8 @@ async function main(): Promise<void> {
     autopilot: (on) => setAutopilot(drive, on),
     wiper: (on) => (wiper.on = on),
     outside: setOutside,
-  }, outside);
+    rear: (on) => (rearView = on),
+  }, outside, rearView);
   const credits = createCreditsPanel(hud, __BUILD_ID__);
   createSettingsPanel(hud, settings, {
     restart() {
@@ -135,8 +144,12 @@ async function main(): Promise<void> {
     const wa = wiperAngle(wiper);
     cab.update(eye.body, drive, s, frameSeconds, wa);
     train.update(path, s, wa);
+    ledClock += frameSeconds;
+    if (!params.flowers) stepRearLed(rearLedState, drive.train.v);
+    // PLACEHOLDER(flower-motifs): the month comes from the device date; only November is drawn.
+    train.showLed(frontLed(ledClock), rearLed(rearLedState, ledClock, new Date().getMonth() + 1));
     if (outside) {
-      orbitPose(orbit, eye.body, camPos, camTarget);
+      orbitPose(orbit, rearView ? rearEnd(path, s, rearFrame) : eye.body, camPos, camTarget);
       camera.position.set(...camPos);
       camera.lookAt(...camTarget);
     } else {
@@ -160,7 +173,10 @@ async function main(): Promise<void> {
         triangles: renderer.info.render.triangles,
       });
     }
-    if (params.shot && modelsReady && ++framesRendered === 10) window.__yamanoteReady = true;
+    if (params.shot && modelsReady && ++framesRendered === 10) {
+      window.__yamanoteLed = train.ledCanvases();
+      window.__yamanoteReady = true;
+    }
   });
 
   await started;

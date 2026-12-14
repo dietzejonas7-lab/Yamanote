@@ -13,7 +13,7 @@ import {
 } from '../../src/sim/e235Body.ts';
 import { AC_TOP_M, PANTOGRAPH_LOWERED_M, WHEEL_DIAMETER_M } from '../../src/sim/e235Equipment.ts';
 import { CAB_FLOOR_M, DESK_SURFACE_M, HOUSING_TOP_M, SEAT_HEIGHT_M } from '../../src/sim/e235Cab.ts';
-import { WIPERS, wiperNodeName } from '../../src/sim/e235Front.ts';
+import { FRONT_LED_WIDTH_M, LED_DISPLAY_NODE, LED_DISPLAY_WIDTH_M, WIPERS, wiperNodeName } from '../../src/sim/e235Front.ts';
 import { MC_PIVOT_Y_M, MC_SLOT_X_M } from '../../src/sim/e235MasterController.ts';
 import { RAIL_CENTRE_OFFSET_M } from '../../src/world/trackConstants.ts';
 import { exportGlb } from '../lib/glb.ts';
@@ -161,6 +161,20 @@ describe('generated models', () => {
       expect(node!.userData.height).toBeGreaterThan(0.1);
       expect(node!.position.y).toBeGreaterThan(DESK_SURFACE_M);
       expect(node!.position.y).toBeLessThan(HOUSING_TOP_M);
+    }
+  });
+
+  it('has the LED display anchor and both tail lamps at each cab end, near and far', async () => {
+    const zFace = REAR_END_Z + BODY_LENGTH_CAB_CAR_M;
+    for (const name of ['kuha', 'kuha234', 'kuha-far', 'kuha234-far']) {
+      const scene = await parseGlb(`public/models/e235-${name}.glb`);
+      const node = scene.getObjectByName(LED_DISPLAY_NODE);
+      expect(node, name).toBeDefined();
+      expect(node!.position.z).toBeGreaterThan(zFace);
+      expect(node!.userData.width).toBeCloseTo(LED_DISPLAY_WIDTH_M, 6);
+      const tails = boxOf(scene, 'tailLamps');
+      expect(tails.max.x - tails.min.x).toBeCloseTo(FRONT_LED_WIDTH_M, 3);
+      expect(tails.max.z).toBeCloseTo(node!.position.z, 4);
     }
   });
 });

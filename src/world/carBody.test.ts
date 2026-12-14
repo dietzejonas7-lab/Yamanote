@@ -7,7 +7,8 @@ import {
   CAR_LENGTH_M,
   FRONT_TO_BOGIE_M,
 } from '../sim/e235.ts';
-import { cabView, emptyCabView } from './carBody.ts';
+import { cabView, emptyCabView, emptyCarFrame, rearEnd } from './carBody.ts';
+import { FORMATION } from '../sim/e235Formation.ts';
 import { createTrackPath, type TrackPath } from './trackPath.ts';
 
 const view = emptyCabView;
@@ -73,5 +74,16 @@ describe('cabView', () => {
     const cz = v.z + v.dx * CAB_EYE_LATERAL_M;
     expect(Math.hypot(cx, cz)).toBeGreaterThan(R);
     expect(Math.hypot(cx, cz) - R).toBeLessThan(0.1);
+  });
+});
+
+describe('rearEnd', () => {
+  it('is the last car, turned to face out of the rear end', () => {
+    const n = 401;
+    const path = createTrackPath({ x: Array.from({ length: n }, (_, i) => i), z: new Array<number>(n).fill(0), stepM: 1, length: 400 });
+    const f = rearEnd(path, 300, emptyCarFrame());
+    expect(f.origin[0]).toBeCloseTo(300 - (FORMATION.length - 0.5) * CAR_LENGTH_M, 9);
+    expect(f.forward[0]).toBeCloseTo(-1, 9);
+    expect(f.left).toEqual([-0, -0, 1]);
   });
 });

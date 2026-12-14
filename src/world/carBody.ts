@@ -12,6 +12,7 @@ import {
   CAR_LENGTH_M,
   FRONT_TO_BOGIE_M,
 } from '../sim/e235.ts';
+import { FORMATION } from '../sim/e235Formation.ts';
 import type { TrackPath, TrackSample } from './trackPath.ts';
 
 export interface CabView {
@@ -96,5 +97,23 @@ export function cabView(path: TrackPath, sFront: number, out: CabView): CabView 
   const h0 = Math.hypot(fw[0], fw[2]);
   out.dx = fw[0] / h0;
   out.dz = fw[2] / h0;
+  return out;
+}
+
+export function emptyCarFrame(): CarFrame {
+  return { origin: [0, 0, 0], left: [-1, 0, 0], up: [0, 1, 0], forward: [0, 0, -1] };
+}
+
+/**
+ * Frame of the last car of the train, turned round so that `forward` points
+ * out of the rear end (for the outside view of the tail).
+ */
+export function rearEnd(path: TrackPath, sFront: number, out: CarFrame): CarFrame {
+  carFrame(path, sFront - (FORMATION.length - 1) * CAR_LENGTH_M, out);
+  for (const v of [out.forward, out.left]) {
+    v[0] = -v[0];
+    v[1] = -v[1];
+    v[2] = -v[2];
+  }
   return out;
 }

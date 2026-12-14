@@ -9,6 +9,8 @@ import { type CarType, FORMATION } from '../sim/e235Formation.ts';
 import { type CarFrame, carFrame } from '../world/carBody.ts';
 import type { TrackPath } from '../world/trackPath.ts';
 import { findWipers } from './cab.ts';
+import { type EndDisplay, createEndDisplay, lightEnd } from './ledDisplay.ts';
+import type { LedContent } from '../sim/e235Led.ts';
 import {
   E235_CAB_CAR_E234_MODEL,
   E235_CAB_CAR_MODEL,
@@ -52,6 +54,10 @@ export interface TrainSet {
   setVisible(visible: boolean): void;
   /** Places the cars for the front end at `sFront`; turns the lead car's wipers. */
   update(path: TrackPath, sFront: number, wiperAngle: number): void;
+  /** What the LED displays at the lead and the rear end show. */
+  showLed(front: LedContent, rear: LedContent): void;
+  /** The canvases of both LED displays (for screenshot tools). */
+  ledCanvases(): HTMLCanvasElement[];
 }
 
 export function createTrainSet(parent: Object3D): TrainSet {
@@ -61,6 +67,7 @@ export function createTrainSet(parent: Object3D): TrainSet {
   parent.add(root);
   const cars: { obj: Object3D; turned: boolean }[] = [];
   let wipers: { node: Object3D; turn: number }[] = [];
+  let ends: [EndDisplay, EndDisplay] | null = null;
   const frame: CarFrame = { origin: [0, 0, 0], left: [1, 0, 0], up: [0, 1, 0], forward: [0, 0, 1] };
   const m = new Matrix4();
   const l = new Vector3();
@@ -84,6 +91,12 @@ export function createTrainSet(parent: Object3D): TrainSet {
     // The lead car's near model; far away the wipers are too small to matter.
     const lead = cars[0]?.obj.children[0];
     if (lead) wipers = findWipers(lead);
+    const [head, tail] = [cars[0]?.obj, cars.at(-1)?.obj];
+    if (head && tail) {
+      lightEnd(head.children, 'head');
+      lightEnd(tail.children, 'tail');
+      ends = [createEndDisplay(head.children), createEndDisplay(tail.children)];
+    }
   })().catch((e: unknown) => console.error('train models:', e));
 
   return {
@@ -108,5 +121,11 @@ export function createTrainSet(parent: Object3D): TrainSet {
       });
       for (const w of wipers) w.node.rotation.z = w.turn * wiperAngle;
     },
+    showLed(front, rear) {
+      if (!root.visible || !ends) return;
+      ends[0].show(front);
+      ends[1].show(rear);
+    },
+    ledCanvases: () => ends?.map((e) => e.canvas) ?? [],
   };
 }

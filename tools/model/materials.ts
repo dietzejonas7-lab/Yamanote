@@ -19,7 +19,8 @@ export type MaterialName =
   | 'equipment'
   | 'lamp'
   | 'led'
-  | 'ledBand'
+  | 'tailLamp'
+  | 'cabMark'
   | 'interior'
   | 'interiorDark'
   | 'cabFloor'
@@ -36,13 +37,11 @@ function standard(name: string, color: number, roughness: number, metalness = 0)
 /** One material object per name, shared by all meshes of one model. */
 export function createMaterials(): Record<MaterialName, MeshStandardMaterial> {
   // PLACEHOLDER(e235-colors): all colours except the line green.
-  const lamp = standard('lamp', 0xf2efe6, 0.2);
-  lamp.emissive.setHex(0xfff2d8);
-  // PLACEHOLDER(e235-led-display): plain green band where the front LED shows
-  // its line-colour band with text; the real display follows in step 7.
-  const ledBand = standard('ledBand', LINE_GREEN, 0.4);
-  ledBand.emissive.setHex(LINE_GREEN);
-  ledBand.emissiveIntensity = 0.6;
+  const lamp = standard('lamp', 0x6a6d70, 0.25);
+  // Head and tail lamps are stored unlit; the game lights the ones at each end (src/train/endLights.ts).
+  const tailLamp = standard('tailLamp', 0x3a1012, 0.25);
+  const cabMark = standard('cabMark', 0xf2efe6, 0.2);
+  cabMark.emissive.setHex(0xfff2d8);
   return {
     stainless: standard('stainless', STAINLESS, 0.45),
     roof: standard('roof', 0x8f9396, 0.8),
@@ -57,8 +56,10 @@ export function createMaterials(): Record<MaterialName, MeshStandardMaterial> {
     coupler: standard('coupler', 0x8a8079, 0.55),
     equipment: standard('equipment', 0xd4d7d9, 0.6),
     lamp,
+    tailLamp,
+    // Lit white marks on the cab desk (controller scale).
+    cabMark,
     led: standard('led', 0x0b0c0d, 0.15),
-    ledBand,
     // PLACEHOLDER(e235-cab): cab colours after the TF3 mod screenshots.
     interior: standard('interior', 0xb3b8bc, 0.7),
     interiorDark: standard('interiorDark', 0x4d5156, 0.7),

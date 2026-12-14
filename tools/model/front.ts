@@ -11,6 +11,7 @@ import { halftone, HALFTONE_BLACK_BOTTOM_M } from './halftone.ts';
 import { grooveHole, grooveSurfaces } from './groove.ts';
 import { addUnderFront } from './skirt.ts';
 import { archedOutline, inset, withNotch } from './outline.ts';
+import { Object3D } from 'three';
 import type { Parts } from './parts.ts';
 import type { BodySection, Pt } from './profile.ts';
 
@@ -74,7 +75,13 @@ function band(parts: Parts, hw: number, crown: number, zFace: number): void {
   }
   const led = roundedRect(0, (F.FRONT_LED_BOTTOM_M + F.FRONT_LED_TOP_M) / 2, F.FRONT_LED_WIDTH_M, F.FRONT_LED_TOP_M - F.FRONT_LED_BOTTOM_M, 0.01);
   parts.add('led', cap(led, z3, 1), 'led');
-  parts.add('ledBand', cap(roundedRect(0, F.FRONT_LED_BAR_M, F.FRONT_LED_BAR_WIDTH_M, 0.012, 0), zFace + 4 * LAYER_M, 1), 'ledBand');
+  // The display itself (with its green bar) is drawn by the game on the node from ledDisplayAnchor.
+  const yLed = (F.FRONT_LED_BOTTOM_M + F.FRONT_LED_TOP_M) / 2;
+  const xTail = (F.FRONT_LED_WIDTH_M - F.TAIL_LAMP_WIDTH_M) / 2;
+  for (const sx of [-1, 1]) {
+    const tail = roundedRect(sx * xTail, yLed, F.TAIL_LAMP_WIDTH_M, F.LED_DISPLAY_HEIGHT_M, 0.004);
+    parts.add('tailLamp', cap(tail, zFace + 4 * LAYER_M, 1), 'tailLamps');
+  }
   for (const sx of [-1, 1]) {
     const lamp = roundedRect(sx * F.LAMP_OFFSET_M, F.LAMP_CENTRE_M, F.LAMP_WIDTH_M, F.LAMP_HEIGHT_M, 0.015);
     parts.add('lamp', cap(lamp, zFace + 4 * LAYER_M, 1), 'lamp');
@@ -94,4 +101,13 @@ export function addFront(parts: Parts, body: BodySection, zBody: number, zFace: 
   mask(parts, body, front, zBody, zFace);
   band(parts, hw, crown, zFace);
   addUnderFront(parts, zFace);
+}
+
+/** Empty node at the centre of the LED display, just in front of the panel (src/train/ledDisplay.ts). */
+export function ledDisplayAnchor(zFace: number): Object3D {
+  const node = new Object3D();
+  node.name = F.LED_DISPLAY_NODE;
+  node.position.set(0, (F.FRONT_LED_BOTTOM_M + F.FRONT_LED_TOP_M) / 2, zFace + 4 * LAYER_M);
+  node.userData = { width: F.LED_DISPLAY_WIDTH_M, height: F.LED_DISPLAY_HEIGHT_M };
+  return node;
 }

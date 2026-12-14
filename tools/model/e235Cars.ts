@@ -12,7 +12,7 @@ import type { Group } from 'three';
 import { addEnd, addRoof, openingOutline } from './body.ts';
 import { addSides, type SideOpenings } from './sideWall.ts';
 import { addBogie, addSimpleBogie } from './bogie.ts';
-import { addFront } from './front.ts';
+import { addFront, ledDisplayAnchor } from './front.ts';
 import { buildWipers, wiperGeoms } from './wiper.ts';
 import { WIPERS } from '../../src/sim/e235Front.ts';
 import { Parts } from './parts.ts';
@@ -44,7 +44,7 @@ function openings(layout: SideLayout, zRear: number): SideOpenings {
 export type Detail = 'full' | 'far';
 
 /** Lit materials keep their own meshes in the merged far-view model. */
-const LIT: readonly MaterialName[] = ['lamp', 'led', 'ledBand'];
+const LIT: readonly MaterialName[] = ['lamp', 'led', 'tailLamp'];
 
 function finish(parts: Parts, name: string, detail: Detail): Group {
   return detail === 'far' ? parts.buildMerged(`${name}-far`, LIT) : parts.build(name);
@@ -125,10 +125,12 @@ function cabCar(antennas: readonly RoofAntenna[], name: string, detail: Detail):
   if (detail === 'far') {
     // Far away the wipers stay parked: part of the merged body.
     for (const w of WIPERS) parts.add('wheel', wiperGeoms(w, zFace), 'wiper');
-    return finish(parts, name, detail);
+    const far = finish(parts, name, detail);
+    far.add(ledDisplayAnchor(zFace));
+    return far;
   }
   const car = parts.build(name);
-  car.add(...buildWipers(zFace));
+  car.add(...buildWipers(zFace), ledDisplayAnchor(zFace));
   return car;
 }
 

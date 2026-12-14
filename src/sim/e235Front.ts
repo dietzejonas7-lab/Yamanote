@@ -53,6 +53,20 @@ export const FRONT_LED_BOTTOM_M = 3.275;
 export const FRONT_LED_TOP_M = 3.5;
 export const FRONT_LED_BAR_M = 3.302;
 export const FRONT_LED_BAR_WIDTH_M = 1.08;
+/**
+ * Tail lamps at both ends of the LED panel, red, as tall as the panel, and
+ * the gap between them and the full-colour display in the middle (TF3 mod
+ * screenshots, user 14.12.2026: lamp : gap : display = 41 : 11 : 467 px of
+ * the 576 px wide panel, which matches the 1.40 m measured on photo U2).
+ * PLACEHOLDER(e235-tail-lamp): not yet checked on a photo of the real train.
+ */
+export const TAIL_LAMP_WIDTH_M = 0.1;
+export const TAIL_LAMP_GAP_M = 0.025;
+/** The full-colour display between the tail lamps (front view, metres). */
+export const LED_DISPLAY_WIDTH_M = FRONT_LED_WIDTH_M - 2 * (TAIL_LAMP_WIDTH_M + TAIL_LAMP_GAP_M);
+export const LED_DISPLAY_HEIGHT_M = FRONT_LED_TOP_M - FRONT_LED_BOTTOM_M;
+/** The game hangs its LED display on this node of the cab-car models (centre, facing +z). */
+export const LED_DISPLAY_NODE = 'led_display';
 /** Head/tail lamps: centre height, lateral offset of the centres, size. */
 export const LAMP_CENTRE_M = 3.4;
 export const LAMP_OFFSET_M = 0.94;
