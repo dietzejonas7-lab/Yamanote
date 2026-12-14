@@ -280,6 +280,17 @@ Calls und 65–78 k Dreiecke je Bild.
   am Übergangsende 3 Vorrangsitze (rot) und gegenüber die Freifläche (pink, zwei Handläufe, Polster).
   Daten in `src/sim/e235Interior.ts` (getestet), Geometrie `tools/model/saloon.ts`,
   `tools/model/saloonFittings.ts`. Steuerwagen nah jetzt 32 k Dreiecke, 46 Meshes (vorher 21 k, 26).
+- Phase 3 begonnen, Kanda zuerst (14.12.2026, ohne Fotos des Nutzers): **Gleislayout und alle Bahnsteige.**
+  Die Pipeline übernimmt jetzt die Nachbargleise aus OSM (`tools/lib/sideTracks.ts`): alle Gleise auf
+  derselben OSM-Ebene wie unser Gleis bis 45 m seitlich, als seitlicher Abstand je Meter s
+  (`RouteData.sideTracks`, Datenversion 3; 54 Stücke, 30 km). Ohne Shinkansen und Ueno–Tokyo-Linie
+  (`side-track-levels`). Spiel: Schienen und Schwellen für alle Gleise, eine Viaduktplatte unter allen
+  (`src/world/trackChunk.ts`, `src/world/sideTracks.ts`), alle Bahnsteige entlang gebauter Gleise
+  mit jeder Kante 1,5 m vom eigenen Gleis (`src/world/platformOutline.ts`). Kanda (links → rechts in
+  Fahrtrichtung): Chūō +25,6 · Bst 5/6 (7,6 m breit, 252 m) · Chūō +15,0 · KT nord +10,6 · Bst 3/4
+  (7,5 m, 207 m) · **unser Gleis 0** · Yamanote außen −4,0 · Bst 1/2 (9,0 m, 217 m) · KT süd −15,0.
+  Kosten headless außen in Tokyo ≈ 65 Draw Calls, 770 k Dreiecke (vorher ≈ 60/190 k mit nur
+  einem Gleis; die Dreiecke kommen von Schienen und Schwellen aller Gleise).
 
 ## Als Nächstes
 

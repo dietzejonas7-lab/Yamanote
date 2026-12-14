@@ -4,6 +4,6 @@ import type { RouteData } from './routeData.ts';
 
 export function loadRoute(): RouteData {
   const route = routeJson as RouteData;
-  if (route.version !== 2) throw new Error(`unsupported route data version ${String(route.version)}`);
+  if (route.version !== 3) throw new Error(`unsupported route data version ${String(route.version)}`);
   return route;
 }

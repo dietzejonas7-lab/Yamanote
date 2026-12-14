@@ -69,7 +69,7 @@ async function main(): Promise<void> {
   const ground = createGround(mid.x, mid.z);
   enableShadows(ground, false);
   scene.add(ground);
-  const chunks = createChunkManager(scene, path);
+  const chunks = createChunkManager(scene, path, route.sideTracks);
   const platforms = createPlatforms(route, path, stops);
   enableShadows(platforms);
   scene.add(platforms);
