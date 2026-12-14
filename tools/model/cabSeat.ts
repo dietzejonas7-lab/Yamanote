@@ -43,9 +43,9 @@ export function addCabSeat(parts: Parts, f: CabFrame): void {
   }
   parts.add('interiorDark', legs, 'cabDark');
   const cushion = boxFromTo(sx - w / 2, SH - 0.1, sz - depth / 2, sx + w / 2, SH, sz + depth / 2);
-  // Tall backrest leaning back 10° from the rear edge of the cushion.
-  const back = boxFromTo(-w / 2, 0, -0.1, w / 2, SEAT_BACK_M, 0).rotateX((-10 * Math.PI) / 180);
-  back.translate(sx, SH - 0.08, sz - depth / 2 + 0.03);
+  // Tall backrest leaning back 8°, standing on the rear edge of the cushion.
+  const back = boxFromTo(-w / 2, 0, 0, w / 2, SEAT_BACK_M, 0.1).rotateX((-8 * Math.PI) / 180);
+  back.translate(sx, SH - 0.08, sz - depth / 2);
   parts.add('seat', [cushion, back], 'cabSeat');
   // Armrest on the right (−x) side, on a post from the backrest.
   const ax = sx - w / 2 - 0.035;

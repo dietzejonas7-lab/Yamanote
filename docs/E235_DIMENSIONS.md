@@ -108,7 +108,7 @@ Stand: 13.12.2026.
 | Fahrschalter | Einhebel, linke Hand (beim E233; E235 „wie E233“) | ≈ `check-e235-notches` | W233, W235 |
 | Stufen | P1–P5 (E231: 5 Fahrstufen); B1–B7 (E231-500: Handbremse 7 Stufen, TASC 28 Stufen) | ≈ | W231 |
 | Anzeigen | drei Bildschirme (Glas-Cockpit) beim E233 | ≈ | W233, Foto C1 |
-| Augenposition / Kamera | Kamera 2,8 m über Schienenoberkante, 1,8 m hinter der Kupplungsebene, 0,8 m links (über dem Fahrersitz) | ❓ `cab-eye-position` | Modell, TF3-Mod |
+| Augenposition / Kamera | Kamera 2,8 m über Schienenoberkante, 1,7 m hinter der Kupplungsebene, 0,8 m links (über dem Fahrersitz) | ❓ `cab-eye-position` | Modell, TF3-Mod |
 | Grundform des Modells (`e235-cab.glb`) | 1:1 nach der Mod, Proportionen an die Außenhülle angepasst (Entscheidung des Nutzers): Boden 1,13 m, Podest 0,3 m, Pult links mit schwarzem Instrumentengehäuse (Oberkante 2,36 m), Schalterblock, Schränke rechts 0,87 m (W235), Rückwand 2,5 m hinter der Front | ≈ `e235-cab` | TF3-Mod, W235 |
 | Echter Führerstand (zum Vergleich) | eine schwarze Konsole über die ganze Breite, Oberkante = sichtbare Scheibenunterkante; von links Rundinstrumenten-Bildschirm, Hauptbildschirm, Feld mit rotem Ring, Schalterfeld, großer Bildschirm rechts; Sitz an der linken Wand; Monitor am linken Fensterpfosten | ≈ (noch nicht umgesetzt) | R1, R2 |
 | Fußbodenhöhe im Führerstand | E231 近郊タイプ: Boden am Fahrerplatz von 335 mm auf 520 mm angehoben; E233: Pult und Sitz 185 mm höher als beim E231 通勤タイプ (335 + 185 = 520). Bezug (über Fahrgastraumboden?) unklar | ≈ | W231, W233 |

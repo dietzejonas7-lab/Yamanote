@@ -30,7 +30,7 @@ import type { CabFrame } from './cabRoom.ts';
 
 const TILT = (HOUSING_TILT_DEG * Math.PI) / 180;
 // PLACEHOLDER(e235-cab): knee space, lip, plates and buttons below (mod, ≈).
-const KNEE_D_M = 0.45;
+const KNEE_D_M = 0.35;
 const UNDERSIDE_M = SURF - 0.1;
 /** Under the desk, next to the switch block: a column with devices on its back (mod). */
 const DEVICE_COLUMN_X_M: readonly [number, number] = [0.36, 0.56];
@@ -50,8 +50,8 @@ function body(parts: Parts, f: CabFrame): void {
   const top: Pt[] = [
     [z(0), F],
     [z(0), DASH],
-    [z(0.25), DASH],
-    [z(0.25), SURF],
+    [z(HOUSING_TOP_D_M[0]), DASH],
+    [z(HOUSING_TOP_D_M[0]), SURF],
     [z(LIP), SURF],
   ];
   const full: Pt[] = [...top, [z(LIP), F]];
@@ -75,8 +75,8 @@ function body(parts: Parts, f: CabFrame): void {
   parts.add('red', planeZ(z(LIP + 0.08) - 0.002, -1, circle(1.03, SURF - 0.115, 0.018, 12)), 'cabRed');
   parts.add('equipment', planeZ(z(LIP + 0.05) - 0.002, -1, circle(0.62, SURF - 0.06, 0.022, 12)), 'cabEquipment');
   // On the work surface: master-controller plate on the left, a handle bar in the middle.
-  parts.add('black', planeY(SURF + 0.002, 1, rect(1.07, z(0.77), 1.34, z(0.56))), 'cabBlack');
-  parts.add('black', boxFromTo(0.56, SURF, z(0.6), 0.76, SURF + 0.03, z(0.57)), 'cabBlack');
+  parts.add('black', planeY(SURF + 0.002, 1, rect(1.07, z(LIP - 0.03), 1.34, z(LIP - 0.24))), 'cabBlack');
+  parts.add('black', boxFromTo(0.56, SURF, z(LIP - 0.2), 0.76, SURF + 0.03, z(LIP - 0.23)), 'cabBlack');
 }
 
 function housing(parts: Parts, f: CabFrame): void {
@@ -84,11 +84,11 @@ function housing(parts: Parts, f: CabFrame): void {
   const [t0, t1] = HOUSING_TOP_D_M;
   const foot = t1 + (HT - SURF) / Math.tan(TILT);
   const profile: Pt[] = [
-    [z(0.2), DASH],
+    [z(t0 - 0.05), DASH],
     [z(t0), HT],
     [z(t1), HT],
     [z(foot), SURF],
-    [z(0.2), SURF],
+    [z(t0 - 0.05), SURF],
   ];
   parts.add('black', prismX(profile, ...HOUSING_X_M), 'cabBlack');
   const add = (m: MaterialName, mesh: string, g: BufferGeometry) => parts.add(m, g, mesh);

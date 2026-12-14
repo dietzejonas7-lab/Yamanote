@@ -41,7 +41,7 @@ export const DESK_X_M: readonly [number, number] = [0.36, 1.4];
 export const DASHBOARD_M = 2.18;
 /** Work surface: height (a little above the cabinet top, mod), front lip behind the front wall. */
 export const DESK_SURFACE_M = 2.1;
-export const DESK_LIP_M = 0.8;
+export const DESK_LIP_M = 0.68;
 /**
  * Black instrument housing standing on the desk (mod): x range, top height,
  * top from/to behind the front wall, face inclined towards the driver.
@@ -49,7 +49,7 @@ export const DESK_LIP_M = 0.8;
  */
 export const HOUSING_X_M: readonly [number, number] = [0.24, 1.32];
 export const HOUSING_TOP_M = 2.36;
-export const HOUSING_TOP_D_M: readonly [number, number] = [0.25, 0.37];
+export const HOUSING_TOP_D_M: readonly [number, number] = [0.15, 0.25];
 export const HOUSING_TILT_DEG = 60;
 
 export type FaceItemKind = 'screen' | 'buttons' | 'gauge';
@@ -74,11 +74,14 @@ export const CABINET_X_M: readonly [number, number] = [-1.4, 0.1];
 export const CABINET_TOP_M = CAB_FLOOR_M + 0.87;
 export const CABINET_BACK_D_M = 1.08;
 
-/** Driver's platform: x range, d range (one step in front of the crew door). */
+/** Driver's platform: x range, d range (ends where the crew door starts, mod). */
 export const PLATFORM_X_M: readonly [number, number] = [0.1, 1.4];
-export const PLATFORM_D_M: readonly [number, number] = [0.45, 1.25];
-/** Driver's seat: centre (x, d), cushion height and size, backrest height. */
-export const SEAT_AT_M: readonly [number, number] = [0.8, 1.05];
+export const PLATFORM_D_M: readonly [number, number] = [0.35, 1.08];
+/**
+ * Driver's seat: centre (x, d), cushion height and size, backrest height.
+ * In front of the crew door (d ≥ 1.08 m), which stays behind the seat as in the mod.
+ */
+export const SEAT_AT_M: readonly [number, number] = [0.8, 0.8];
 export const SEAT_HEIGHT_M = DRIVER_PLATFORM_M + 0.4;
 export const SEAT_SIZE_M: readonly [number, number] = [0.48, 0.46];
 export const SEAT_BACK_M = 0.7;
