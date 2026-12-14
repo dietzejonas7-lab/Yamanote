@@ -108,9 +108,14 @@ Stand: 13.12.2026.
 | Fahrschalter | Einhebel, linke Hand (beim E233; E235 „wie E233“) | ≈ `check-e235-notches` | W233, W235 |
 | Stufen | P1–P5 (E231: 5 Fahrstufen); B1–B7 (E231-500: Handbremse 7 Stufen, TASC 28 Stufen) | ≈ | W231 |
 | Anzeigen | drei Bildschirme (Glas-Cockpit) beim E233 | ≈ | W233, Foto C1 |
-| Augenposition | 2,75 m über Schienenoberkante, 1,8 m hinter der Kupplungsebene, 0,35 m links (Fahrersitz des Modells) | ❓ `cab-eye-position` | Modell, eigene Fotos |
-| Grundform des Modells (`e235-cab.glb`) | Boden auf 1,13 m (Fußbodenhöhe; Führerstandstür außen ab 1,14 m); Fahrerpodest 0,3 m; Pult links bis x = −0,3 m, Arbeitsfläche 0,73 m über dem Podest, schwarze Bildschirmtafel mit Haube 1,41 m über dem Boden, 50° geneigt, drei Bildschirme; Beifahrerseite Schränke 0,87 m hoch bis zur Führerstandstür, Schalterblock neben dem Pult; Rückwand mit Mitteltür und zwei Fenstern, Regal hinten rechts, Klimagitter in der Decke, Kasten mit Lüftungsschlitzen über der Frontscheibe | ≈ `e235-cab` | TF3-Mod, W235 |
+| Augenposition | 2,75 m über Schienenoberkante, 1,6 m hinter der Kupplungsebene, 0,85 m links (Fahrersitz des Modells) | ❓ `cab-eye-position` | Modell, Fotos R1/R2 |
+| Konsole | eine schwarze Instrumentenkonsole über die ganze Breite, Oberkante = sichtbare Unterkante der Frontscheibe (≈ 2,44 m, sichtbares Fenster 0,8 m hoch); davor graue Arbeitsfläche, darunter graue Schränke, Kniebereich nur beim Fahrer | ≈ `e235-cab` | R1, R2 |
+| Instrumente (von links) | Bildschirm mit zwei Rundinstrumenten, Hauptbildschirm, Feld mit rotem Ring, Schalterfeld, großer Bildschirm auf der Beifahrerseite; Fahrschalter links außen (linke Hand), Telefonhörer rechts der Schalter | ≈ `e235-cab` | R2 |
+| Weitere Einbauten | Sitz blau mit grauen Armlehnen an der linken Wand; kleiner Monitor am linken Fensterpfosten; Kasten „非常ブレーキ“ über dem linken Seitenfenster; senkrechte Stange vor dem rechten Teil der Scheibe; grauer Kasten über der Scheibe mit Wagennummer (クハE234-17/-22); helles Luftauslassgehäuse an der Decke | ≈ `e235-cab` | R1, R2 |
+| Grundform des Modells (`e235-cab.glb`) | Boden auf 1,13 m (Fußbodenhöhe; Führerstandstür außen ab 1,14 m); Fahrerpodest 0,3 m; Arbeitsfläche 0,73 m über dem Podest; Rückwand mit Mitteltür und zwei Fenstern, Regal hinten rechts (TF3-Mod) | ≈ `e235-cab` | R1, R2, TF3-Mod |
 | Fußbodenhöhe im Führerstand | E231 近郊タイプ: Boden am Fahrerplatz von 335 mm auf 520 mm angehoben; E233: Pult und Sitz 185 mm höher als beim E231 通勤タイプ (335 + 185 = 520). Bezug (über Fahrgastraumboden?) unklar | ≈ | W231, W233 |
+
+Fotos R1 (Blick von hinten über den Fahrer, クハE234-22, Tokyo) und R2 (von rechts hinten, クハE234-17) zeigen den Führerstand der **Yamanote-0er**; vom Nutzer am 14.12.2026 geschickt, nur abgelesen, nicht im Repo.
 
 Foto C1 zeigt den Führerstand einer **E235-1000** (クハE234-1012, Yokosuka-Linie), nicht der Yamanote-0er.
 Darauf zu sehen:

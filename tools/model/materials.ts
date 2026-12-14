@@ -57,9 +57,9 @@ export function createMaterials(): Record<MaterialName, MeshStandardMaterial> {
     lamp,
     led: standard('led', 0x0b0c0d, 0.15),
     ledBand,
-    // PLACEHOLDER(e235-cab): cab colours after the TF3 mod screenshots.
+    // PLACEHOLDER(e235-cab): cab colours after photos R1/R2 and the TF3 mod.
     interior: standard('interior', 0xb3b8bc, 0.7),
-    interiorDark: standard('interiorDark', 0x4d5156, 0.7),
+    interiorDark: standard('interiorDark', 0x6e7277, 0.7),
     cabFloor: standard('cabFloor', 0x676b70, 0.9),
     screen: standard('screen', 0x0e1a24, 0.5),
     seat: standard('seat', 0x2e3c94, 0.85),
