@@ -15,4 +15,9 @@ export const MODELS: ModelSpec[] = [
   { file: 'public/models/e235-moha.glb', build: buildMotorCarWithPantograph },
   { file: 'public/models/e235-kuha234.glb', build: buildCabCarE234 },
   { file: 'public/models/e235-cab.glb', build: buildCab },
+  // Far-view versions (LOD): simple bogies.
+  { file: 'public/models/e235-kuha-far.glb', build: () => buildCabCar('far') },
+  { file: 'public/models/e235-saha-far.glb', build: () => buildTrailerCar('far') },
+  { file: 'public/models/e235-moha-far.glb', build: () => buildMotorCarWithPantograph('far') },
+  { file: 'public/models/e235-kuha234-far.glb', build: () => buildCabCarE234('far') },
 ];

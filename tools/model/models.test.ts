@@ -133,6 +133,25 @@ describe('generated models', () => {
     }
   });
 
+  it('has far-view versions with fewer triangles and the same outline', async () => {
+    const tris = (g: Group) => {
+      let n = 0;
+      g.traverse((o) => {
+        if (o instanceof Mesh) n += (o.geometry.index?.count ?? o.geometry.getAttribute('position').count) / 3;
+      });
+      return n;
+    };
+    for (const name of ['kuha', 'saha', 'moha', 'kuha234']) {
+      const near = await parseGlb(`public/models/e235-${name}.glb`);
+      const far = await parseGlb(`public/models/e235-${name}-far.glb`);
+      expect(tris(far), name).toBeLessThan(0.8 * tris(near));
+      const [a, b] = [new Box3().setFromObject(near), new Box3().setFromObject(far)];
+      expect(b.max.y).toBeCloseTo(a.max.y, 3);
+      expect(b.max.z).toBeCloseTo(a.max.z, 3);
+      expect(b.min.z).toBeCloseTo(a.min.z, 3);
+    }
+  });
+
   it('carries anchors with the size of both desk screens', async () => {
     const scene = await parseGlb('public/models/e235-cab.glb');
     for (const id of ['speed', 'info']) {

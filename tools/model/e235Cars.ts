@@ -11,10 +11,12 @@ import { AC_CAB_CAR_Z_M, AC_MIDDLE_CAR_Z_M, CAB_E234_ROOF_ANTENNAS, CAB_ROOF_ANT
 import type { Group } from 'three';
 import { addEnd, addRoof, openingOutline } from './body.ts';
 import { addSides, type SideOpenings } from './sideWall.ts';
-import { addBogie } from './bogie.ts';
+import { addBogie, addSimpleBogie } from './bogie.ts';
 import { addFront } from './front.ts';
-import { buildWipers } from './wiper.ts';
+import { buildWipers, wiperGeoms } from './wiper.ts';
+import { WIPERS } from '../../src/sim/e235Front.ts';
 import { Parts } from './parts.ts';
+import type { MaterialName } from './materials.ts';
 import { bodySection, type BodySection } from './profile.ts';
 import { addAirConditioner } from './airConditioner.ts';
 import { addCabRoofAntennas } from './antennas.ts';
@@ -35,10 +37,25 @@ function openings(layout: SideLayout, zRear: number): SideOpenings {
   };
 }
 
+/**
+ * Level of detail: 'full' near the camera, 'far' (simple bogies) from
+ * LOD_FAR_M on (src/train/trainSet.ts). Body, front and roof are the same.
+ */
+export type Detail = 'full' | 'far';
+
+/** Lit materials keep their own meshes in the merged far-view model. */
+const LIT: readonly MaterialName[] = ['lamp', 'led', 'ledBand'];
+
+function finish(parts: Parts, name: string, detail: Detail): Group {
+  return detail === 'far' ? parts.buildMerged(`${name}-far`, LIT) : parts.build(name);
+}
+
 /** Bogies, underfloor equipment and the air-conditioning unit (centred at acZ). */
-function runningGear(parts: Parts, s: BodySection, motor: boolean, acZ: number): void {
-  addBogie(parts, -BOGIE_Z, motor);
-  addBogie(parts, BOGIE_Z, motor);
+function runningGear(parts: Parts, s: BodySection, motor: boolean, acZ: number, detail: Detail): void {
+  for (const z of [-BOGIE_Z, BOGIE_Z]) {
+    if (detail === 'far') addSimpleBogie(parts, z);
+    else addBogie(parts, z, motor);
+  }
   addUnderfloor(parts, motor ? MOTOR_CAR_BOXES : TRAILER_BOXES, motor ? MOTOR_CAR_TANK : TRAILER_TANK);
   addAirConditioner(parts, s, acZ);
 }
@@ -60,14 +77,14 @@ function middleCarBody(parts: Parts, s: BodySection): number {
  * モハE235 (car 9, behind car 10): motor car with the pantograph over the
  * bogie at its end towards the cab car (+z), as in the TF3 mod (car 3).
  */
-export function buildMotorCarWithPantograph(): Group {
+export function buildMotorCarWithPantograph(detail: Detail = 'full'): Group {
   const parts = new Parts();
   const s = bodySection();
   const zFront = middleCarBody(parts, s);
-  runningGear(parts, s, true, AC_MIDDLE_CAR_Z_M);
+  runningGear(parts, s, true, AC_MIDDLE_CAR_Z_M, detail);
   addPantograph(parts, s, BOGIE_Z, 1);
   addPantographRoof(parts, s, BOGIE_Z, zFront);
-  return parts.build('E235-moha-E235');
+  return finish(parts, 'E235-moha-E235', detail);
 }
 
 /**
@@ -75,16 +92,16 @@ export function buildMotorCarWithPantograph(): Group {
  * car 2). PLACEHOLDER(e235-car10-door): the real car 10 has its door towards
  * car 11 moved inwards (≈ 690 mm); not yet in the side layout.
  */
-export function buildTrailerCar(): Group {
+export function buildTrailerCar(detail: Detail = 'full'): Group {
   const parts = new Parts();
   const s = bodySection();
   middleCarBody(parts, s);
-  runningGear(parts, s, false, AC_MIDDLE_CAR_Z_M);
-  return parts.build('E235-saha-E235');
+  runningGear(parts, s, false, AC_MIDDLE_CAR_Z_M, detail);
+  return finish(parts, 'E235-saha-E235', detail);
 }
 
 /** Cab car with its cab at +z; the two cab cars differ only in their antennas (TF3 mod). */
-function cabCar(antennas: readonly RoofAntenna[], name: string): Group {
+function cabCar(antennas: readonly RoofAntenna[], name: string, detail: Detail): Group {
   const parts = new Parts();
   const s = bodySection();
   const zFace = CAB_CAR_FACE_Z;
@@ -103,22 +120,27 @@ function cabCar(antennas: readonly RoofAntenna[], name: string): Group {
   addFront(parts, s, zCorner, zFace);
   addCabRoofAntennas(parts, s, zFace, antennas);
   addCrewSteps(parts, s.halfWidth, zFace - CREW_DOOR.u1, zFace - CREW_DOOR.u0);
-  runningGear(parts, s, false, AC_CAB_CAR_Z_M);
+  runningGear(parts, s, false, AC_CAB_CAR_Z_M, detail);
   addCoupler(parts, REAR_END_Z, -CAR_LENGTH_M / 2);
+  if (detail === 'far') {
+    // Far away the wipers stay parked: part of the merged body.
+    for (const w of WIPERS) parts.add('wheel', wiperGeoms(w, zFace), 'wiper');
+    return finish(parts, name, detail);
+  }
   const car = parts.build(name);
   car.add(...buildWipers(zFace));
   return car;
 }
 
 /** クハE235: cab car leading the inner loop (car 11), cab at +z. */
-export function buildCabCar(): Group {
-  return cabCar(CAB_ROOF_ANTENNAS, 'E235-kuha-E235');
+export function buildCabCar(detail: Detail = 'full'): Group {
+  return cabCar(CAB_ROOF_ANTENNAS, 'E235-kuha-E235', detail);
 }
 
 /**
  * クハE234: cab car at the other end (car 1), modelled like car 11 with the
  * cab at +z; the train turns it round.
  */
-export function buildCabCarE234(): Group {
-  return cabCar(CAB_E234_ROOF_ANTENNAS, 'E235-kuha-E234');
+export function buildCabCarE234(detail: Detail = 'full'): Group {
+  return cabCar(CAB_E234_ROOF_ANTENNAS, 'E235-kuha-E234', detail);
 }

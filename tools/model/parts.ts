@@ -2,7 +2,7 @@
  * Collects geometry per material and merges it into one mesh per material,
  * so a car is a handful of draw calls.
  */
-import { BufferGeometry, Group, Mesh } from 'three';
+import { BufferGeometry, Uint8BufferAttribute, Group, Mesh, MeshStandardMaterial } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { createMaterials, type MaterialName } from './materials.ts';
 
@@ -24,6 +24,39 @@ export class Parts {
       if (g.getAttribute('uv')) g.deleteAttribute('uv');
       entry.geoms.push(g.index ? g : g.setIndex([...Array(g.getAttribute('position').count).keys()]));
     }
+  }
+
+  /**
+   * Far-view build (LOD): everything in one mesh, each part coloured with its
+   * material's colour as vertex colours, one plain material; parts with a
+   * material in `keep` (lit ones) stay meshes of their own. Few draw calls.
+   */
+  buildMerged(name: string, keep: readonly MaterialName[]): Group {
+    const materials = createMaterials();
+    const group = new Group();
+    group.name = name;
+    const merged: BufferGeometry[] = [];
+    for (const [mesh, { material, geoms }] of this.byKey) {
+      const g = mergeGeometries(geoms);
+      if (!g) throw new Error(`cannot merge geometry of ${mesh}`);
+      if (keep.includes(material)) {
+        const m = new Mesh(g, materials[material]);
+        m.name = mesh;
+        group.add(m);
+        continue;
+      }
+      const c = materials[material].color;
+      const n = g.getAttribute('position').count;
+      const rgb = [c.r, c.g, c.b].map((v) => Math.round(v * 255));
+      g.setAttribute('color', new Uint8BufferAttribute(Array.from({ length: n }, () => rgb).flat(), 3, true));
+      merged.push(g);
+    }
+    const all = mergeGeometries(merged);
+    if (!all) throw new Error(`cannot merge ${name}`);
+    const body = new Mesh(all, new MeshStandardMaterial({ name: 'far', vertexColors: true, roughness: 0.6 }));
+    body.name = 'far';
+    group.add(body);
+    return group;
   }
 
   /** One group with one mesh per name, in the order they were first used. */

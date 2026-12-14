@@ -3,7 +3,7 @@
  * clone per car (geometry and materials shared), each car body on the chord
  * through its own two bogie centres.
  */
-import { Group, Matrix4, type Object3D, Vector3 } from 'three';
+import { Group, LOD, Matrix4, type Object3D, Vector3 } from 'three';
 import { CAR_LENGTH_M } from '../sim/e235.ts';
 import { type CarType, FORMATION } from '../sim/e235Formation.ts';
 import { type CarFrame, carFrame } from '../world/carBody.ts';
@@ -14,6 +14,7 @@ import {
   E235_CAB_CAR_MODEL,
   E235_MOTOR_CAR_MODEL,
   E235_TRAILER_MODEL,
+  farModel,
   loadModel,
 } from './trainModel.ts';
 
@@ -35,6 +36,14 @@ const CAR_MODELS: Record<CarType, string> = {
   kuha234: E235_CAB_CAR_E234_MODEL,
 };
 const TURNED_CARS = new Set([1, 3]);
+
+/**
+ * From this camera distance on a car shows its far-view model (simple
+ * bogies); a little hysteresis keeps it from flickering at the boundary.
+ * Rendering choice, not a real-world value.
+ */
+const LOD_FAR_M = 50;
+const LOD_HYSTERESIS = 0.1;
 
 
 export interface TrainSet {
@@ -59,16 +68,22 @@ export function createTrainSet(parent: Object3D): TrainSet {
   const f = new Vector3();
 
   const ready = (async () => {
-    const files = [...new Set(Object.values(CAR_MODELS))];
+    const near = [...new Set(Object.values(CAR_MODELS))];
+    const files = [...near, ...near.map(farModel)];
     const loaded = new Map(await Promise.all(files.map(async (file) => [file, await loadModel(file)] as const)));
     for (const car of FORMATION) {
-      const obj = loaded.get(CAR_MODELS[car.type])!.clone(true);
+      const file = CAR_MODELS[car.type];
+      const obj = new LOD();
+      obj.addLevel(loaded.get(file)!.clone(true), 0);
+      obj.addLevel(loaded.get(farModel(file))!.clone(true), LOD_FAR_M, LOD_HYSTERESIS);
       obj.name = `car${car.number}`;
       obj.matrixAutoUpdate = false;
       cars.push({ obj, turned: TURNED_CARS.has(car.number) });
       root.add(obj);
     }
-    if (cars[0]) wipers = findWipers(cars[0].obj);
+    // The lead car's near model; far away the wipers are too small to matter.
+    const lead = cars[0]?.obj.children[0];
+    if (lead) wipers = findWipers(lead);
   })().catch((e: unknown) => console.error('train models:', e));
 
   return {

@@ -231,6 +231,13 @@ Calls und 65–78 k Dreiecke je Bild.
   Start vorn rechts, `src/render/outsideCamera.ts`); der Führerstand ist dann ausgeblendet, im Führerstand
   der Zug. Der Wischer bewegt sich jetzt auch außen. `?outside` / `npm run shot -- --outside`.
   Headless: Außenansicht ≈ 180 Draw Calls, 183 k Dreiecke → LOD als Nächstes sinnvoll.
+- **LOD** (Schritt 5b): je Wagentyp eine Fernfassung `public/models/e235-*-far.glb` (`Detail = 'far'` in
+  `tools/model/e235Cars.ts`): Drehgestelle als Rahmenblöcke mit einfachen Rädern (`addSimpleBogie`),
+  Wischer in Ruhelage, alles in einer Fläche mit Vertex-Farben aus den Materialfarben
+  (`Parts.buildMerged`), nur Leuchten getrennt. Im Spiel `THREE.LOD` je Wagen, Wechsel ab 50 m mit 10 %
+  Hysterese (`src/train/trainSet.ts`). Außenansicht headless: 59 statt 179 Draw Calls, 130 k statt 183 k
+  Dreiecke, optisch kein Unterschied. Ein Test prüft, dass die Fernfassungen ≥ 20 % weniger Dreiecke und
+  denselben Umriss haben.
 
 ## Als Nächstes
 
@@ -257,8 +264,8 @@ Calls und 65–78 k Dreiecke je Bild.
 - Führerstand Schritt 4 ist fertig. Offen als Vorschläge: Umschauen im Führerstand (Blick aufs Pult,
   damit der 3D-Fahrschalter sichtbar wird), Sonnenblende (Nutzer: vorerst nicht). Hilfreich: Fotos/Videos
   mit lesbaren Pultbildschirmen, Fahrschalter von der Seite, Wischer bei Regen.
-- Als Nächstes laut Plan: Rest von Schritt 5b (eigene Modelle モハE234/サハE234/Wagen 6, Schlusslicht,
-  LOD), LED-Anzeigen (7), Monatsblumen (8). Rückmeldung des Nutzers zur Außenkamera abwarten.
+- Als Nächstes laut Plan: Rest von Schritt 5b (eigene Modelle モハE234/サハE234/Wagen 6, Schlusslicht
+  クハE234 – dafür Bilder nötig), LED-Anzeigen (7), Monatsblumen (8).
 
 ## Offene Probleme
 
