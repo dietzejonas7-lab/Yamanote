@@ -112,8 +112,8 @@ Calls und 65–78 k Dreiecke je Bild.
   ist und sich laden lässt. Laden im Spiel: `src/train/trainModel.ts`. Modellansicht
   `viewer.html` (⚙ → „Zugmodell ansehen“, Drehen per Finger), `npm run shot:model [-- kuha|moha|pair]`.
   Gemeinsamer Vorschau-Server `tools/lib/previewServer.ts`.
-- Phase 2, Schritt 5a (vorgezogen) – Detailmodell außen: `e235-kuha.glb` (クハE235, 10,2 k Dreiecke,
-  17 Meshes) und `e235-moha.glb` (モハE235 mit Stromabnehmer, 6,0 k Dreiecke). Generatoren in
+- Phase 2, Schritt 5a (vorgezogen) – Detailmodell außen: `e235-kuha.glb` (クハE235, 16,5 k Dreiecke,
+  18 Meshes) und `e235-moha.glb` (モハE235 mit Stromabnehmer, 13,8 k Dreiecke). Generatoren in
   `tools/model/` (Querschnitt `profile.ts`, Flächen `loft.ts`/`side.ts`, `body.ts`, `front.ts`,
   `bogie.ts`, `roof.ts`, `underfloor.ts`, Zusammenbau `e235Cars.ts`), je Material ein Mesh. Maße in
   `src/sim/e235Body.ts`, `e235Side.ts`, `e235Front.ts`, `e235Equipment.ts`; fehlende Maße auf den
@@ -143,6 +143,12 @@ Calls und 65–78 k Dreiecke je Bild.
   (`src/sim/e235Coupler.ts`, `tools/model/coupler.ts`, neues Material `coupler`).
   Punktraster symmetrisch (jede zweite Reihe war um einen ganzen Punktabstand verschoben: links fehlte
   die äußerste Spalte, Hinweis des Nutzers).
+  Dachgarten und Unterbau detaillierter (Wunsch des Nutzers; Fotos C2, C4, U2, TF3-Mod nur ≈):
+  Klimagerät mit gerippter Haube, schrägem Kondensatorende mit Gittern, Lüftungsschlitzen und
+  Lüftergitter (`airConditioner.ts`); Stromabnehmer auf vier Isolatoren mit Grundrahmen, Antrieb und
+  Dachleitung (`roof.ts`); gedrehte Räder mit Spurkranz, Achslager mit Feder und Achsträger
+  (`wheelset.ts`), Luftfederbälge, Fahrmotoren im Triebdrehgestell (`bogie.ts`); Unterflurkästen mit
+  Feldern und Griffen, Luftbehälter, Tritt unter der Führerstandstür (`underfloor.ts`).
 
 ## Als Nächstes
 
@@ -155,7 +161,7 @@ Calls und 65–78 k Dreiecke je Bild.
   Fakten (zwei Animationsbilder je Monat, Blumen am unteren Rand auf Schwarz), nichts übernehmen.
 - Licht der Spielszene (`src/render/scene.ts`) ist für three r155+ zu dunkel (Intensitäten ohne π) –
   spätestens mit dem Zug im Spiel anpassen.
-- Phase 2, Schritt 5b ohne Fotos möglich: übrige Wagentypen, LOD, ganzer Zug auf dem Gleis +
+- Phase 2, Schritt 5b ohne Fotos möglich: übrige Wagentypen, LOD (Wagen jetzt 14–17 k Dreiecke, für 11 Wagen nötig), ganzer Zug auf dem Gleis +
   Außenkamera (Schritt 6).
 - Schritt 3 Führerstand braucht eigene Fotos in `reference/e235/` (das einzige freie
   Führerstandsfoto zeigt die E235-1000).
