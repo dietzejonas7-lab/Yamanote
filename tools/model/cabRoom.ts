@@ -109,7 +109,7 @@ function frontWall(parts: Parts, f: CabFrame): void {
   const screen = roundedRect(0, WINDSCREEN_BOTTOM_M + h / 2, 2 * CAB_WINDSCREEN_HALF_WIDTH_M, h, 0.1);
   parts.add('interior', planeZ(f.zFront, -1, endOutline(), [screen]), 'cabWalls');
   parts.add('interiorDark', revealZ(screen, f.zFront, f.zFace - 0.02), 'cabDark');
-  // Overhead console along the windscreen top, its back face with louvres.
+  // Overhead box along the windscreen top (plain grey on photos R1/R2).
   const zb = f.zFront - OVERHEAD_DEPTH_M;
   const box: Pt[] = [
     [f.zFront, DIVIDER_M],
@@ -118,21 +118,10 @@ function frontWall(parts: Parts, f: CabFrame): void {
     [zb, OVERHEAD_LOW_M],
   ];
   parts.add('interior', prismX(box, -CAB_WINDSCREEN_HALF_WIDTH_M, CAB_WINDSCREEN_HALF_WIDTH_M), 'cabWalls');
-  const louvres = [-0.85, 0, 0.85].flatMap((x) =>
-    [0, 1, 2].map((k) => planeZ(zb - 0.003, -1, rect(x - 0.3, 3.2 + k * 0.045, x + 0.3, 3.22 + k * 0.045))),
-  );
-  parts.add('black', louvres, 'cabBlack');
 }
 
 function ceiling(parts: Parts, f: CabFrame): void {
   parts.add('interior', planeY(C, -1, rect(-CW, f.zBack, CW, f.zFront)), 'cabWalls');
-  // Air-conditioning grille in the middle of the ceiling (mod): black field, grey slats.
-  const z0 = f.zFront - 1.55;
-  const z1 = f.zFront - 0.75;
-  parts.add('black', planeY(C - 0.004, -1, rect(-0.45, z0, 0.45, z1)), 'cabBlack');
-  const slats: BufferGeometry[] = [];
-  for (let z = z0 + 0.05; z < z1 - 0.03; z += 0.07) slats.push(boxFromTo(-0.43, C - 0.035, z, 0.43, C - 0.004, z + 0.012));
-  parts.add('interior', slats, 'cabWalls');
 }
 
 function backWall(parts: Parts, f: CabFrame): void {

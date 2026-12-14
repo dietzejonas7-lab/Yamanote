@@ -29,8 +29,12 @@ declare global {
 
 /** A jump larger than this rebuilds all chunks at once (no pop-in). */
 const TELEPORT_M = 100;
-/** Camera choice (not a real-world value): look 1 m down over 100 m ahead. */
-const VIEW_DROP_PER_100_M = 1;
+/**
+ * Camera choice (not a real-world value): the view is tipped down from the
+ * body axis so the horizon sits below the middle of the picture and the
+ * console stays in view in landscape too.
+ */
+const VIEW_PITCH_DOWN = Math.tan((6 * Math.PI) / 180);
 
 function byId(id: string): HTMLElement {
   const el = document.getElementById(id);
@@ -113,7 +117,7 @@ async function main(): Promise<void> {
     camera.position.set(eye.x, eye.y, eye.z);
     // Along the (pitched) body axis.
     const [fx, fy, fz] = eye.body.forward;
-    camera.lookAt(eye.x + fx * 100, eye.y + fy * 100 - VIEW_DROP_PER_100_M, eye.z + fz * 100);
+    camera.lookAt(eye.x + fx, eye.y + fy - VIEW_PITCH_DOWN, eye.z + fz);
     renderer.render(scene, camera);
 
     driverHud.update(drive, s);

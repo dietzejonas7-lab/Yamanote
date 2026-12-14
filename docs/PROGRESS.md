@@ -185,6 +185,13 @@ Calls und 65–78 k Dreiecke je Bild.
   (`cabView` liefert jetzt den geneigten Wagenrahmen, `src/train/cab.ts`); Augpunkt 2,75 m hoch,
   0,35 m links, 1,8 m hinter der Spitze. Viewer-Knopf „Führerstand“. `npm run shot -- --no-hud`
   zeigt das Bild ohne HTML-Overlay.
+- **Führerstand nach echten Fotos** (R1/R2 vom Nutzer, „noch nicht ganz realistisch“): Konsole jetzt
+  über die ganze Breite (schwarz, Oberkante 2,44 m = sichtbare Scheibenunterkante), darauf von links
+  Rundinstrumenten-Bildschirm, Hauptbildschirm, Feld mit rotem Ring, Schalterfeld, großer Bildschirm
+  rechts; graue Arbeitsfläche mit Fahrschalterplatte links außen, Kniebereich nur beim Fahrer; Sitz an
+  der linken Wand mit Armlehnen; Monitor am linken Fensterpfosten, Notbremskasten, Rollostange,
+  Luftauslass an der Decke (`cabFittings.ts`). Augpunkt 0,85 m links, 1,6 m hinter der Spitze; Blick
+  6° nach unten, damit die Konsole auch im Querformat im Bild bleibt.
 
 ## Als Nächstes
 
