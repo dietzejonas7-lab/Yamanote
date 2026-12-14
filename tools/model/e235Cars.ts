@@ -23,6 +23,8 @@ import { MOTOR_CAR_BOXES, MOTOR_CAR_TANK, TRAILER_BOXES, TRAILER_TANK, addCouple
 
 const REAR_END_Z = -CAR_LENGTH_M / 2 + BODY_END_GAP_M;
 const BOGIE_Z = BOGIE_CENTRE_DISTANCE_M / 2;
+/** Front face of the body of a cab car (model z). */
+export const CAB_CAR_FACE_Z = REAR_END_Z + BODY_LENGTH_CAB_CAR_M;
 
 function openings(layout: SideLayout, zRear: number): SideOpenings {
   const zOf = (u: number) => zRear + u;
@@ -84,7 +86,7 @@ export function buildTrailerCar(): Group {
 function cabCar(antennas: readonly RoofAntenna[], name: string): Group {
   const parts = new Parts();
   const s = bodySection();
-  const zFace = REAR_END_Z + BODY_LENGTH_CAB_CAR_M;
+  const zFace = CAB_CAR_FACE_Z;
   const zCorner = zFace - MASK_DEPTH_M;
   const fromFront = (o: Opening): Opening => ({ ...o, u0: zFace - o.u1, u1: zFace - o.u0 });
   const side = openings(cabCarSide(), REAR_END_Z);

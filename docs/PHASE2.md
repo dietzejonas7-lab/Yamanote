@@ -35,9 +35,13 @@ Vorher mit `npm run thumbs` verkleinern; nur die Verkleinerungen ansehen.
    (⚙ → „Zugmodell ansehen“) mit Gleis und Bahnsteig zum Vergleich, Screenshots mit
    `npm run shot:model`. Erstes Modell war ein Platzhalter-Mittelwagen (Hüllquader), in
    Schritt 5a ersetzt.
-3. **Führerstand: Grundgeometrie**
+3. **Führerstand: Grundgeometrie** ✅ (Grundform; Sonnenblende folgt mit Schritt 4)
    Pult, Frontscheibe, Rahmen, Sonnenblende, Seitenfenster; Augenposition nach Fotos.
    Im Hoch- und Querformat immer im Bild (nur der Bildausschnitt unterscheidet sich).
+   Umgesetzt nach Entscheidung des Nutzers (14.12.2026): Raum, Pult, Sitz und Schränke nach dem
+   TF3-Mod, Instrumente nach echten Daten. Eigenes Modell `public/models/e235-cab.glb`
+   (`tools/model/cab*.ts`, Maße `src/sim/e235Cab.ts`), fährt im Spiel mit der Lage des
+   Wagenkastens mit (`src/train/cab.ts`); Bildschirme vorerst dunkle Flächen.
 4. **Führerstand: Bedienelemente + Anzeigen**
    3D-Einhebel-Fahrschalter synchron zum Touch-Hebel, Tacho/Monitore als Canvas-Texturen,
    Scheibenwischer.

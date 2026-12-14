@@ -12,6 +12,7 @@ import {
   ROOF_TOP_M,
 } from '../../src/sim/e235Body.ts';
 import { AC_TOP_M, PANTOGRAPH_LOWERED_M, WHEEL_DIAMETER_M } from '../../src/sim/e235Equipment.ts';
+import { CAB_FLOOR_M, DESK_SURFACE_M, SCREEN_HOOD_M, SEAT_HEIGHT_M } from '../../src/sim/e235Cab.ts';
 import { RAIL_CENTRE_OFFSET_M } from '../../src/world/trackConstants.ts';
 import { exportGlb } from '../lib/glb.ts';
 import { MODELS } from './models.ts';
@@ -79,5 +80,22 @@ describe('generated models', () => {
     // The lamps sit on the front face, a few millimetres proud of it.
     expect(boxOf(scene, 'lamp').max.z).toBeCloseTo(REAR_END_Z + BODY_LENGTH_CAB_CAR_M, 1);
     expect(scene.getObjectByName('pantograph')).toBeUndefined();
+  });
+
+  it('round-trips the cab: inside the body of the cab car, floor at the car floor, screens on the desk', async () => {
+    const scene = await parseGlb('public/models/e235-cab.glb');
+    const zFace = REAR_END_Z + BODY_LENGTH_CAB_CAR_M;
+    const all = new Box3().setFromObject(scene);
+    expect(all.max.x).toBeLessThanOrEqual(BODY_WIDTH_M / 2 + 1e-4);
+    expect(all.min.x).toBeGreaterThanOrEqual(-BODY_WIDTH_M / 2 - 1e-4);
+    expect(all.max.z).toBeLessThan(zFace);
+    expect(all.max.y).toBeLessThan(ROOF_TOP_M);
+    expect(boxOf(scene, 'cabFloor').min.y).toBeCloseTo(CAB_FLOOR_M, 4);
+    const screens = boxOf(scene, 'cabScreens');
+    // On the driver's (left, +x) half, below the hood and above the work surface.
+    expect(screens.max.x).toBeGreaterThan(0.5);
+    expect(screens.max.y).toBeLessThan(SCREEN_HOOD_M);
+    expect(screens.min.y).toBeGreaterThan(DESK_SURFACE_M);
+    expect(boxOf(scene, 'cabSeat').max.y).toBeGreaterThan(SEAT_HEIGHT_M);
   });
 });
