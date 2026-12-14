@@ -4,6 +4,7 @@
  * with windscreen, upper glass, lamps and destination LED; halftone, the
  * groove under the panel, skirt with the coupler, wipers, radio antennas.
  */
+import { CylinderGeometry } from 'three';
 import * as F from '../../src/sim/e235Front.ts';
 import { ROOF_FILLET_M } from '../../src/sim/e235Body.ts';
 import { cap, loft, roundedRect, type Ring } from './loft.ts';
@@ -80,9 +81,13 @@ function band(parts: Parts, hw: number, crown: number, zFace: number): void {
     const lamp = roundedRect(sx * F.LAMP_OFFSET_M, F.LAMP_CENTRE_M, F.LAMP_WIDTH_M, F.LAMP_HEIGHT_M, 0.015);
     parts.add('lamp', cap(lamp, zFace + 4 * LAYER_M, 1), 'lamp');
   }
-  for (const [[px, py], [tx, ty]] of F.WIPER_ARMS) {
+  for (const { pivot: [px, py], tip: [tx, ty], blade: [[ax, ay], [bx, by]] } of F.WIPERS) {
     parts.add('wheel', beam([px, py, zFace + 0.02], [tx, ty, zFace + 0.02], 0.022, 0.015), 'wiper');
-    parts.add('wheel', beam([tx - 0.35, ty + 0.005, zFace + 0.03], [tx + 0.35, ty + 0.005, zFace + 0.03], 0.012, 0.02), 'wiper');
+    parts.add('wheel', beam([ax, ay, zFace + 0.034], [bx, by, zFace + 0.034], 0.012, 0.02), 'wiper');
+    const hub = new CylinderGeometry(F.WIPER_PIVOT_RADIUS_M, F.WIPER_PIVOT_RADIUS_M, 0.03, 12);
+    hub.rotateX(Math.PI / 2);
+    hub.translate(px, py, zFace + 0.02);
+    parts.add('wheel', hub, 'wiper');
   }
   const dots = halftone(b, zFace + LAYER_M, zFace + 2 * LAYER_M);
   parts.add('black', dots.black, 'black');

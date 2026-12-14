@@ -83,17 +83,25 @@ export const GROOVE_BOTTOM_M = 1.185;
 export const GROOVE_CORNER_M = 0.34;
 export const GROOVE_DEPTH_M = 0.08;
 
-/** Wipers, both parked to the −x side: pivot and tip of each arm (x, y). */
-export const WIPER_ARMS: [[number, number], [number, number]][] = [
-  [
-    [0.2, 2.08],
-    [-0.19, 2.21],
-  ],
-  [
-    [0.81, 2.08],
-    [0.42, 2.24],
-  ],
+/**
+ * Wipers (photo U2, magnified): three. Two park lying across the bottom of
+ * the windscreen towards −x, their arms rising from pivots under the
+ * windscreen to the blade centres; the third, on the driver's side (+x),
+ * parks steeply up towards the right-hand corner with its blade along the
+ * arm. Front view (x, y); blades ≈ 0.54 m.
+ */
+export interface Wiper {
+  pivot: [number, number];
+  tip: [number, number];
+  blade: [[number, number], [number, number]];
+}
+export const WIPERS: Wiper[] = [
+  { pivot: [0.195, 2.085], tip: [-0.479, 2.309], blade: [[-0.75, 2.31], [-0.2, 2.31]] },
+  { pivot: [0.809, 2.09], tip: [0.124, 2.31], blade: [[-0.12, 2.31], [0.4, 2.31]] },
+  { pivot: [0.907, 2.09], tip: [1.296, 2.734], blade: [[1.012, 2.263], [1.296, 2.734]] },
 ];
+/** Round cap on each wiper pivot. */
+export const WIPER_PIVOT_RADIUS_M = 0.02;
 
 /**
  * Skirt (photo U2, brightened): a plate well below the mask, its top at
