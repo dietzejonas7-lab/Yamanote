@@ -14,8 +14,9 @@ import { addBogie } from './bogie.ts';
 import { addFront } from './front.ts';
 import { Parts } from './parts.ts';
 import { bodySection, type BodySection } from './profile.ts';
-import { addAirConditioner, addPantograph } from './roof.ts';
-import { MOTOR_CAR_BOXES, TRAILER_BOXES, addCoupler, addUnderfloor } from './underfloor.ts';
+import { addAirConditioner } from './airConditioner.ts';
+import { addPantograph, addRoofCable } from './roof.ts';
+import { MOTOR_CAR_BOXES, MOTOR_CAR_TANK, TRAILER_BOXES, TRAILER_TANK, addCoupler, addCrewSteps, addUnderfloor } from './underfloor.ts';
 
 const REAR_END_Z = -CAR_LENGTH_M / 2 + BODY_END_GAP_M;
 const BOGIE_Z = BOGIE_CENTRE_DISTANCE_M / 2;
@@ -29,9 +30,9 @@ function openings(layout: SideLayout, zRear: number): SideOpenings {
 }
 
 function runningGear(parts: Parts, s: BodySection, motor: boolean): void {
-  addBogie(parts, -BOGIE_Z);
-  addBogie(parts, BOGIE_Z);
-  addUnderfloor(parts, motor ? MOTOR_CAR_BOXES : TRAILER_BOXES);
+  addBogie(parts, -BOGIE_Z, motor);
+  addBogie(parts, BOGIE_Z, motor);
+  addUnderfloor(parts, motor ? MOTOR_CAR_BOXES : TRAILER_BOXES, motor ? MOTOR_CAR_TANK : TRAILER_TANK);
   addAirConditioner(parts, s, 0);
 }
 
@@ -49,6 +50,7 @@ export function buildMotorCarWithPantograph(): Group {
   addEnd(parts, s, zFront, 1);
   runningGear(parts, s, true);
   addPantograph(parts, s, -BOGIE_Z, 1);
+  addRoofCable(parts, s, -BOGIE_Z, REAR_END_Z);
   addCoupler(parts, REAR_END_Z, -CAR_LENGTH_M / 2);
   addCoupler(parts, zFront, CAR_LENGTH_M / 2);
   return parts.build('E235-moha-E235');
@@ -71,6 +73,7 @@ export function buildCabCar(): Group {
   addSides(parts, s, REAR_END_Z, zCorner, side);
   addEnd(parts, s, REAR_END_Z, -1);
   addFront(parts, s, zCorner, zFace);
+  addCrewSteps(parts, s.halfWidth, zFace - CREW_DOOR.u1, zFace - CREW_DOOR.u0);
   runningGear(parts, s, false);
   addCoupler(parts, REAR_END_Z, -CAR_LENGTH_M / 2);
   return parts.build('E235-kuha-E235');

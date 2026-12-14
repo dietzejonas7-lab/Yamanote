@@ -11,7 +11,8 @@ import {
   LINE_GREEN,
   ROOF_TOP_M,
 } from '../../src/sim/e235Body.ts';
-import { PANTOGRAPH_LOWERED_M } from '../../src/sim/e235Equipment.ts';
+import { AC_TOP_M, PANTOGRAPH_LOWERED_M, WHEEL_DIAMETER_M } from '../../src/sim/e235Equipment.ts';
+import { RAIL_CENTRE_OFFSET_M } from '../../src/world/trackConstants.ts';
 import { exportGlb } from '../lib/glb.ts';
 import { MODELS } from './models.ts';
 
@@ -48,6 +49,14 @@ describe('generated models', () => {
     expect(body.max.z - body.min.z).toBeCloseTo(BODY_LENGTH_M, 4);
     expect(body.max.y).toBeCloseTo(ROOF_TOP_M, 4);
     expect(boxOf(scene, 'pantograph', 'pantograph-strips').max.y).toBeCloseTo(PANTOGRAPH_LOWERED_M, 4);
+    // Wheels stand on the rails, flanges inside the gauge reach below the rail top.
+    const wheels = boxOf(scene, 'wheel');
+    const flange = -wheels.min.y;
+    expect(flange).toBeGreaterThan(0.01);
+    expect(flange).toBeLessThan(0.04);
+    expect(wheels.max.y).toBeCloseTo(WHEEL_DIAMETER_M + flange, 3);
+    expect(wheels.max.x).toBeLessThan(RAIL_CENTRE_OFFSET_M + 0.1);
+    expect(boxOf(scene, 'equipment').max.y).toBeCloseTo(AC_TOP_M, 2);
     const green = (scene.getObjectByName('green') as Mesh).material as MeshStandardMaterial;
     expect(green.color.getHex()).toBe(LINE_GREEN);
   });

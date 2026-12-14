@@ -24,9 +24,26 @@ describe('body section with the narrowing lower side', () => {
 
   it('gives the body end and the front outline the same point count (mask morph)', () => {
     const s = bodySection();
-    const section = archedOutline(s.halfWidth, s.heightAt(0), s.bottom, 0.15, 0.001);
-    const front = archedOutline(s.halfWidth, s.heightAt(0), MASK_BOTTOM_M, MASK_TOP_CORNER_M, MASK_BOTTOM_CORNER_M);
+    const crown = s.heightAt(0);
+    const section = archedOutline({ halfWidth: s.halfWidth, crown, bottom: s.bottom, topCorner: 0.15, bottomCorner: 0.001 });
+    const front = archedOutline({
+      halfWidth: s.halfWidth,
+      crown,
+      bottom: MASK_BOTTOM_M,
+      topCorner: MASK_TOP_CORNER_M,
+      bottomCorner: MASK_BOTTOM_CORNER_M,
+      flatTop: true,
+    });
     expect(front.length).toBe(section.length);
     expect(Math.min(...front.map((p) => p[1]))).toBeCloseTo(MASK_BOTTOM_M, 6);
+  });
+
+  it('gives the front a straight top (photo U2), unlike the roof arc', () => {
+    const crown = 3.62;
+    const flat = archedOutline({ halfWidth: 1.4, crown, bottom: 2, topCorner: 0.36, tapered: false, flatTop: true });
+    const arched = archedOutline({ halfWidth: 1.4, crown, bottom: 2, topCorner: 0.36, tapered: false });
+    const heightAt = (pts: [number, number][], x: number) => Math.max(...pts.filter((p) => Math.abs(p[0] - x) < 0.06).map((p) => p[1]));
+    expect(heightAt(flat, 0.9)).toBeCloseTo(crown, 3);
+    expect(heightAt(arched, 0.9)).toBeLessThan(crown - 0.05);
   });
 });

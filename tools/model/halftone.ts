@@ -44,8 +44,9 @@ export function halftone(halfWidth: number, zBlack: number, zGreen: number): { b
     const share = 1 - (r + 0.5) / HALFTONE_ROWS;
     const mostlyBlack = share > 0.5;
     const size = Math.sqrt((mostlyBlack ? 1 - share : share) * p * ROW_M);
-    // Black dots sit on the grid, green dots in the gaps between them.
-    const offset = ((r % 2) + (mostlyBlack ? 1 : 0)) * (p / 2);
+    // Black dots sit on the grid, green dots in the gaps between them. The
+    // shift stays below one pitch, so every row reaches both sides alike.
+    const offset = (((r % 2) + (mostlyBlack ? 1 : 0)) % 2) * (p / 2);
     for (let c = 0; c <= cols; c++) {
       const x = x0 + offset + c * p;
       if (Math.abs(x) + size / 2 > halfWidth) continue;

@@ -20,8 +20,14 @@
 export const MASK_DEPTH_M = 0.17;
 /** Rounded vertical edges of the front (plan view; not measured). */
 export const MASK_EDGE_RADIUS_M = 0.04;
-/** Corner radii of the mask outline (front view), lower edge of the mask. */
-export const MASK_TOP_CORNER_M = 0.36;
+/**
+ * Corner radii of the mask outline (front view), lower edge of the mask.
+ * The top of the mask and of the black band is straight across (photo U2:
+ * green top edge 3.62–3.64 m and band top 3.555 m from x = −1.0 to +1.0 m),
+ * not following the roof arc, so at the sides the mask stands above the
+ * roof (as on photos U3/U4).
+ */
+export const MASK_TOP_CORNER_M = 0.45;
 export const MASK_BOTTOM_CORNER_M = 0.08;
 export const MASK_BOTTOM_M = 0.95;
 /** Cut-out in the lower edge of the mask around the coupler: half width, top. */
@@ -31,21 +37,25 @@ export const COUPLER_NOTCH_TOP_M = 1.11;
 export const SLOT: [number, number, number] = [0.085, 1.125, 1.147];
 /** Green border around the black band (sides, top), corner radius of the band. */
 export const MASK_BORDER_SIDE_M = 0.078;
-export const MASK_BORDER_TOP_M = 0.068;
-export const BAND_CORNER_M = 0.3;
+export const MASK_BORDER_TOP_M = 0.065;
+export const BAND_CORNER_M = 0.36;
 
 /** Windscreen between its lower frame and the divider bar. */
 export const WINDSCREEN_BOTTOM_M = 2.195;
 export const DIVIDER_M = 3.236;
-/** Destination LED behind the upper glass, and its line-colour bar. */
-export const FRONT_LED_WIDTH_M = 1.12;
-export const FRONT_LED_BOTTOM_M = 3.28;
-export const FRONT_LED_TOP_M = 3.45;
+/**
+ * Destination LED behind the upper glass, and its line-colour bar. The
+ * panel (unlit pixels slightly lighter than the band, photo U2) reaches
+ * from x ≈ −0.70 to +0.70 m and from 3.275 to 3.50 m, wider than the text.
+ */
+export const FRONT_LED_WIDTH_M = 1.4;
+export const FRONT_LED_BOTTOM_M = 3.275;
+export const FRONT_LED_TOP_M = 3.5;
 export const FRONT_LED_BAR_M = 3.302;
 export const FRONT_LED_BAR_WIDTH_M = 1.08;
 /** Head/tail lamps: centre height, lateral offset of the centres, size. */
-export const LAMP_CENTRE_M = 3.405;
-export const LAMP_OFFSET_M = 0.944;
+export const LAMP_CENTRE_M = 3.4;
+export const LAMP_OFFSET_M = 0.94;
 export const LAMP_WIDTH_M = 0.155;
 export const LAMP_HEIGHT_M = 0.09;
 
@@ -73,23 +83,32 @@ export const GROOVE_BOTTOM_M = 1.185;
 export const GROOVE_CORNER_M = 0.34;
 export const GROOVE_DEPTH_M = 0.08;
 
-/** Wipers, both parked to the −x side: pivot and tip of each arm (x, y). */
-export const WIPER_ARMS: [[number, number], [number, number]][] = [
-  [
-    [0.2, 2.08],
-    [-0.19, 2.21],
-  ],
-  [
-    [0.81, 2.08],
-    [0.42, 2.24],
-  ],
+/**
+ * Wipers (photo U2, magnified): three. Two park lying across the bottom of
+ * the windscreen towards −x, their arms rising from pivots under the
+ * windscreen to the blade centres; the third, on the driver's side (+x),
+ * has its arm rising steeply towards the right-hand edge and its blade
+ * standing upright along that edge (photo U4 shows it clearly, U2 the arm
+ * and its end). Front view (x, y); blades ≈ 0.52–0.55 m.
+ */
+export interface Wiper {
+  pivot: [number, number];
+  tip: [number, number];
+  blade: [[number, number], [number, number]];
+}
+export const WIPERS: Wiper[] = [
+  { pivot: [0.195, 2.085], tip: [-0.479, 2.309], blade: [[-0.75, 2.31], [-0.2, 2.31]] },
+  { pivot: [0.809, 2.09], tip: [0.124, 2.31], blade: [[-0.12, 2.31], [0.4, 2.31]] },
+  { pivot: [0.907, 2.09], tip: [1.3, 2.72], blade: [[1.3, 2.6], [1.302, 3.12]] },
 ];
+/** Round cap on each wiper pivot. */
+export const WIPER_PIVOT_RADIUS_M = 0.02;
 
 /**
  * Skirt (photo U2, brightened): a plate well below the mask, its top at
  * 0.652 m, lower edge 0.217 m, lower corners rounded; in the middle cut out
  * from the top around the coupler (sides chamfered). Between it and the
- * mask the coupler, the hose couplings and a bar under the coupler are in
+ * mask the coupler, its carrier and spring hangers and two stays are in
  * view. Depth and the curve of the plate in plan view not measured.
  */
 export const SKIRT_TOP_M = 0.652;
@@ -99,14 +118,8 @@ export const SKIRT_CORNER_M = 0.15;
 /** Cut-out: half width at the top, half width and height of its flat bottom. */
 export const SKIRT_CUT_TOP_HALF_M = 0.71;
 export const SKIRT_CUT_BOTTOM: [number, number] = [0.53, 0.483];
-/** Hose couplings left and right of the coupler: |x| from–to, bottom, top. */
-export const HOSE_COUPLINGS: [number, number, number, number] = [0.4, 0.56, 0.57, 0.93];
-/** Bar under the coupler: half width, bottom, top. */
-export const COUPLER_BAR: [number, number, number] = [0.56, 0.56, 0.65];
 /**
  * Coupler centre height: the usual JR value, used as the vertical scale of
- * photo U2 (not yet sourced for the E235); head width and height.
+ * photo U2 (not yet sourced for the E235). Coupler details: `e235Coupler.ts`.
  */
 export const COUPLER_HEIGHT_M = 0.88;
-export const COUPLER_HEAD_WIDTH_M = 0.45;
-export const COUPLER_HEAD_HEIGHT_M = 0.29;

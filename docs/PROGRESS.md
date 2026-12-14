@@ -112,8 +112,8 @@ Calls und 65–78 k Dreiecke je Bild.
   ist und sich laden lässt. Laden im Spiel: `src/train/trainModel.ts`. Modellansicht
   `viewer.html` (⚙ → „Zugmodell ansehen“, Drehen per Finger), `npm run shot:model [-- kuha|moha|pair]`.
   Gemeinsamer Vorschau-Server `tools/lib/previewServer.ts`.
-- Phase 2, Schritt 5a (vorgezogen) – Detailmodell außen: `e235-kuha.glb` (クハE235, 9,7 k Dreiecke,
-  17 Meshes) und `e235-moha.glb` (モハE235 mit Stromabnehmer, 6,0 k Dreiecke). Generatoren in
+- Phase 2, Schritt 5a (vorgezogen) – Detailmodell außen: `e235-kuha.glb` (クハE235, 16,5 k Dreiecke,
+  18 Meshes) und `e235-moha.glb` (モハE235 mit Stromabnehmer, 13,8 k Dreiecke). Generatoren in
   `tools/model/` (Querschnitt `profile.ts`, Flächen `loft.ts`/`side.ts`, `body.ts`, `front.ts`,
   `bogie.ts`, `roof.ts`, `underfloor.ts`, Zusammenbau `e235Cars.ts`), je Material ein Mesh. Maße in
   `src/sim/e235Body.ts`, `e235Side.ts`, `e235Front.ts`, `e235Equipment.ts`; fehlende Maße auf den
@@ -133,14 +133,42 @@ Calls und 65–78 k Dreiecke je Bild.
   Leitungskupplungen und Träger; Schlitz über dem Kupplungsausschnitt. Rinne nach Hinweis des Nutzers
   umgedreht: oben Schräge nach innen, unten waagerechte Stufe nach vorn (Tiefe 0,08 m, Platzhalter).
   Modellansicht: freie Kamera `?cam=px,py,pz,tx,ty,tz[,fov]` für Vergleiche mit Fotos.
+  Nach Hinweis des Nutzers („die Lichter berühren fast das Grün“): Oberkante von Maske und schwarzem
+  Band gerade statt im Dachbogen (U2: Grün 3,62 m, Band 3,555 m, Ecken R 0,45/0,36 m); an den Seiten
+  steht die Maske nun über dem Dach wie auf U3/U4. Scheinwerfer ≈ 0,1 m unter dem Grün.
+  Zielanzeige nach Hinweis des Nutzers neu auf U2 abgemessen: 1,40 × 0,225 m statt 1,12 × 0,17 m.
+  Bereich unter der Maske detaillierter (Wunsch des Nutzers, vergrößert auf U2 ausgemessen, U3 zeigt
+  dasselbe): Kupplungskopf mit Block, Vertiefung, Führungshorn, Schlitzen und zwei Luftanschlüssen,
+  hutförmiger Träger, zwei Federaufhängungen mit sichtbarer Feder, zwei T-Stützen auf der Schürze
+  (`src/sim/e235Coupler.ts`, `tools/model/coupler.ts`, neues Material `coupler`).
+  Punktraster symmetrisch (jede zweite Reihe war um einen ganzen Punktabstand verschoben: links fehlte
+  die äußerste Spalte, Hinweis des Nutzers).
+  Dachgarten und Unterbau detaillierter (Wunsch des Nutzers; Fotos C2, C4, U2, TF3-Mod nur ≈):
+  Klimagerät mit gerippter Haube, schrägem Kondensatorende mit Gittern, Lüftungsschlitzen und
+  Lüftergitter (`airConditioner.ts`); Stromabnehmer auf vier Isolatoren mit Grundrahmen, Antrieb und
+  Dachleitung (`roof.ts`); gedrehte Räder mit Spurkranz, Achslager mit Feder und Achsträger
+  (`wheelset.ts`), Luftfederbälge, Fahrmotoren im Triebdrehgestell (`bogie.ts`); Unterflurkästen mit
+  Feldern und Griffen, Luftbehälter, Tritt unter der Führerstandstür (`underfloor.ts`).
+  Wischer nach Hinweis des Nutzers neu auf U2 ausgemessen: drei statt zwei (zwei quer unten, einer auf
+  der Fahrerseite mit senkrecht stehendem Blatt am rechten Fensterrand, nach U4), Arme länger, Blätter ≈ 0,54 m.
 
 ## Als Nächstes
 
-- Rückmeldung des Nutzers zum Detailmodell (Viewer auf dem Handy). Klären, ob U1/U2 eigene Fotos
-  sind (dann nach `reference/e235/`).
+- **Stand 14.12.2026:** Front ist für den Nutzer „erstmal so“ in Ordnung (PR #12: gerade Oberkante,
+  Zielanzeige, Kupplung, Punktraster, Dach, Unterbau, drei Wischer). Mit der **Seitenansicht** ist er
+  noch nicht ganz zufrieden – was genau, sagt er mit den neuen Bildern.
+- Der Nutzer schickt viele Detailbilder aus einem Transport-Fever-3-Mod der E235 (frei bewegliche
+  Kamera), **auch vom Führerstand**. Nur ansehen und abmessen, nicht ins Repo, nichts nachzeichnen;
+  Werte als „TF3-Mod“, ≈ und PLACEHOLDER, echte Fotos haben Vorrang. Ziele: Seitenansicht, Tiefen der
+  Front (Rinne, Schürze, Kupplung), Ausrichtung des Klimageräts, Führerstand (Schritt 3).
+  Vergleichsbilder mit freier Kamera: `npm run model && npm run build && npm run shot:model -- kuha
+  --cam px,py,pz,tx,ty,tz[,fov]` (Modellmeter, Plattform liegt auf +x).
+- Klären, ob U1/U2 eigene Fotos sind (dann nach `reference/e235/`).
+- Monatsblumen (Schritt 8): eigene Pixelmotive zeichnen. Bilder von Mod-Texturen nur für allgemeine
+  Fakten (zwei Animationsbilder je Monat, Blumen am unteren Rand auf Schwarz), nichts übernehmen.
 - Licht der Spielszene (`src/render/scene.ts`) ist für three r155+ zu dunkel (Intensitäten ohne π) –
   spätestens mit dem Zug im Spiel anpassen.
-- Phase 2, Schritt 5b ohne Fotos möglich: übrige Wagentypen, LOD, ganzer Zug auf dem Gleis +
+- Phase 2, Schritt 5b ohne Fotos möglich: übrige Wagentypen, LOD (Wagen jetzt 14–17 k Dreiecke, für 11 Wagen nötig), ganzer Zug auf dem Gleis +
   Außenkamera (Schritt 6).
 - Schritt 3 Führerstand braucht eigene Fotos in `reference/e235/` (das einzige freie
   Führerstandsfoto zeigt die E235-1000).

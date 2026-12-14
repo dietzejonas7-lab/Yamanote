@@ -15,6 +15,7 @@ export type MaterialName =
   | 'underfloor'
   | 'bogie'
   | 'wheel'
+  | 'coupler'
   | 'equipment'
   | 'lamp'
   | 'led'
@@ -44,6 +45,8 @@ export function createMaterials(): Record<MaterialName, MeshStandardMaterial> {
     underfloor: standard('underfloor', 0x3b3e42, 0.75),
     bogie: standard('bogie', 0x2b2d30, 0.7),
     wheel: standard('wheel', 0x5c5e61, 0.5),
+    // Coupler face: bare, slightly warm steel (photo U2).
+    coupler: standard('coupler', 0x8a8079, 0.55),
     equipment: standard('equipment', 0xd4d7d9, 0.6),
     lamp,
     led: standard('led', 0x0b0c0d, 0.15),

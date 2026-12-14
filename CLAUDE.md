@@ -162,6 +162,8 @@ docs/           PHASE*.md, PROGRESS.md, OPEN_QUESTIONS.md
 - In kleinen Schritten arbeiten; nach jedem Schritt `npm run typecheck && npm test && npm run build`.
 - Jeder abgeschlossene Schritt = ein Pull Request. Die Beschreibung sagt kurz, was der Nutzer nach dem Merge
   auf dem Handy testen soll.
+- Claude darf seine Pull Requests selbst nach `main` mergen, sobald der Build grün ist und alle Prüfungen
+  durchlaufen (Erlaubnis des Nutzers, Dez. 2026). Danach den Arbeitszweig auf `origin/main` zurücksetzen.
 - Dateien klein halten (Richtwert < 300 Zeilen), eine Aufgabe pro Datei.
 - Nur lesen, was für den Schritt nötig ist. Große JSON-/Datendateien nicht öffnen, sondern per Skript Statistiken ausgeben.
 - Visuelle Prüfung mit `npm run shot` (Playwright headless, niedrige Auflösung, feste Positionen s).
