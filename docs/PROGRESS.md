@@ -112,7 +112,7 @@ Calls und 65–78 k Dreiecke je Bild.
   ist und sich laden lässt. Laden im Spiel: `src/train/trainModel.ts`. Modellansicht
   `viewer.html` (⚙ → „Zugmodell ansehen“, Drehen per Finger), `npm run shot:model [-- kuha|moha|pair]`.
   Gemeinsamer Vorschau-Server `tools/lib/previewServer.ts`.
-- Phase 2, Schritt 5a (vorgezogen) – Detailmodell außen: `e235-kuha.glb` (クハE235, 9,7 k Dreiecke,
+- Phase 2, Schritt 5a (vorgezogen) – Detailmodell außen: `e235-kuha.glb` (クハE235, 10,2 k Dreiecke,
   17 Meshes) und `e235-moha.glb` (モハE235 mit Stromabnehmer, 6,0 k Dreiecke). Generatoren in
   `tools/model/` (Querschnitt `profile.ts`, Flächen `loft.ts`/`side.ts`, `body.ts`, `front.ts`,
   `bogie.ts`, `roof.ts`, `underfloor.ts`, Zusammenbau `e235Cars.ts`), je Material ein Mesh. Maße in
@@ -137,6 +137,10 @@ Calls und 65–78 k Dreiecke je Bild.
   Band gerade statt im Dachbogen (U2: Grün 3,62 m, Band 3,555 m, Ecken R 0,45/0,36 m); an den Seiten
   steht die Maske nun über dem Dach wie auf U3/U4. Scheinwerfer ≈ 0,1 m unter dem Grün.
   Zielanzeige nach Hinweis des Nutzers neu auf U2 abgemessen: 1,40 × 0,225 m statt 1,12 × 0,17 m.
+  Bereich unter der Maske detaillierter (Wunsch des Nutzers, vergrößert auf U2 ausgemessen, U3 zeigt
+  dasselbe): Kupplungskopf mit Block, Vertiefung, Führungshorn, Schlitzen und zwei Luftanschlüssen,
+  hutförmiger Träger, zwei Federaufhängungen mit sichtbarer Feder, zwei T-Stützen auf der Schürze
+  (`src/sim/e235Coupler.ts`, `tools/model/coupler.ts`, neues Material `coupler`).
 
 ## Als Nächstes
 

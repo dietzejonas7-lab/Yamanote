@@ -1,13 +1,13 @@
 /**
  * Under the cab front (photo U2): skirt plate with the cut-out around the
- * coupler, and what shows between it and the mask: coupler, hose
- * couplings, the bar under the coupler and the dark end of the underframe.
+ * coupler, the dark end of the underframe behind, and the coupler with its
+ * carrier and hangers (`coupler.ts`).
  */
 import * as F from '../../src/sim/e235Front.ts';
 import { cap, loft, roundedRect, type Ring } from './loft.ts';
 import type { Parts } from './parts.ts';
 import type { Pt } from './profile.ts';
-import { boxFromTo } from './shapes.ts';
+import { addFrontCoupler } from './coupler.ts';
 
 // PLACEHOLDER(e235-front-geometry): depth of the skirt behind the face at
 // the middle, how far its ends curve back (plan view), plate thickness;
@@ -89,15 +89,5 @@ export function addUnderFront(parts: Parts, zFace: number): void {
   const top = F.MASK_BOTTOM_M + 0.05;
   const bottom = F.SKIRT_BOTTOM_M;
   parts.add('black', cap(roundedRect(0, (top + bottom) / 2, 2 * (F.SKIRT_HALF_WIDTH_M - 0.05), top - bottom, 0), zFace - UNDERFRAME_BACK_M, 1), 'black');
-  const [h0, h1, hb, ht] = F.HOSE_COUPLINGS;
-  for (const s of [-1, 1]) {
-    parts.add('wheel', boxFromTo(Math.min(s * h0, s * h1), hb, zFace - 0.4, Math.max(s * h0, s * h1), ht, zFace - 0.22), 'hoses');
-  }
-  const [bw, bb, bt] = F.COUPLER_BAR;
-  parts.add('wheel', boxFromTo(-bw, bb, zFace - 0.32, bw, bt, zFace - 0.18), 'hoses');
-  const y = F.COUPLER_HEIGHT_M;
-  parts.add('bogie', boxFromTo(-0.08, y - 0.08, zFace - 0.9, 0.08, y + 0.08, zFace - 0.15), 'bogie');
-  const w = F.COUPLER_HEAD_WIDTH_M / 2;
-  const h = F.COUPLER_HEAD_HEIGHT_M / 2;
-  parts.add('wheel', boxFromTo(-w, y - h, zFace - 0.16, w, y + h, zFace - 0.01), 'coupler');
+  addFrontCoupler(parts, zFace);
 }

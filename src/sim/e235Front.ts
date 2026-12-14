@@ -99,7 +99,7 @@ export const WIPER_ARMS: [[number, number], [number, number]][] = [
  * Skirt (photo U2, brightened): a plate well below the mask, its top at
  * 0.652 m, lower edge 0.217 m, lower corners rounded; in the middle cut out
  * from the top around the coupler (sides chamfered). Between it and the
- * mask the coupler, the hose couplings and a bar under the coupler are in
+ * mask the coupler, its carrier and spring hangers and two stays are in
  * view. Depth and the curve of the plate in plan view not measured.
  */
 export const SKIRT_TOP_M = 0.652;
@@ -109,14 +109,8 @@ export const SKIRT_CORNER_M = 0.15;
 /** Cut-out: half width at the top, half width and height of its flat bottom. */
 export const SKIRT_CUT_TOP_HALF_M = 0.71;
 export const SKIRT_CUT_BOTTOM: [number, number] = [0.53, 0.483];
-/** Hose couplings left and right of the coupler: |x| from–to, bottom, top. */
-export const HOSE_COUPLINGS: [number, number, number, number] = [0.4, 0.56, 0.57, 0.93];
-/** Bar under the coupler: half width, bottom, top. */
-export const COUPLER_BAR: [number, number, number] = [0.56, 0.56, 0.65];
 /**
  * Coupler centre height: the usual JR value, used as the vertical scale of
- * photo U2 (not yet sourced for the E235); head width and height.
+ * photo U2 (not yet sourced for the E235). Coupler details: `e235Coupler.ts`.
  */
 export const COUPLER_HEIGHT_M = 0.88;
-export const COUPLER_HEAD_WIDTH_M = 0.45;
-export const COUPLER_HEAD_HEIGHT_M = 0.29;
