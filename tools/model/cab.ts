@@ -9,6 +9,7 @@ import { addMasterControllerPlate, buildMasterHandle } from './cabController.ts'
 import { addCabDesk } from './cabDesk.ts';
 import { addCabFittings } from './cabFittings.ts';
 import { addCabRoom, cabFrame } from './cabRoom.ts';
+import { buildScreenAnchors } from './cabScreenAnchors.ts';
 import { addCabSeat } from './cabSeat.ts';
 import { CAB_CAR_FACE_Z } from './e235Cars.ts';
 import { Parts } from './parts.ts';
@@ -23,6 +24,6 @@ export function buildCab(): Group {
   addCabFittings(parts, f);
   addMasterControllerPlate(parts, f);
   const cab = parts.build('E235-cab');
-  cab.add(buildMasterHandle(f));
+  cab.add(buildMasterHandle(f), ...buildScreenAnchors(f));
   return cab;
 }

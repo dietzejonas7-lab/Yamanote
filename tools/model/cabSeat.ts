@@ -1,7 +1,7 @@
 /**
  * Raised driver's platform and the driver's seat after the TF3 mod: light
  * step with a vent grille, blue seat with a tall backrest on a column with a
- * four-armed base, one grey armrest on the right.
+ * four-armed base, no armrests (mod).
  */
 import type { BufferGeometry } from 'three';
 import {
@@ -47,11 +47,4 @@ export function addCabSeat(parts: Parts, f: CabFrame): void {
   const back = boxFromTo(-w / 2, 0, 0, w / 2, SEAT_BACK_M, 0.1).rotateX((-8 * Math.PI) / 180);
   back.translate(sx, SH - 0.08, sz - depth / 2);
   parts.add('seat', [cushion, back], 'cabSeat');
-  // Armrest on the right (−x) side, on a post from the backrest.
-  const ax = sx - w / 2 - 0.035;
-  const arm = [
-    boxFromTo(ax - 0.03, SH + 0.17, sz - 0.2, ax + 0.03, SH + 0.22, sz + 0.12),
-    boxFromTo(ax - 0.015, SH - 0.05, sz - 0.2, ax + 0.015, SH + 0.17, sz - 0.17),
-  ];
-  parts.add('equipment', arm, 'cabEquipment');
 }
