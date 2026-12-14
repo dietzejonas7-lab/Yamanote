@@ -6,9 +6,9 @@
 import { Group, Matrix4, type Object3D, Vector3 } from 'three';
 import { CAR_LENGTH_M } from '../sim/e235.ts';
 import { type CarType, FORMATION } from '../sim/e235Formation.ts';
-import { MOVING_WIPER_TURN } from '../sim/e235Front.ts';
 import { type CarFrame, carFrame } from '../world/carBody.ts';
 import type { TrackPath } from '../world/trackPath.ts';
+import { findWipers } from './cab.ts';
 import {
   E235_CAB_CAR_E234_MODEL,
   E235_CAB_CAR_MODEL,
@@ -36,14 +36,12 @@ const CAR_MODELS: Record<CarType, string> = {
 };
 const TURNED_CARS = new Set([1, 3]);
 
-/** Name of the moving wiper node in the cab-car model (tools/model/wiper.ts). */
-const WIPER_NODE = 'wiperMoving';
 
 export interface TrainSet {
   /** Resolves once all cars are in the scene (or loading failed). */
   ready: Promise<void>;
   setVisible(visible: boolean): void;
-  /** Places the cars for the front end at `sFront`; turns the lead car's wiper. */
+  /** Places the cars for the front end at `sFront`; turns the lead car's wipers. */
   update(path: TrackPath, sFront: number, wiperAngle: number): void;
 }
 
@@ -53,7 +51,7 @@ export function createTrainSet(parent: Object3D): TrainSet {
   root.visible = false;
   parent.add(root);
   const cars: { obj: Object3D; turned: boolean }[] = [];
-  let wiper: Object3D | null = null;
+  let wipers: { node: Object3D; turn: number }[] = [];
   const frame: CarFrame = { origin: [0, 0, 0], left: [1, 0, 0], up: [0, 1, 0], forward: [0, 0, 1] };
   const m = new Matrix4();
   const l = new Vector3();
@@ -70,7 +68,7 @@ export function createTrainSet(parent: Object3D): TrainSet {
       cars.push({ obj, turned: TURNED_CARS.has(car.number) });
       root.add(obj);
     }
-    wiper = cars[0]?.obj.getObjectByName(WIPER_NODE) ?? null;
+    if (cars[0]) wipers = findWipers(cars[0].obj);
   })().catch((e: unknown) => console.error('train models:', e));
 
   return {
@@ -93,7 +91,7 @@ export function createTrainSet(parent: Object3D): TrainSet {
         obj.matrix.copy(m);
         obj.matrixWorldNeedsUpdate = true;
       });
-      if (wiper) wiper.rotation.z = MOVING_WIPER_TURN * wiperAngle;
+      for (const w of wipers) w.node.rotation.z = w.turn * wiperAngle;
     },
   };
 }

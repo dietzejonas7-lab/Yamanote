@@ -13,7 +13,7 @@ import {
 } from '../../src/sim/e235Body.ts';
 import { AC_TOP_M, PANTOGRAPH_LOWERED_M, WHEEL_DIAMETER_M } from '../../src/sim/e235Equipment.ts';
 import { CAB_FLOOR_M, DESK_SURFACE_M, HOUSING_TOP_M, SEAT_HEIGHT_M } from '../../src/sim/e235Cab.ts';
-import { MOVING_WIPER_INDEX, WIPERS } from '../../src/sim/e235Front.ts';
+import { WIPERS, wiperNodeName } from '../../src/sim/e235Front.ts';
 import { MC_PIVOT_Y_M, MC_SLOT_X_M } from '../../src/sim/e235MasterController.ts';
 import { RAIL_CENTRE_OFFSET_M } from '../../src/world/trackConstants.ts';
 import { exportGlb } from '../lib/glb.ts';
@@ -87,12 +87,12 @@ describe('generated models', () => {
   it('round-trips the cab: inside the body of the cab car, floor at the car floor, screens on the desk', async () => {
     const scene = await parseGlb('public/models/e235-cab.glb');
     const zFace = REAR_END_Z + BODY_LENGTH_CAB_CAR_M;
-    // The cab itself, without the wiper outside the windscreen.
+    // The cab itself, without the wipers outside the windscreen.
     const all = new Box3();
-    const wiper = scene.getObjectByName('wiperMoving');
+    const wipers = WIPERS.map((_, i) => scene.getObjectByName(wiperNodeName(i)));
     scene.traverse((o) => {
       let inWiper = false;
-      o.traverseAncestors((a) => (inWiper ||= a === wiper));
+      o.traverseAncestors((a) => (inWiper ||= wipers.includes(a)));
       if (o instanceof Mesh && !inWiper) all.expandByObject(o);
     });
     expect(all.max.x).toBeLessThanOrEqual(BODY_WIDTH_M / 2 + 1e-4);
@@ -118,17 +118,18 @@ describe('generated models', () => {
     expect(grip.max.y).toBeGreaterThan(DESK_SURFACE_M + 0.08);
   });
 
-  it('carries the moving wiper outside the windscreen, pivot as its origin', async () => {
+  it('carries every wiper as its own node outside the windscreen, pivot as its origin', async () => {
     const zFace = REAR_END_Z + BODY_LENGTH_CAB_CAR_M;
     for (const file of ['public/models/e235-cab.glb', 'public/models/e235-kuha.glb']) {
       const scene = await parseGlb(file);
-      const node = scene.getObjectByName('wiperMoving');
-      expect(node, file).toBeDefined();
-      const w = WIPERS[MOVING_WIPER_INDEX]!;
-      expect(node!.position.x).toBeCloseTo(w.pivot[0], 4);
-      expect(node!.position.y).toBeCloseTo(w.pivot[1], 4);
-      const box = new Box3().setFromObject(node!);
-      expect(box.min.z).toBeGreaterThan(zFace);
+      WIPERS.forEach((w, i) => {
+        const node = scene.getObjectByName(wiperNodeName(i));
+        expect(node, `${file} wiper ${i}`).toBeDefined();
+        expect(node!.position.x).toBeCloseTo(w.pivot[0], 4);
+        expect(node!.position.y).toBeCloseTo(w.pivot[1], 4);
+        const box = new Box3().setFromObject(node!);
+        expect(box.min.z).toBeGreaterThan(zFace);
+      });
     }
   });
 

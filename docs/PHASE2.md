@@ -45,8 +45,8 @@ Vorher mit `npm run thumbs` verkleinern; nur die Verkleinerungen ansehen.
 4. **Führerstand: Bedienelemente + Anzeigen** ✅
    3D-Einhebel-Fahrschalter synchron zum Touch-Hebel ✅ (Knoten `masterHandle` in
    `e235-cab.glb`, `src/train/cab.ts`), Tacho/Monitore als Canvas-Texturen ✅ (Anker `screen_speed`/
-   `screen_info` im Modell, `src/train/cabScreens.ts`), Scheibenwischer ✅ (beweglicher Wischer als Knoten
-   `wiperMoving` im Führerstands- und Steuerwagenmodell, Knopf „WISCHER“). Sonnenblende vorerst nicht
+   `screen_info` im Modell, `src/train/cabScreens.ts`), Scheibenwischer ✅ (alle drei Wischer als Knoten
+   `wiper0…2` im Führerstands- und Steuerwagenmodell, bewegt werden die in `MOVING_WIPERS`, Knopf „WISCHER“). Sonnenblende vorerst nicht
    (Nutzer, 14.12.2026).
 5. **Außenmodell + LOD**
    a) **Detailmodell** ✅ (vorgezogen, weil der Platzhalter „viel zu simpel“ aussah):

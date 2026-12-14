@@ -1,6 +1,6 @@
 /** The driver's cab model, carried along with the lead car body. */
 import { Matrix4, Mesh, MeshStandardMaterial, type Object3D, Vector3 } from 'three';
-import { MOVING_WIPER_TURN } from '../sim/e235Front.ts';
+import { MOVING_WIPERS, wiperNodeName } from '../sim/e235Front.ts';
 import { masterHandleAngle } from '../sim/e235MasterController.ts';
 import type { DriveSession } from '../sim/drive.ts';
 import type { StationData } from '../world/routeData.ts';
@@ -30,8 +30,6 @@ const CAB_FILL = 0.35;
 
 /** Name of the handle node in e235-cab.glb (tools/model/cabController.ts). */
 const MASTER_HANDLE_NODE = 'masterHandle';
-/** Name of the moving wiper node (tools/model/wiper.ts), origin at its pivot. */
-const WIPER_NODE = 'wiperMoving';
 /**
  * Time constant of the handle following the lever: a hand moves it notch by
  * notch quickly but not instantly. Animation choice, not a measured value.
@@ -47,12 +45,21 @@ function addFill(root: Object3D): void {
   });
 }
 
+/** The moving wiper nodes of a cab or cab-car model with their turning direction. */
+export function findWipers(root: Object3D): { node: Object3D; turn: number }[] {
+  return MOVING_WIPERS.flatMap(({ index, turn }) => {
+    const node = root.getObjectByName(wiperNodeName(index));
+    if (!node) console.error(`model ${root.name}: no wiper ${index}`);
+    return node ? [{ node, turn }] : [];
+  });
+}
+
 export function createCab(parent: Object3D, stations: readonly Pick<StationData, 'id' | 'nameJa' | 'nameEn'>[]): Cab {
   let model: Object3D | null = null;
   let shown = true;
   let handle: Object3D | null = null;
   let screens: CabScreens | null = null;
-  let wiperNode: Object3D | null = null;
+  let wipers: { node: Object3D; turn: number }[] = [];
   let angle = 0;
   const m = new Matrix4();
   const l = new Vector3();
@@ -65,8 +72,7 @@ export function createCab(parent: Object3D, stations: readonly Pick<StationData,
       handle = group.getObjectByName(MASTER_HANDLE_NODE) ?? null;
       if (!handle) console.error('cab model: no master controller handle');
       screens = createCabScreens(group, stations);
-      wiperNode = group.getObjectByName(WIPER_NODE) ?? null;
-      if (!wiperNode) console.error('cab model: no wiper');
+      wipers = findWipers(group);
       group.visible = shown;
       model = group;
       parent.add(group);
@@ -82,7 +88,7 @@ export function createCab(parent: Object3D, stations: readonly Pick<StationData,
         handle.rotation.x = angle;
       }
       screens?.update(d, s, dt);
-      if (wiperNode) wiperNode.rotation.z = MOVING_WIPER_TURN * wiperAngle;
+      for (const w of wipers) w.node.rotation.z = w.turn * wiperAngle;
       m.makeBasis(l.fromArray(frame.left), u.fromArray(frame.up), f.fromArray(frame.forward));
       m.setPosition(...frame.origin);
       model.matrix.copy(m);

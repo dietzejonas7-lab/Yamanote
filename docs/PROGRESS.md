@@ -216,14 +216,13 @@ Calls und 65–78 k Dreiecke je Bild.
   Querformat: senkrechter Bildwinkel mindestens 54° statt 40° (`src/render/cameraFov.ts`, Vorschlag des
   Nutzers „weiter rauszoomen statt runter“), damit die Bildschirme ganz im Bild sind (≈ 96° waagerecht
   bei 20:9).
-- **Scheibenwischer** (Schritt 4c): Nach dem Nutzer bewegt sich im Betrieb meistens nur der Wischer
-  links vom Führerstand aus (von außen ganz rechts; erst irrtümlich der mittlere, dann der linke). Er parkt
-  im Modell senkrecht an der Scheibenkante (Foto U4) und wischt zur Mitte (`MOVING_WIPER_TURN`). Er ist
-  jetzt ein eigener Knoten `wiperMoving` (Ursprung im Drehpunkt) im Führerstandsmodell und im
-  Steuerwagenmodell (`tools/model/wiper.ts`, gemeinsame Geometrie für alle drei Wischer). Knopf
-  „WISCHER“ über AUTO schaltet ihn ein/aus; er wischt 80° und zurück in 1,4 s und parkt nach dem
-  letzten Hub (`src/sim/wiper.ts`, PLACEHOLDER `wiper-motion`). Außen bewegt er sich
-  mit (seit der Außenkamera). Sonnenblende vorerst nicht (Nutzer).
+- **Scheibenwischer** (Schritt 4c): Alle drei Wischer sind eigene Knoten `wiper0…2` (Ursprung im Drehpunkt)
+  im Führerstands- und Steuerwagenmodell (`tools/model/wiper.ts`). Welche sich bewegen, steht in
+  `MOVING_WIPERS` (`src/sim/e235Front.ts`). Nach dem Nutzer hat der echte Zug zwei Betriebsarten: nur der
+  Wischer auf der Fahrerseite (von außen ganz rechts, wischt von der Kante zur Mitte) oder nur die beiden
+  unteren parallel; gezeigt werden jetzt die beiden unteren. Knopf „WISCHER“ über AUTO: 80° hin und zurück
+  in 1,4 s, parkt nach dem letzten Hub (`src/sim/wiper.ts`, PLACEHOLDER `wiper-motion`), im Führerstand und
+  außen. Sonnenblende vorerst nicht (Nutzer).
 - **Ganzer Zug + Außenkamera** (Schritt 5b/6): Wagenreihung der 0er nach W235 (`src/sim/e235Formation.ts`,
   Wagen 11 → 1, 6M5T). Alle 11 Wagen folgen dem Gleis, jeder Wagenkasten auf der Sehne durch seine eigenen
   Drehgestelle (`carFrame()` in `src/world/carBody.ts`, Modelle geklont, `src/train/trainSet.ts`). Fehlende

@@ -2,7 +2,7 @@
  * Cab front of the E235 (photos U1, U2): green mask flush with the car sides,
  * turning from the body section into the rounder front outline; black band
  * with windscreen, upper glass, lamps and destination LED; halftone, the
- * groove under the panel, skirt with the coupler, wipers (wiper.ts).
+ * groove under the panel, skirt with the coupler, wipers as own nodes (wiper.ts, added by e235Cars.ts).
  */
 import * as F from '../../src/sim/e235Front.ts';
 import { ROOF_FILLET_M } from '../../src/sim/e235Body.ts';
@@ -13,7 +13,6 @@ import { addUnderFront } from './skirt.ts';
 import { archedOutline, inset, withNotch } from './outline.ts';
 import type { Parts } from './parts.ts';
 import type { BodySection, Pt } from './profile.ts';
-import { addFixedWipers } from './wiper.ts';
 
 const LAYER_M = 0.005;
 const EDGE_STEPS = 4;
@@ -80,7 +79,6 @@ function band(parts: Parts, hw: number, crown: number, zFace: number): void {
     const lamp = roundedRect(sx * F.LAMP_OFFSET_M, F.LAMP_CENTRE_M, F.LAMP_WIDTH_M, F.LAMP_HEIGHT_M, 0.015);
     parts.add('lamp', cap(lamp, zFace + 4 * LAYER_M, 1), 'lamp');
   }
-  addFixedWipers(parts, zFace);
   const dots = halftone(b, zFace + LAYER_M, zFace + 2 * LAYER_M);
   parts.add('black', dots.black, 'black');
   parts.add('green', dots.green, 'green');
