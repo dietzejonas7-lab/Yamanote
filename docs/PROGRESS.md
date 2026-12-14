@@ -206,6 +206,14 @@ Calls und 65–78 k Dreiecke je Bild.
   Touch-Hebel (`drive.lever`, 5° je Stufe, N senkrecht, kurz nachlaufend, `src/train/cab.ts`).
   Maße/Winkel `src/sim/e235MasterController.ts` (PLACEHOLDER `mc-handle-angle`). Aus der
   Fahrerkamera ist er nicht zu sehen (liegt unter dem Bildausschnitt) – nur im Modell-Viewer.
+- **Tacho und Infomonitor** (Schritt 4b): beide Pultbildschirme zeigen Canvas-Texturen
+  (`src/train/cabScreens.ts`, unbeleuchtet, max. 15 Neuzeichnungen/s und nur bei Änderung). Links
+  Geschwindigkeitsskala mit Nadel, Digitalwert und Fahrschalterstufe (`speedDisplay.ts`), Mitte Linie/
+  Richtung, Uhr, nächster Halt, Restweg, Türzustand (`infoDisplay.ts`); eigene Gestaltung
+  (PLACEHOLDER `e235-cab-displays`). Das Modell trägt dafür leere Ankerknoten mit der Bildschirmgröße
+  (`tools/model/cabScreenAnchors.ts`); die Lage auf der Gehäusefront rechnet `facePoint()` in
+  `src/sim/e235Cab.ts` für Modell und Anker gleich. Armlehne am Fahrersitz entfernt (Mod hat keine).
+  Im Querformat sind die Bildschirme vom Bildausschnitt angeschnitten.
 
 ## Als Nächstes
 
@@ -230,7 +238,7 @@ Calls und 65–78 k Dreiecke je Bild.
 - Phase 2, Schritt 5b ohne Fotos möglich: übrige Wagentypen, LOD (Wagen jetzt 15–18 k Dreiecke, für 11 Wagen nötig), ganzer Zug auf dem Gleis +
   Außenkamera (Schritt 6).
 - Führerstand Schritt 4 (Rest): Umschauen im Führerstand (Blick aufs Pult, damit der 3D-Fahrschalter
-  sichtbar wird – Vorschlag, Nutzer fragen), Bildschirme als Canvas-Texturen,
+  sichtbar wird – Vorschlag, Nutzer fragen), Bildausschnitt im Querformat (Bildschirme angeschnitten),
   Rundinstrumente an der Rückwand, Sonnenblende, Wischer innen. Dafür hilfreich: Bilder aus der
   Fahrerperspektive (Pult von vorn/oben), Fahrschalter von der Seite. Rückmeldung des Nutzers zur
   Grundform abwarten (Höhen, Bildausschnitt im Hochformat).

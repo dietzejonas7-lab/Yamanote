@@ -109,4 +109,16 @@ describe('generated models', () => {
     const grip = boxOf(scene, 'mcStem', 'mcGrip');
     expect(grip.max.y).toBeGreaterThan(DESK_SURFACE_M + 0.08);
   });
+
+  it('carries anchors with the size of both desk screens', async () => {
+    const scene = await parseGlb('public/models/e235-cab.glb');
+    for (const id of ['speed', 'info']) {
+      const node = scene.getObjectByName(`screen_${id}`);
+      expect(node, id).toBeDefined();
+      expect(node!.userData.width).toBeGreaterThan(0.2);
+      expect(node!.userData.height).toBeGreaterThan(0.1);
+      expect(node!.position.y).toBeGreaterThan(DESK_SURFACE_M);
+      expect(node!.position.y).toBeLessThan(HOUSING_TOP_M);
+    }
+  });
 });

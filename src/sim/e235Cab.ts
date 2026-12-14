@@ -53,17 +53,43 @@ export const HOUSING_TOP_D_M: readonly [number, number] = [0.15, 0.25];
 export const HOUSING_TILT_DEG = 60;
 
 export type FaceItemKind = 'screen' | 'buttons' | 'gauge';
+/** The two screens: speed display (left) and train information monitor (TIMS, centre). */
+export type CabScreenId = 'speed' | 'info';
 /**
  * Items on the housing face, left to right as the driver sees them (mod):
  * dark screen, column with red/yellow buttons, TIMS screen, red-ring gauge
  * panel. Centre x, width, height along the face.
  */
-export const FACE_ITEMS: readonly { kind: FaceItemKind; x: number; w: number; h: number }[] = [
-  { kind: 'screen', x: 1.09, w: 0.29, h: 0.19 },
+export interface FaceItem {
+  kind: FaceItemKind;
+  x: number;
+  w: number;
+  h: number;
+  screen?: CabScreenId;
+}
+export const FACE_ITEMS: readonly FaceItem[] = [
+  { kind: 'screen', screen: 'speed', x: 1.09, w: 0.29, h: 0.19 },
   { kind: 'buttons', x: 0.89, w: 0.07, h: 0.19 },
-  { kind: 'screen', x: 0.655, w: 0.36, h: 0.22 },
+  { kind: 'screen', screen: 'info', x: 0.655, w: 0.36, h: 0.22 },
   { kind: 'gauge', x: 0.345, w: 0.1, h: 0.18 },
 ];
+
+/** Distance of a face item's centre down the face from the housing's top edge. */
+export function faceItemAlong(it: FaceItem): number {
+  return 0.03 + it.h / 2;
+}
+
+/**
+ * Point on the housing face, `along` metres down from its top edge and
+ * `lift` metres off it: height above top of rail and d behind the front wall.
+ */
+export function facePoint(along: number, lift: number): { y: number; d: number } {
+  const t = (HOUSING_TILT_DEG * Math.PI) / 180;
+  return {
+    y: HOUSING_TOP_M - along * Math.sin(t) + lift * Math.cos(t),
+    d: HOUSING_TOP_D_M[1] + along * Math.cos(t) + lift * Math.sin(t),
+  };
+}
 
 /** Raised switch block between desk and cabinets: x range, top. */
 export const SWITCH_BLOCK_X_M: readonly [number, number] = [0.1, 0.36];

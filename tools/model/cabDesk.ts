@@ -13,6 +13,8 @@ import {
   DESK_SURFACE_M as SURF,
   DESK_X_M,
   FACE_ITEMS,
+  faceItemAlong,
+  facePoint,
   HOUSING_TILT_DEG,
   HOUSING_TOP_D_M,
   HOUSING_TOP_M as HT,
@@ -40,8 +42,8 @@ function onFace(f: CabFrame, pts: Pt[], x: number, along: number, lift: number):
   const g = cap(pts, 0, 1);
   // Drawn facing +z, tipped back onto the face (normal up and towards the driver).
   g.rotateX(-(Math.PI / 2 + TILT));
-  const d = HOUSING_TOP_D_M[1] + along * Math.cos(TILT);
-  return g.translate(x, HT - along * Math.sin(TILT) + lift * Math.cos(TILT), f.zFront - d - lift * Math.sin(TILT));
+  const p = facePoint(along, lift);
+  return g.translate(x, p.y, f.zFront - p.d);
 }
 
 function body(parts: Parts, f: CabFrame): void {
@@ -92,7 +94,7 @@ function housing(parts: Parts, f: CabFrame): void {
   parts.add('black', prismX(profile, ...HOUSING_X_M), 'cabBlack');
   const add = (m: MaterialName, mesh: string, g: BufferGeometry) => parts.add(m, g, mesh);
   for (const it of FACE_ITEMS) {
-    const along = 0.03 + it.h / 2;
+    const along = faceItemAlong(it);
     if (it.kind === 'screen') {
       add('screen', 'cabScreens', onFace(f, roundedRect(0, 0, it.w, it.h, 0.01), it.x, along, 0.003));
       continue;

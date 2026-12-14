@@ -58,7 +58,7 @@ async function main(): Promise<void> {
   scene.add(createGround(mid.x, mid.z));
   const chunks = createChunkManager(scene, path);
   scene.add(createPlatforms(route, path, stops));
-  const cab = createCab(scene);
+  const cab = createCab(scene, route.stations);
 
   const onResize = () => {
     resize(camera);
@@ -113,7 +113,7 @@ async function main(): Promise<void> {
     lastS = s;
 
     cabView(path, s, eye);
-    cab.update(eye.body, drive.lever, frameSeconds);
+    cab.update(eye.body, drive, s, frameSeconds);
     camera.position.set(eye.x, eye.y, eye.z);
     // Along the (pitched) body axis.
     const [fx, fy, fz] = eye.body.forward;
