@@ -154,11 +154,16 @@ Calls und 65–78 k Dreiecke je Bild.
 
 ## Als Nächstes
 
-- Rückmeldung des Nutzers zum Detailmodell (Viewer auf dem Handy). Klären, ob U1/U2 eigene Fotos
-  sind (dann nach `reference/e235/`).
-- Der Nutzer schickt Bilder aus einem Transport-Fever-3-Mod der E235 (frei bewegliche Kamera). Nur
-  ansehen und abmessen, nicht ins Repo, nichts nachzeichnen; Werte als „TF3-Mod“, ≈ und PLACEHOLDER,
-  echte Fotos haben Vorrang. Ziel: Tiefen der Front (Rinne, Schürze, Wölbung) von der Seite.
+- **Stand 14.12.2026:** Front ist für den Nutzer „erstmal so“ in Ordnung (PR #12: gerade Oberkante,
+  Zielanzeige, Kupplung, Punktraster, Dach, Unterbau, drei Wischer). Mit der **Seitenansicht** ist er
+  noch nicht ganz zufrieden – was genau, sagt er mit den neuen Bildern.
+- Der Nutzer schickt viele Detailbilder aus einem Transport-Fever-3-Mod der E235 (frei bewegliche
+  Kamera), **auch vom Führerstand**. Nur ansehen und abmessen, nicht ins Repo, nichts nachzeichnen;
+  Werte als „TF3-Mod“, ≈ und PLACEHOLDER, echte Fotos haben Vorrang. Ziele: Seitenansicht, Tiefen der
+  Front (Rinne, Schürze, Kupplung), Ausrichtung des Klimageräts, Führerstand (Schritt 3).
+  Vergleichsbilder mit freier Kamera: `npm run model && npm run build && npm run shot:model -- kuha
+  --cam px,py,pz,tx,ty,tz[,fov]` (Modellmeter, Plattform liegt auf +x).
+- Klären, ob U1/U2 eigene Fotos sind (dann nach `reference/e235/`).
 - Monatsblumen (Schritt 8): eigene Pixelmotive zeichnen. Bilder von Mod-Texturen nur für allgemeine
   Fakten (zwei Animationsbilder je Monat, Blumen am unteren Rand auf Schwarz), nichts übernehmen.
 - Licht der Spielszene (`src/render/scene.ts`) ist für three r155+ zu dunkel (Intensitäten ohne π) –
