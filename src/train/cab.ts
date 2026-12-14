@@ -30,7 +30,7 @@ const CAB_FILL = 0.35;
 /** Name of the handle node in e235-cab.glb (tools/model/cabController.ts). */
 const MASTER_HANDLE_NODE = 'masterHandle';
 /** Name of the moving wiper node (tools/model/wiper.ts), origin at its pivot. */
-const WIPER_NODE = 'wiperDriver';
+const WIPER_NODE = 'wiperMoving';
 /**
  * Time constant of the handle following the lever: a hand moves it notch by
  * notch quickly but not instantly. Animation choice, not a measured value.

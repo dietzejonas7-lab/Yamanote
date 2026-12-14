@@ -14,7 +14,7 @@ import { createStopPanel } from './stopPanel.ts';
 export interface DriverHudActions {
   lever(notch: Notch): void;
   autopilot(on: boolean): void;
-  /** Driver's windscreen wiper on or off. */
+  /** The moving windscreen wiper on or off. */
   wiper(on: boolean): void;
   /** Outside view on or off (cab view). */
   outside(on: boolean): void;
