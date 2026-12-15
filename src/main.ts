@@ -32,6 +32,8 @@ declare global {
     __yamanoteReady?: boolean;
     /** Screenshot mode: the LED display canvases (lead end, rear end), for tools. */
     __yamanoteLed?: HTMLCanvasElement[];
+    /** Screenshot mode: the outside camera's orbit (azimuth, pitch, distance), for tools. */
+    __yamanoteOrbit?: { azimuth: number; pitch: number; distance: number };
   }
 }
 
@@ -188,6 +190,7 @@ async function main(): Promise<void> {
     }
     if (params.shot && modelsReady && ++framesRendered === 10) {
       window.__yamanoteLed = train.ledCanvases();
+      window.__yamanoteOrbit = orbit;
       window.__yamanoteReady = true;
     }
   });

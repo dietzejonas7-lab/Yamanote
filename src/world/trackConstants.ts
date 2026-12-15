@@ -19,6 +19,8 @@ export const VIADUCT_RAIL_HEIGHT_M = 8;
 // PLACEHOLDER(viaduct-deck): one graybox deck under all tracks of our level, reaching
 // DECK_WIDTH_M / 2 beyond the outer ones (real viaducts: separate structures, unknown).
 export const DECK_WIDTH_M = 4;
+/** Where tracks end or leave, the deck narrows by at most this much per metre of s (no steps). */
+export const DECK_TAPER = 0.5;
 export const DECK_TOP_BELOW_RAIL_M = 0.45;
 export const DECK_THICKNESS_M = 1.0;
 

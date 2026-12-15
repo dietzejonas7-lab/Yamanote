@@ -69,3 +69,38 @@ export function sideTracksIn(tracks: readonly SideTrack[], s0: number, s1: numbe
   }
   return out;
 }
+
+/**
+ * Left and right edge of the deck under all tracks, every metre from s0 to
+ * s1: margin beyond the outer tracks, narrowing at most by taper metres per
+ * metre of s where tracks end or leave (no steps in the deck).
+ */
+export function deckEdges(
+  tracks: readonly SideTrack[],
+  s0: number,
+  s1: number,
+  margin: number,
+  taper: number,
+): { left: number[]; right: number[] } {
+  const reach = Math.ceil(tracks.reduce((m, t) => Math.max(m, ...t.offsets.map(Math.abs)), 0) / taper);
+  const a = Math.floor(s0) - reach;
+  const n = Math.ceil(s1) - a + reach + 1;
+  const near = tracks.filter((t) => t.s0 <= a + n && sideTrackEnd(t) >= a);
+  const left: number[] = [];
+  const right: number[] = [];
+  for (let i = 0; i < n; i++) {
+    const offsets = trackOffsetsAt(near, a + i);
+    left.push(Math.max(...offsets) + margin);
+    right.push(Math.min(...offsets) - margin);
+  }
+  for (let i = 1; i < n; i++) {
+    left[i] = Math.max(left[i]!, left[i - 1]! - taper);
+    right[i] = Math.min(right[i]!, right[i - 1]! + taper);
+  }
+  for (let i = n - 2; i >= 0; i--) {
+    left[i] = Math.max(left[i]!, left[i + 1]! - taper);
+    right[i] = Math.min(right[i]!, right[i + 1]! + taper);
+  }
+  const from = Math.floor(s0) - a;
+  return { left: left.slice(from, from + Math.ceil(s1) - Math.floor(s0) + 1), right: right.slice(from, from + Math.ceil(s1) - Math.floor(s0) + 1) };
+}
