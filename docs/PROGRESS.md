@@ -304,6 +304,11 @@ Calls und 65–78 k Dreiecke je Bild.
   Viaduktplatte wird an Gleisenden schräg schmaler statt in Stufen (`deckEdges`). 47 Stücke, 30,5 km.
   Bleibt: Ueno–Tokyo-Linie endet bei s≈2285/beginnt bei 3125 (obere Ebene, `side-track-levels`), Gleise
   enden am Rand des 45-m-Bands. Werkzeug: im Screenshot-Modus ist `window.__yamanoteOrbit` setzbar.
+- Nebengleise geglättet (15.12.2026, Nutzer: „laufen spitz zu, da könnte kein Zug abbiegen; unschöne
+  Knicke“): `tools/lib/sideTrackSmooth.ts` glättet jeden Seitenabstand-Verlauf (Gauß, σ = 8 m); an Weichen
+  wird vorher das Stammgleis fortgesetzt, so dass der Abzweig tangential beginnt (`turnout-geometry`).
+  Kleinster Bogen relativ zu unserem Gleis vorher 25 m (Knicke), jetzt ≈ 90 m an kurzen Überleitungen,
+  sonst > 130 m (steht im Bericht von `npm run build-world`). 31,2 km Nebengleise.
 
 ## Als Nächstes
 
