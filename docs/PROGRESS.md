@@ -291,6 +291,19 @@ Calls und 65–78 k Dreiecke je Bild.
   (7,5 m, 207 m) · **unser Gleis 0** · Yamanote außen −4,0 · Bst 1/2 (9,0 m, 217 m) · KT süd −15,0.
   Kosten headless außen in Tokyo ≈ 65 Draw Calls, 770 k Dreiecke (vorher ≈ 60/190 k mit nur
   einem Gleis; die Dreiecke kommen von Schienen und Schwellen aller Gleise).
+- Gleisfehler nach Rückmeldung des Nutzers behoben (15.12.2026: „Stücke fehlen, Weichen sind keine
+  Weichen“). Pipeline (`tools/lib/sideTracks.ts`): Wege werden bei kleinen Rücksprüngen der Projektion
+  nicht mehr ganz verworfen; Brückenstücke mit einer OSM-`layer` Unterschied bleiben (vorher fehlten
+  z. B. ein Stück Yamanote außen und Teile der Chūō-Linie); abzweigende Gleise reichen bis an die
+  Weiche und werden dort exakt an das Stammgleis angeschlossen (Rest der Trassenanpassung ≤ 1,5 m über
+  30 m ausgebogen); Shinkansen-Überleitungen ohne Namen fallen über die Spurweite 1435 raus; parallele
+  Gleise mindestens 3,6 m neben unserem (`track-spacing-min`, OSM zeichnete KT nord zwischen Kanda und
+  Akihabara nur 2,7 m daneben). Build-Bericht nennt die Gründe für weggelassene Wege
+  (`SIDE_TRACK_DEBUG=1 npm run build-world` listet sie einzeln). Spiel: Weichen und Kreuzungen haben
+  gemeinsame lange Schwellen statt übereinanderliegender Schwellen (`src/world/sleepers.ts`), die
+  Viaduktplatte wird an Gleisenden schräg schmaler statt in Stufen (`deckEdges`). 47 Stücke, 30,5 km.
+  Bleibt: Ueno–Tokyo-Linie endet bei s≈2285/beginnt bei 3125 (obere Ebene, `side-track-levels`), Gleise
+  enden am Rand des 45-m-Bands. Werkzeug: im Screenshot-Modus ist `window.__yamanoteOrbit` setzbar.
 
 ## Als Nächstes
 

@@ -10,6 +10,7 @@ import {
   Object3D,
 } from 'three';
 import {
+  DECK_TAPER,
   DECK_THICKNESS_M,
   DECK_TOP_BELOW_RAIL_M,
   DECK_WIDTH_M,
@@ -18,13 +19,13 @@ import {
   RAIL_HEIGHT_M,
   SLEEPER_HEIGHT_M,
   SLEEPER_LENGTH_M,
-  SLEEPER_SPACING_M,
   SLEEPER_WIDTH_M,
 } from './trackConstants.ts';
 import { boxProfile, sweepProfile, type SweepGeometry } from './sweep.ts';
 import type { TrackPath } from './trackPath.ts';
 import type { SideTrack } from './routeData.ts';
-import { sideTrackPath, sideTracksIn, trackOffsetsAt } from './sideTracks.ts';
+import { deckEdges, sideTrackPath, sideTracksIn } from './sideTracks.ts';
+import { sleeperLayout } from './sleepers.ts';
 
 /** Sweep resolution along s (the centreline is sampled every metre). */
 const SWEEP_STEP_M = 1;
@@ -66,15 +67,6 @@ function toGeometry(parts: SweepGeometry[]): BufferGeometry {
   return g;
 }
 
-/** Sleeper positions on a global grid along s (chunk borders do not shift them). */
-function sleeperStations(s0: number, s1: number): number[] {
-  const first = Math.ceil(s0 / SLEEPER_SPACING_M - 0.5);
-  const last = Math.ceil(s1 / SLEEPER_SPACING_M - 0.5) - 1;
-  const out: number[] = [];
-  for (let k = first; k <= last; k++) out.push((k + 0.5) * SLEEPER_SPACING_M);
-  return out;
-}
-
 /**
  * Rails, sleepers and the graybox deck of [s0, s1]: our track and the side
  * tracks beside it; the deck reaches across all of them.
@@ -97,23 +89,37 @@ export function buildTrackChunk(path: TrackPath, s0: number, s1: number, mats: T
   group.add(new Mesh(toGeometry(rails), mats.rail));
 
   const deckTop = -DECK_TOP_BELOW_RAIL_M;
+  const edges = deckEdges(sideTracks, s0, s1, DECK_WIDTH_M / 2, DECK_TAPER);
+  const edgeAt = (e: number[], s: number) => {
+    const u = s - Math.floor(s0);
+    const i = Math.min(Math.max(Math.floor(u), 0), e.length - 2);
+    return e[i]! + (e[i + 1]! - e[i]!) * (u - i);
+  };
   const deckProfile = (s: number) => {
-    const offsets = trackOffsetsAt(sideTracks, s);
-    const left = Math.max(...offsets) + DECK_WIDTH_M / 2;
-    const right = Math.min(...offsets) - DECK_WIDTH_M / 2;
+    const left = edgeAt(edges.left, s);
+    const right = edgeAt(edges.right, s);
     return boxProfile((left + right) / 2, left - right, deckTop, deckTop - DECK_THICKNESS_M);
   };
   const deck = sweepProfile(path, s0, s1, SWEEP_STEP_M, deckProfile, origin);
   group.add(new Mesh(toGeometry([deck]), mats.deck));
 
-  const places = runs.flatMap((r) => sleeperStations(r.s0, r.s1).map((s) => ({ path: r.path, s })));
+  const places = sleeperLayout(sideTracks, s0, s1);
   const sleepers = new InstancedMesh(new BoxGeometry(SLEEPER_LENGTH_M, SLEEPER_HEIGHT_M, SLEEPER_WIDTH_M), mats.sleeper, places.length);
   const dummy = new Object3D();
   const p = { x: 0, y: 0, z: 0, dx: 0, dz: -1 };
   places.forEach((pl, k) => {
-    pl.path.sample(pl.s, p);
-    dummy.position.set(p.x - origin.x, p.y - RAIL_HEIGHT_M - SLEEPER_HEIGHT_M / 2 - origin.y, p.z - origin.z);
-    dummy.rotation.set(0, Math.atan2(p.dx, p.dz), 0);
+    path.sample(pl.s, p);
+    // Left normal of the heading (dx, dz) is (dz, -dx); the sleeper turns by atan(slope) towards it.
+    const turn = Math.atan(pl.slope);
+    const hx = Math.cos(turn) * p.dx + Math.sin(turn) * p.dz;
+    const hz = Math.cos(turn) * p.dz - Math.sin(turn) * p.dx;
+    dummy.position.set(
+      p.x + p.dz * pl.offset - origin.x,
+      p.y - RAIL_HEIGHT_M - SLEEPER_HEIGHT_M / 2 - origin.y,
+      p.z - p.dx * pl.offset - origin.z,
+    );
+    dummy.rotation.set(0, Math.atan2(hx, hz), 0);
+    dummy.scale.set(pl.length / SLEEPER_LENGTH_M, 1, 1);
     dummy.updateMatrix();
     sleepers.setMatrixAt(k, dummy.matrix);
   });
