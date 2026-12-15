@@ -28,8 +28,8 @@ describe('requiredDecel', () => {
 });
 
 describe('autoDrive', () => {
-  // Distances between the OSM stop positions: Tokyo–Kanda, Kanda–Akihabara.
-  for (const dist of [1234.3, 757.8, 300, 120]) {
+  // Distances between the stops of the line (1050 m, 1250 m) and of the old Tokyo–Akihabara data.
+  for (const dist of [1050, 1250, 1234.3, 757.8, 300, 120]) {
     it(`stops within 10 cm after ${dist} m`, () => {
       const { st, d, changes, vmax } = driveTo(dist);
       expect(d.phase).toBe('stopped');

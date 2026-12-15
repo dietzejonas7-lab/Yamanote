@@ -1,0 +1,28 @@
+import { describe, expect, it } from 'vitest';
+import { buildLine, offsetFromKeys } from './build.ts';
+import { LINE } from './definition.ts';
+
+describe('line builder', () => {
+  it('builds the line definition within the design values', () => {
+    const { route } = buildLine(LINE);
+    expect(route.stations.map((s) => s.nameEn)).toEqual(['Chiyobashi', 'Hanamizaka', 'Aobacho']);
+    expect(route.sideTracks).toHaveLength(3);
+  });
+
+  it('swings a track out along a smooth ramp and holds it outside the keys', () => {
+    const keys = [
+      { s: 100, offset: -4 },
+      { s: 250, offset: -11 },
+    ];
+    expect(offsetFromKeys(keys, 0)).toBe(-4);
+    expect(offsetFromKeys(keys, 175)).toBeCloseTo(-7.5, 9);
+    expect(offsetFromKeys(keys, 300)).toBe(-11);
+    // no kink at the ends of the ramp
+    expect(offsetFromKeys(keys, 101) - offsetFromKeys(keys, 100)).toBeLessThan(1e-4);
+  });
+
+  it('refuses a definition with tracks too close together', () => {
+    const bad = { ...LINE, tracks: [{ name: 'x', keys: [{ s: 0, offset: 3 }] }] };
+    expect(() => buildLine(bad)).toThrow(/closer than/);
+  });
+});

@@ -3,8 +3,13 @@
  * slab with the game's values, to check heights and clearances by eye.
  */
 import { BoxGeometry, Group, Mesh, MeshStandardMaterial } from 'three';
-import { PLATFORM_EDGE_OFFSET_M, PLATFORM_HEIGHT_M } from '../world/platformOutline.ts';
-import { RAIL_CENTRE_OFFSET_M, RAIL_HEAD_WIDTH_M, RAIL_HEIGHT_M } from '../world/trackConstants.ts';
+import {
+  PLATFORM_EDGE_OFFSET_M,
+  PLATFORM_HEIGHT_M,
+  RAIL_CENTRE_OFFSET_M,
+  RAIL_HEAD_WIDTH_M,
+  RAIL_HEIGHT_M,
+} from '../world/trackConstants.ts';
 
 /** Viewer choices (no real-world values): stretch of track and platform shown. */
 const LENGTH_M = 50;

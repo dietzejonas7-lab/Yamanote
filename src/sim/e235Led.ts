@@ -36,10 +36,14 @@ export const STANDING_MS = 0.05;
  */
 export const REAR_ALWAYS_FLOWER = true;
 
-/** The two destination pages, with their English lines (inner loop from Tokyo). */
+/**
+ * The two destination pages, with their English lines. The line is invented
+ * (tools/line/definition.ts): the direction names its third station and a
+ * station further along the ring that is not built yet.
+ */
 export const DESTINATION_PAGES = [
   { ja: '山手線', en: 'Yamanote Line' },
-  { ja: '上野・池袋方面', en: 'For Ueno & Ikebukuro' },
+  { ja: '青葉町・若松方面', en: 'For Aobacho & Wakamatsu' },
 ] as const;
 
 export type LedContent = { kind: 'destination'; page: number } | { kind: 'flower'; month: number; frame: number };

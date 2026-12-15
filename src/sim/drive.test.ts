@@ -3,8 +3,8 @@ import { createDriveSession, restartDrive, setAutopilot, setLever, START_NOTCH, 
 import { SIM_DT } from './fixedStep.ts';
 import { DOOR_CLOSE_S, DOOR_OPEN_DELAY_S, DWELL_S } from './stopTracker.ts';
 
-// Stop positions of Tokyo, Kanda, Akihabara (src/world/stopPositions.ts).
-const stops = [1622.1, 2813.4, 3610.2];
+// Stop positions of the three stations (data/processed/line.json).
+const stops = [525, 1575, 2825];
 const STOP_SECONDS = DOOR_OPEN_DELAY_S + DWELL_S + DOOR_CLOSE_S;
 
 function run(d: ReturnType<typeof createDriveSession>, seconds: number) {

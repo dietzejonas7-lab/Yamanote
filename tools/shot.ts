@@ -18,7 +18,7 @@ import { startPreview } from './lib/previewServer.ts';
 
 const PORTRAIT = { width: 360, height: 780 }; // phone, CSS pixels
 const LANDSCAPE = { width: PORTRAIT.height, height: PORTRAIT.width };
-const ROUTE_FILE = 'data/processed/route-tokyo-akihabara.json';
+const ROUTE_FILE = 'data/processed/line.json';
 /** Approach shots this far before each stop. */
 const APPROACH_M = 150;
 const OUT_DIR = resolve('shots');

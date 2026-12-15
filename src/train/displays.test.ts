@@ -4,8 +4,8 @@ import { infoDisplayState } from './infoDisplay.ts';
 import { speedDisplayState } from './speedDisplay.ts';
 
 const stations = [
-  { id: 'JY01', nameJa: '東京', nameEn: 'Tokyo' },
-  { id: 'JY02', nameJa: '神田', nameEn: 'Kanda' },
+  { id: 'JY01', nameJa: '千代橋', nameEn: 'Chiyobashi' },
+  { id: 'JY02', nameJa: '花見坂', nameEn: 'Hanamizaka' },
 ];
 
 describe('cab displays', () => {
@@ -22,10 +22,10 @@ describe('cab displays', () => {
     const d = createDriveSession([100, 1400], 100);
     const now = new Date(2026, 11, 14, 9, 5, 7);
     const standing = infoDisplayState(d, 100, stations, now);
-    expect(standing).toMatchObject({ clock: '09:05:07', nameJa: '東京', dist: '', doors: '戸閉', doorsOk: true });
+    expect(standing).toMatchObject({ clock: '09:05:07', nameJa: '千代橋', dist: '', doors: '戸閉', doorsOk: true });
     d.tracker.index = 1;
     d.tracker.phase = 'approach';
     const running = infoDisplayState(d, 900, stations, now);
-    expect(running).toMatchObject({ nameJa: '神田', nameEn: 'Kanda JY02', dist: '500 m' });
+    expect(running).toMatchObject({ nameJa: '花見坂', nameEn: 'Hanamizaka JY02', dist: '500 m' });
   });
 });

@@ -1,14 +1,17 @@
 /**
- * Format of data/processed/route-*.json, written by tools/build-world.ts and
- * read by the game. World metres: x = east, z = south (see src/geo).
- * Types only – no runtime code, no Three.js.
+ * Format of data/processed/line.json, written by tools/build-world.ts from
+ * the line definition (tools/line/) and read by the game. World metres:
+ * x = east, z = south. Types only – no runtime code, no Three.js.
+ *
+ * The line and its stations are invented (Japanese commuter line on a
+ * viaduct, built to typical JR values); only the train is modelled 1:1.
  */
 
 export interface RouteData {
-  version: 3;
+  version: 4;
   id: string;
-  origin: { lat: number; lon: number };
-  source: { osmBase: string | null; relation: number; license: string };
+  /** Line name as the train's displays show it. */
+  line: { nameJa: string; nameEn: string };
   /** Sample spacing of the centreline in metres. */
   stepM: number;
   /** Track length in metres (s runs from 0 to length in the direction of travel). */
@@ -16,16 +19,12 @@ export interface RouteData {
   /** Centreline at s = i * stepM (the last sample is at s = length), sampled from `alignment`. */
   x: number[];
   z: number[];
-  /** The track as straights, transition curves and arcs, fitted to OSM. */
-  alignment: AlignmentData;
-  /** OSM ways along the track with the tags relevant for the world. */
-  ways: WaySpan[];
-  /** All stops of the OSM route relation inside the data window. */
-  stops: StopData[];
-  /** Stations of the playable route in travel order. */
+  /** Our track as straights, transition curves and arcs. */
+  alignment: AlignmentElement[];
+  /** Stations of the line in travel order. */
   stations: StationData[];
   platforms: PlatformData[];
-  /** The other tracks on our viaduct level beside ours. */
+  /** The other tracks on the viaduct beside ours. */
   sideTracks: SideTrack[];
 }
 
@@ -35,18 +34,8 @@ export interface RouteData {
  */
 export interface SideTrack {
   name: string;
-  trackRef?: string;
-  osmIds: number[];
   s0: number;
   offsets: number[];
-}
-
-export interface AlignmentData {
-  /** Fit tolerance and achieved distance of the OSM nodes from the track (m). */
-  toleranceM: number;
-  maxDeviationM: number;
-  rmsDeviationM: number;
-  elements: AlignmentElement[];
 }
 
 export interface AlignmentElement {
@@ -58,50 +47,30 @@ export interface AlignmentElement {
   k1: number;
 }
 
-export interface WaySpan {
-  osmId: number;
-  s0: number;
-  s1: number;
-  /** OSM layer (relative stacking order, not a height). */
-  layer: number;
-  bridge?: string;
-  maxspeedKmh?: number;
-  trackRef?: string;
-}
-
-export interface StopData {
-  osmNode: number;
-  name: string;
-  /** Position of the OSM stop_position node along the track. */
-  s: number;
-}
-
 export interface StationData {
   /** Station number, e.g. JY01. */
   id: string;
   nameJa: string;
+  nameKana: string;
   nameEn: string;
   /** Track number our train uses at this station. */
   track: string;
+  /** Front of the train when stopped. */
   stopS: number;
-  /** Key of the platform at our track (PlatformData.osm). */
-  platform?: string;
+  /** PlatformData.id of the platform at our track. */
+  platform: string;
 }
 
+/** A platform on the straight station section, between two lateral offsets from our centreline. */
 export interface PlatformData {
-  /** OSM element key, e.g. "way/128292761" or "relation/12550237". */
-  osm: string;
-  ref?: string;
-  station?: string;
-  /** True when the platform edge runs directly along our track. */
-  adjacent: boolean;
-  /** Extent along the track. */
+  id: string;
+  /** StationData.id */
+  station: string;
+  /** Track numbers along its edges, e.g. "1;2". */
+  tracks: string;
   s0: number;
   s1: number;
-  side: 'left' | 'right';
-  /** Smallest lateral distance of the outline from the track centreline (m). */
-  minOffset: number;
-  layer: number;
-  /** Outer outline in world x/z (closed rings repeat no point). */
-  outline: [number, number][];
+  /** Left and right edge (offsets, left > right). */
+  left: number;
+  right: number;
 }
