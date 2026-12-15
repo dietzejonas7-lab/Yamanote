@@ -32,7 +32,7 @@ export function createSettingsPanel(root: HTMLElement, settings: Settings, actio
       <div class="segmented" role="radiogroup"></div>
     </div>
     <p class="settings-status" aria-live="polite"></p>
-    <button type="button" class="settings-action settings-restart">Neu starten in Tokyo</button>
+    <button type="button" class="settings-action settings-restart">Neu starten am ersten Bahnhof</button>
     <button type="button" class="settings-action settings-credits">Credits &amp; Lizenzen</button>
     <a class="settings-action settings-link" href="${import.meta.env.BASE_URL}viewer.html?v=${__BUILD_ID__}">Zugmodell ansehen</a>
     <button type="button" class="settings-action settings-close">Schließen</button>`;

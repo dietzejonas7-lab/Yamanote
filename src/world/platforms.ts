@@ -1,13 +1,12 @@
 /**
- * Graybox platforms along the tracks of our level (OSM outlines, edges at
- * the clearance from their tracks, extruded) and a stop marker at each of
- * our stop positions. Built once: only a few platforms.
+ * Graybox platforms along the tracks (outlines from the line data, extruded)
+ * and a stop marker at each of our stop positions. Built once: only a few platforms.
  */
 import { BoxGeometry, ExtrudeGeometry, Group, Mesh, MeshStandardMaterial, Shape, Vector2 } from 'three';
 import { CAB_EYE_BEHIND_FRONT_M } from '../sim/e235.ts';
-import { PLATFORM_EDGE_OFFSET_M, PLATFORM_HEIGHT_M, platformOutline, runsAlongTrack } from './platformOutline.ts';
+import { isLeftOfUs, platformOutline } from './platformOutline.ts';
 import type { RouteData } from './routeData.ts';
-import { DECK_THICKNESS_M, DECK_TOP_BELOW_RAIL_M } from './trackConstants.ts';
+import { DECK_THICKNESS_M, DECK_TOP_BELOW_RAIL_M, PLATFORM_EDGE_OFFSET_M, PLATFORM_HEIGHT_M } from './trackConstants.ts';
 import type { TrackPath } from './trackPath.ts';
 
 /** The graybox reaches down to the underside of the placeholder deck. */
@@ -49,15 +48,13 @@ export function createPlatforms(route: RouteData, path: TrackPath, stops: readon
   const group = new Group();
   group.name = 'platforms';
   const concrete = new MeshStandardMaterial({ color: 0xb4b2ab, roughness: 0.95 });
-  for (const p of route.platforms) {
-    if (runsAlongTrack(path, p, route.sideTracks)) group.add(platformMesh(platformOutline(path, p, route.sideTracks), concrete));
-  }
+  for (const p of route.platforms) group.add(platformMesh(platformOutline(path, p), concrete));
   const post = new MeshStandardMaterial({ color: 0x5d5f5c, roughness: 0.8 });
   const board = new MeshStandardMaterial({ color: 0xf0c419, roughness: 0.6 });
   route.stations.forEach((st, i) => {
-    const p = route.platforms.find((pl) => pl.osm === st.platform);
+    const p = route.platforms.find((pl) => pl.id === st.platform);
     const s = stops[i];
-    if (p && s !== undefined) group.add(stopMarker(path, s, p.side === 'left' ? 1 : -1, post, board));
+    if (p && s !== undefined) group.add(stopMarker(path, s, isLeftOfUs(p) ? 1 : -1, post, board));
   });
   return group;
 }

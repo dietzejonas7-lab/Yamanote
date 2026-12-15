@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import routeJson from '../../data/processed/route-tokyo-akihabara.json';
+import routeJson from '../../data/processed/line.json';
 import type { RouteData } from './routeData.ts';
 import { createTrackPath } from './trackPath.ts';
 
@@ -26,7 +26,7 @@ describe('createTrackPath', () => {
 });
 
 describe('processed route data', () => {
-  const route = routeJson as RouteData;
+  const route = routeJson as unknown as RouteData;
   const path = createTrackPath(route);
 
   it('has the three stations in travel order inside the track', () => {
@@ -39,11 +39,9 @@ describe('processed route data', () => {
     }
   });
 
-  it('is a contiguous chain of straights, transitions and arcs within the fit tolerance', () => {
-    const a = route.alignment;
-    expect(a.maxDeviationM).toBeLessThanOrEqual(a.toleranceM);
+  it('is a contiguous chain of straights, transitions and arcs', () => {
     let s = 0;
-    for (const e of a.elements) {
+    for (const e of route.alignment) {
       expect(e.s0).toBeCloseTo(s, 1);
       if (e.kind !== 'transition') expect(e.k0).toBe(e.k1);
       s = e.s0 + e.length;

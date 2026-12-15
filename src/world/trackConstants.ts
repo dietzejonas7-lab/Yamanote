@@ -26,3 +26,8 @@ export const DECK_THICKNESS_M = 1.0;
 
 /** Distance from the track centreline to the centre of each rail head. */
 export const RAIL_CENTRE_OFFSET_M = (GAUGE_M + RAIL_HEAD_WIDTH_M) / 2;
+
+// PLACEHOLDER(platform-height): platform top above top of rail.
+export const PLATFORM_HEIGHT_M = 1.1;
+// PLACEHOLDER(platform-edge-offset): platform edge from the track centreline.
+export const PLATFORM_EDGE_OFFSET_M = 1.5;

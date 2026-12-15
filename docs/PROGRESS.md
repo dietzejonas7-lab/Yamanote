@@ -4,6 +4,12 @@ Sitzungsstart: diese Datei zuerst lesen. Sitzungsende: aktualisieren.
 
 ## Stand
 
+**Neues Konzept (15.12.2026, Entscheidung des Nutzers):** Strecke und Bahnhöfe sind erfunden (japanisch
+im Stil, keine 1:1-Nachbildung), nur der Zug bleibt 1:1. Erfundener Ring „山手線“, bisher drei Bahnhöfe
+JY01 千代橋 → JY02 花見坂 → JY03 青葉町 auf 3,1 km, erzeugt aus `tools/line/definition.ts`
+(`npm run build-world` → `data/processed/line.json`). Die OSM-Strecke Tokyo–Akihabara ist entfernt
+(Git-Historie bis PR #37). Die Einträge unten zu Tokyo/Kanda/Akihabara und OSM sind Geschichte.
+
 **Phase 1 abgeschlossen** (Schritte 1–8, siehe `docs/PHASE1.md`): fahrbarer Prototyp Tokyo → Kanda →
 Akihabara mit echter Trasse aus OSM, Fahrphysik, Einhebel-Fahrschalter, HUD, Bahnsteigen als
 Grauboxen und Halten auf den Zentimeter. Nächste Phase: `docs/PHASE2.md` (Entwurf, braucht Fotos).
@@ -309,8 +315,21 @@ Calls und 65–78 k Dreiecke je Bild.
   wird vorher das Stammgleis fortgesetzt, so dass der Abzweig tangential beginnt (`turnout-geometry`).
   Kleinster Bogen relativ zu unserem Gleis vorher 25 m (Knicke), jetzt ≈ 90 m an kurzen Überleitungen,
   sonst > 130 m (steht im Bericht von `npm run build-world`). 31,2 km Nebengleise.
+- **Erfundene Strecke** (15.12.2026): Streckengenerator `tools/line/` (Beschreibung, typische Auslegungswerte,
+  Erzeugen + Prüfen: Mindestradius 400 m, Gleisabstand ≥ 4 m, kein Gleis durch einen Bahnsteig, Bahnsteige
+  auf Geraden). Strecke 3,1 km, 2 Bögen (R 600 links, R 500 rechts), vier Gleise (Parallellinie | unser |
+  Außenring | Parallellinie). JY01 千代橋: zwei Inselbahnsteige (Halt s 525, Bahnsteig links); JY02 花見坂:
+  zwei Seitenbahnsteige, Parallellinie fährt dahinter durch (s 1575, links); JY03 青葉町: ein Inselbahnsteig
+  zwischen den Ringen (s 2825, rechts). Bahnsteige 230 m. Datenformat Version 4 (Bahnsteige als
+  seitliche Kanten statt OSM-Umrisse). LED-Ziel „青葉町・若松方面“. Entfernt: OSM-Abruf, -Auswertung,
+  Trassenanpassung, Nebengleis-Glättung, Draufsicht-Werkzeug, OSM-Rohdaten und -Credits.
 
 ## Als Nächstes
+
+- **Erfundene Strecke ausbauen:** Bahnhofs-Baukasten (Bahnsteigkanten mit Blindenleitstreifen,
+  Bahnsteigtüren, Dächer, Treppen, Bahnhofsschilder mit den erfundenen Namen), Viadukt mit Brüstungen,
+  Oberleitung, Höhenprofil; später weitere Bahnhöfe bis zum Ring. Namen jederzeit in
+  `tools/line/definition.ts` änderbar.
 
 - **Stand 14.12.2026:** Front ist für den Nutzer „erstmal so“ in Ordnung (PR #12: gerade Oberkante,
   Zielanzeige, Kupplung, Punktraster, Dach, Unterbau, drei Wischer). Mit der **Seitenansicht** ist er

@@ -2,29 +2,33 @@
 
 ## Vision (Endziel)
 
-Mobiler Führerstand-Simulator der JR Yamanote-Linie (Tokio) für Android, spielbar im Hoch- und Querformat
+Mobiler Führerstand-Simulator eines Yamanote-Zuges (E235, 11 Wagen) für Android, spielbar im Hoch- und Querformat
 (Schalter in den Einstellungen).
-Der Spieler fährt einen E235 (11 Wagen) auf dem Innenring (内回り, gegen den Uhrzeigersinn).
-Langfristig sollen es alle 30 Stationen werden. Start: Tokyo → Kanda → Akihabara (ca. 2 km).
+Der Spieler fährt auf einem **erfundenen** Ring „山手線“ (Innenring, 内回り) mit **erfundenen japanischen Bahnhöfen**.
+Entscheidung des Nutzers (Dez. 2026): Bahnhöfe 1:1 nachzubauen ist zu schwer. Strecke, Bahnhöfe und Umgebung
+sollen deshalb aussehen und funktionieren wie bei JR in Tokio (Hochbahn, Inselbahnsteige, Bahnsteigtüren,
+Schilder, Stadt), aber keinen realen Ort nachbilden. Bahnhofsnamen und Fahrtziele sind erfunden.
+Start: drei Bahnhöfe auf ca. 3 km, später wächst die Strecke zum geschlossenen Ring.
 
-Strecke, Gleise und Bahnhöfe werden so nah wie möglich 1:1 nach der Realität nachgebaut:
-echte Gleisgeometrie, echte Bahnsteiglagen und -längen, echte Gleisbelegung, echte Umgebung.
-Dasselbe gilt für den Zug selbst (Außenform, Führerstand, Instrumente, LED-Anzeigen) und den Sound.
-Alles im Projekt wird von Anfang an so gebaut, dass dieses Ziel erreichbar bleibt,
-auch wenn frühe Phasen noch mit Platzhaltern arbeiten. Lieber langsam und genau als schnell und erfunden.
+**Der Zug selbst bleibt so nah wie möglich 1:1 am Vorbild**: Außenform, Führerstand, Instrumente,
+LED-Anzeigen, Innenraum und Sound. Lieber langsam und genau als schnell und erfunden – beim Zug.
 
-## Oberste Regel: Realitätstreue
+## Oberste Regel: Realitätstreue beim Zug, Glaubwürdigkeit bei der Welt
 
-1. Nichts erfinden. Jede reale Größe (Position, Länge, Höhe, Gleisnummer, Geschwindigkeit)
-   kommt aus einer Quelle: OSM-Daten, PLATEAU, offizielle JR-/Wikipedia-Angaben oder Referenzfotos des Nutzers.
-2. Fehlt eine Angabe: sinnvoller Platzhalter + Eintrag in `docs/OPEN_QUESTIONS.md`
-   (was fehlt, welcher Wert gesetzt ist, wie es sich klären lässt). Im Code markieren mit `// PLACEHOLDER(<id>)`.
-3. Geometrie wird aus Daten erzeugt, nicht von Hand platziert. Handarbeit nur für Details,
-   die in keinem Datensatz stehen (Treppen, Säulen, Dächer, Schilder) – dann nach Referenzfotos,
-   getrennt pro Bahnhof (`src/world/stations/<id>.ts` + `data/stations/<id>.json`).
-4. Maßstab: 1 Einheit = 1 Meter. Keine optischen Verzerrungen von Längen, Abständen oder Höhen.
-5. Bei Konflikt Realität vs. Spielbarkeit gewinnt bei der Welt immer die Realität.
-   Spielmechaniken (Punkte, Toleranzen, Haltezeiten) dürfen vereinfacht sein, werden aber mit `GAMEPLAY` markiert.
+1. **Zug (und Sound): nichts erfinden.** Jede Größe kommt aus einer Quelle: offizielle JR-/Wikipedia-Angaben,
+   Referenzfotos des Nutzers (oder Bildschirmfotos, die nur angesehen und ausgemessen werden).
+2. **Welt: erfunden, aber typisch.** Strecke und Bahnhöfe werden aus einer Streckenbeschreibung erzeugt
+   (`tools/line/definition.ts`) und mit typischen Werten japanischer Pendlerbahnen gebaut
+   (`tools/line/standards.ts`: Gleisabstand, Mindestradius, Bahnsteigbreiten und -längen, Bahnsteighöhe).
+   Der Generator prüft diese Werte (zu enge Bögen, zu nahe Gleise, Gleise durch Bahnsteige → Fehler).
+   Keine Kopie eines realen Bahnhofs; Vorbilder dürfen als Stil dienen.
+3. Fehlt eine Angabe (Zug) oder ist ein typischer Wert unbelegt (Welt): sinnvoller Platzhalter + Eintrag in
+   `docs/OPEN_QUESTIONS.md` (was fehlt, welcher Wert gesetzt ist, wie es sich klären lässt).
+   Im Code markieren mit `// PLACEHOLDER(<id>)`.
+4. Geometrie wird aus Daten erzeugt, nicht von Hand platziert. Bahnhofsdetails (Dächer, Treppen, Säulen,
+   Schilder, Bahnsteigtüren) als wiederverwendbare Bausteine eines „japanischen Bahnhofs-Baukastens“.
+5. Maßstab: 1 Einheit = 1 Meter. Keine optischen Verzerrungen von Längen, Abständen oder Höhen.
+6. Spielmechaniken (Punkte, Toleranzen, Haltezeiten) dürfen vereinfacht sein, werden aber mit `GAMEPLAY` markiert.
 
 ## Grafikstil
 
@@ -49,49 +53,34 @@ Keine fremden Assets (Modelle, Texturen, Sounds, Logos) aus dem Netz ohne klare 
 
 ## Koordinaten
 
-- Fester WGS84-Ursprung `ORIGIN` in `src/geo/origin.ts`; horizontal Ost/Nord-Komponenten einer lokalen
-  ENU-Projektion (im Umkreis weniger km praktisch verzerrungsfrei). Höhe separat als Profil.
-- Three.js-Achsen: x = Ost, y = oben, z = Süd (Norden = −z).
-- Geodaten werden nur in der Datenpipeline (`tools/`) projiziert; das Spiel kennt nur Meter.
-- Gleise = Polylinien mit Kilometrierung s, auf 1 m neu abgetastet; Höhe y(s) als eigenes Profil.
+- Welt in Metern: x = Ost, y = oben, z = Süd (Norden = −z). Three.js-Achsen ebenso.
+- Unser Gleis = Polylinie mit Kilometrierung s, auf 1 m abgetastet (aus Geraden, Übergangsbögen und Bögen
+  der Streckenbeschreibung); Nachbargleise als seitlicher Abstand je Meter s; Höhe y(s) später als Profil.
+- `src/geo/origin.ts` (`ORIGIN`, Tokio) dient nur noch für den Sonnenstand.
 
-## Datenpipeline
+## Streckengenerator
 
-- `tools/fetch-osm.ts`: Overpass-Abfrage → Rohdaten nach `data/raw/` (einmal holen, danach Cache).
-- `tools/build-world.ts`: Rohdaten → kompakte Dateien in `data/processed/` (Gleise, Bahnsteige, Halte).
-- Rohdaten in `data/raw/` (und später PLATEAU) nie direkt öffnen – sie sind groß.
-  Immer über Skripte, die eine kurze Zusammenfassung auf der Konsole ausgeben.
-- Jede Cloud-Sitzung startet frisch: OSM-Rohdaten (wenige MB) deshalb committen, damit sie nicht jedes Mal neu geladen werden.
-  Große Datensätze (PLATEAU) nicht committen, nur die kompakten Ergebnisse.
-- Netzwerk: `overpass-api.de` muss in der Cloud-Umgebung freigegeben sein. Wird ein Zugriff geblockt,
-  nicht umgehen, sondern dem Nutzer sagen, welche Domain er freigeben soll.
-- Später: PLATEAU (3D-Gebäudemodelle Chiyoda-ku), GSI-Höhenmodell für das Gelände.
-- Lizenzen: OSM (ODbL) → „© OpenStreetMap contributors“ im Credits-Screen; PLATEAU ebenfalls nennen.
-- OSM-Falle: Rechtlich gehört Tokyo–Akihabara zur Tōhoku-Hauptlinie (東北本線), nicht zum
-  Yamanote-Abschnitt im engeren Sinn. Gleis-Ways können so heißen. Das richtige Gleis über
-  Route-Relationen (`route=train`, 山手線 内回り) und die Gleisreihenfolge bestimmen und per Debug-Draufsicht prüfen.
+- `tools/line/definition.ts`: die Strecke als Liste aus Geraden und Bögen (Radius, Bogenlänge,
+  Übergangsbögen), Nachbargleise als Abstands-Schlüsselpunkte (dazwischen weiche Sinus-Rampen),
+  Bahnhöfe mit Namen (Kanji, Kana, Romaji), Nummer, Bahnsteigen (zwischen/neben welchen Gleisen).
+- `tools/line/standards.ts`: typische Auslegungswerte; `tools/line/build.ts` erzeugt und prüft.
+- `npm run build-world` → `data/processed/line.json` (Format `src/world/routeData.ts`, Version 4).
+- Die frühere OSM-Pipeline (echte Strecke Tokyo–Akihabara) wurde im Dez. 2026 entfernt und ist in der
+  Git-Historie (bis PR #37) wiederherstellbar.
 
 ## Bekannte Fakten (Stand Dez. 2026)
 
-Markierung „(prüfen)“ = abgeleitet oder unsicher → mit OSM/Fotos verifizieren, bevor es fest verbaut wird.
+Markierung „(prüfen)“ = abgeleitet oder unsicher → mit Quellen/Fotos verifizieren, bevor es fest verbaut wird.
 
-### Strecke & Bahnhöfe
+### Strecke & Bahnhöfe (erfunden)
 
-- Halte: Tokyo (JY01) → Kanda (JY02) → Akihabara (JY03). Tarifkilometer Tokyo–Kanda 1,3 km,
-  Kanda–Akihabara 0,7 km; exakte Längen kommen aus OSM.
-- Alle drei Bahnhöfe: Yamanote- und Keihin-Tōhoku-Gleise in Hochlage.
-- Gleisanordnung in allen drei Bahnhöfen, West → Ost:
-  Keihin-Tōhoku nordwärts | Insel | Yamanote innen (→ Ueno) | Yamanote außen (→ Shinagawa) | Insel | Keihin-Tōhoku südwärts.
-  Gleiche Fahrtrichtung teilt sich je einen Inselbahnsteig. (aus den Gleisnummern abgeleitet → prüfen)
-- Unser Zug: Tokyo Gleis 4 → Kanda Gleis 3 → Akihabara Gleis 2. Bahnsteig damit links in Fahrtrichtung (prüfen).
-- Tokyo: Gleisnummern West → Ost. 1–2 Chūō (Rapid, eigene erhöhte Ebene – prüfen), 3 KT nord,
-  4 Yamanote innen, 5 Yamanote außen, 6 KT süd, 7–10 Tōkaidō/Ueno–Tokyo, östlich davon Shinkansen.
-- Kanda: drei Inselbahnsteige, sechs Gleise, Nummern Ost → West: 1 KT süd, 2 Yamanote außen,
-  3 Yamanote innen, 4 KT nord, 5–6 Chūō (zweigt nördlich von Kanda ab).
-- Akihabara: zwei Inselbahnsteige auf Ebene 2 (1 KT nord, 2 Yamanote innen, 3 Yamanote außen, 4 KT süd).
-  Die Chūō-Sōbu-Lokalzüge kreuzen rechtwinklig darüber auf Ebene 4 (Seitenbahnsteige 5/6).
-  Tōhoku-Shinkansen und Ueno–Tokyo-Linie fahren ohne Halt durch.
-- Bahnsteigtüren (hüfthoch) an den Yamanote-Gleisen aller drei Bahnhöfe (Akihabara seit 2015, Tokyo seit ca. 2020).
+- Hochbahn wie in Tokio. Gleise in Fahrtrichtung links → rechts: Parallellinie (gleiche Richtung) | unser Gleis
+  (Innenring) | Außenring | Parallellinie (Gegenrichtung), 4 m Abstand; an Bahnhöfen schwenken sie um die Bahnsteige.
+- JY01 千代橋 (Chiyobashi): Umsteigebahnhof mit zwei Inselbahnsteigen, unser Gleis 2, Bahnsteig links.
+- JY02 花見坂 (Hanamizaka): zwei Seitenbahnsteige, Parallellinie fährt dahinter durch, Gleis 1, Bahnsteig links.
+- JY03 青葉町 (Aobacho): ein Inselbahnsteig zwischen Innen- und Außenring, Gleis 1, Bahnsteig rechts.
+- Fahrtziel in den LED-Anzeigen: „青葉町・若松方面“ (若松 = späterer, noch nicht gebauter Bahnhof).
+- Bahnsteigtüren (hüfthoch) an den Yamanote-Gleisen, wie heute bei JR üblich (noch nicht gebaut).
 
 ### Zug E235-0 (Yamanote)
 
@@ -103,7 +92,7 @@ Markierung „(prüfen)“ = abgeleitet oder unsicher → mit OSM/Fotos verifizi
   max. Betriebsbremse ca. 4,2 km/h/s (Richtwerte). Höchstgeschwindigkeit im Yamanote-Betrieb 90 km/h (prüfen).
   Alle Werte als Konstanten in `src/sim/e235.ts`.
 - LED-Anzeigen vorn und hinten: Vollfarb-LED. Auf einem Band in der Linienfarbe (Uguisu-Grün) wechseln sich
-  „山手線“ und die Fahrtrichtung (z. B. „上野・池袋方面“) ab, jeweils mit englischer Zeile.
+  „山手線“ und die Fahrtrichtung (beim Vorbild z. B. „上野・池袋方面“, bei uns „青葉町・若松方面“) ab, jeweils mit englischer Zeile.
 - Monatsblumen: Am Zugende schaltet die Anzeige nach der Abfahrt ab einer bestimmten Geschwindigkeit
   (Wert unbekannt → PLACEHOLDER) auf eine Blumen-Illustration um. Jedes Motiv animiert im 3-Sekunden-Takt.
   Jan Kamelie, Feb Pflaume, Mär Löwenzahn, Apr Kirschblüte, Mai Iris (Ayame), Jun Hortensie, Jul Prunkwinde (Asagao),
@@ -138,19 +127,17 @@ Markierung „(prüfen)“ = abgeleitet oder unsicher → mit OSM/Fotos verifizi
 ## Ordnerstruktur
 
 ```
-src/geo/        Projektion, ORIGIN
+src/geo/        ORIGIN (Sonnenstand), Sonnenposition
 src/sim/        Fahrphysik, Fahrplan, Wertung (keine Three.js-Imports!)
-src/world/      Gleis-/Viadukt-/Bahnsteig-Generatoren, Chunks, stations/<id>.ts
+src/world/      Gleis-/Viadukt-/Bahnsteig-Generatoren, Chunks
 src/render/     Szene, Licht, Kamera, Materialien
 src/ui/         HUD und Bedienung (HTML/CSS)
 src/train/      Zugmodell laden, LED-Anzeigen, Führerstand
 src/audio/      Sound-Engine (WebAudio)
 public/models/  erzeugte .glb-Modelle
-tools/          Datenpipeline, Modell-Generatoren, Screenshot- und Thumbnail-Skripte
-data/raw/       Rohdaten (nicht direkt lesen)
-data/processed/ kompakte Spieldaten
-data/stations/  handgepflegte Bahnhofsdetails nach Fotos
-reference/      Referenzmaterial des Nutzers: je Bahnhof ein Ordner, dazu e235/ und audio/
+tools/          Streckengenerator (tools/line/), Modell-Generatoren, Screenshot- und Thumbnail-Skripte
+data/processed/ erzeugte Spieldaten (line.json)
+reference/      Referenzmaterial des Nutzers: e235/ und audio/ (Bahnhofsfotos höchstens als Stilvorlage)
 docs/           PHASE*.md, PROGRESS.md, OPEN_QUESTIONS.md
 ```
 
@@ -176,25 +163,18 @@ docs/           PHASE*.md, PROGRESS.md, OPEN_QUESTIONS.md
 - Skripte in `tools/` laufen direkt mit Node (≥ 22.18, eingebautes Type-Stripping): nur löschbare
   TypeScript-Syntax (keine `enum`, keine Parameter-Properties, `erasableSyntaxOnly` ist an),
   relative Imports mit Endung `.ts`.
-- Overpass: `overpass-api.de` hat die IP der Cloud-Umgebung dauerhaft gesperrt („permanently banned“,
-  auch über HTTP). Entscheidung des Nutzers (Dez. 2026): Abruf über die öffentliche Instanz
-  `https://maps.mail.ru/osm/tools/overpass/api/interpreter` (austauschbar über `OVERPASS_URL`).
-  Der Server antwortet gelegentlich mit 504; `tools/fetch-osm.ts` wiederholt dann automatisch.
-  Node-`fetch` braucht in der Cloud `NODE_USE_ENV_PROXY=1` (steht im npm-Skript).
-- Datenpipeline: `npm run fetch-osm` (Cache) → `npm run osm:summary` → `npm run build-world`
-  (`data/processed/route-*.json`, Format `src/world/routeData.ts`) → `npm run topview`
-  (Draufsicht + Querschnitte zur Prüfung, `shots/topview-*.png`).
+- Strecke: `npm run build-world` (Generator, Sekundenbruchteile) → Screenshots mit `npm run shot`.
 - Playwright ist in der Cloud-Umgebung global vorinstalliert und wird nicht als Abhängigkeit installiert;
   `tools/lib/playwright.ts` lädt es über `createRequire`.
 
 ## Roadmap
 
-1. Phase 1 – Fahrbarer Prototyp: echte Gleisgeometrie aus OSM, Fahrphysik, Fahrschalter, HUD,
-   Halten auf den Zentimeter, Bahnhöfe als Grauboxen → `docs/PHASE1.md`
-2. Phase 2 – Zug 1:1: Führerstand, Außenmodell mit LOD, Außenkamera, LED-Anzeigen inkl. Monatsblumen.
-3. Phase 3 – Bahnhöfe 1:1: Bahnsteige, Dächer, Treppen, Säulen, Bahnsteigtüren, Schilder nach Referenzfotos; Tokyo zuerst.
+1. Phase 1 – Fahrbarer Prototyp (fertig): Gleis, Fahrphysik, Fahrschalter, HUD, Halten auf den Zentimeter.
+2. Phase 2 – Zug 1:1: Führerstand, Außenmodell mit LOD, Außenkamera, LED-Anzeigen inkl. Monatsblumen, Innenraum.
+3. Phase 3 – Bahnhöfe: japanischer Bahnhofs-Baukasten (Bahnsteigkanten, Blindenleitstreifen, Bahnsteigtüren,
+   Dächer, Säulen, Treppen, Schilder mit den erfundenen Namen) für die erfundenen Bahnhöfe.
 4. Phase 4 – Sound: Antrieb, Rollen, Bremse, Türen, Ansagen, Bahnhofsklänge.
-5. Phase 5 – Umgebung: Viadukte, Parallelgleise mit Verkehr (Keihin-Tōhoku, andere Yamanote-Züge, Shinkansen),
-   PLATEAU-Gebäude, Leuchtreklamen in Akihabara.
+5. Phase 5 – Umgebung: Viadukt, Oberleitung, Parallelverkehr (andere Züge), erfundene Stadt im Tokio-Stil,
+   Leuchtreklamen.
 6. Phase 6 – Atmosphäre: Tageszeiten, Regen auf der Scheibe, Fahrgäste, Fahrplan, Wertungen.
-7. Danach weitere Stationen Richtung Ueno.
+7. Danach weitere Bahnhöfe bis zum geschlossenen Ring.
