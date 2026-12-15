@@ -9,6 +9,7 @@
 import type { SideTrack } from '../../src/world/routeData.ts';
 import { catmullRomDensify, projectOnPolyline, type P2 } from './geom.ts';
 import type { OsmIndex } from './osm.ts';
+import { minRelativeRadius, smoothTracks } from './sideTrackSmooth.ts';
 
 /** Tracks farther from ours than this are not part of the world (yet). */
 export const SIDE_TRACK_MAX_M = 45;
@@ -204,10 +205,14 @@ export function buildSideTracks(input: SideTrackInput): { tracks: SideTrack[]; r
     if (kept.length === 0) drop(o.offsets.every((v) => Math.abs(v) <= OWN_TRACK_M) ? 'ours' : 'short', w, near.s, near.offset);
     pieces.push(...kept);
   }
-  const tracks = attachEnds(keepClear(join(pieces)));
+  const tracks = attachEnds(smoothTracks(attachEnds(keepClear(join(pieces))), ATTACH_M));
   const metres = tracks.reduce((n, t) => n + t.offsets.length, 0);
   const why = (Object.keys(dropped) as DropReason[]).map((r) => `${r} ${dropped[r]}`).join(', ');
-  const report = [`side tracks: ${tracks.length} pieces, ${(metres / 1000).toFixed(1)} km (ways left out: ${why})`];
+  const radius = Math.min(...tracks.map(minRelativeRadius));
+  const report = [
+    `side tracks: ${tracks.length} pieces, ${(metres / 1000).toFixed(1)} km (ways left out: ${why}); ` +
+      `smallest radius relative to our track ${radius.toFixed(0)} m`,
+  ];
   if (process.env.SIDE_TRACK_DEBUG) report.push(...debug);
   return { tracks, report };
 }
