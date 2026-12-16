@@ -29,6 +29,7 @@ import { createAudioEngine } from './audio/audioEngine.ts';
 import { playDoorCue } from './audio/doorSounds.ts';
 import { atStop } from './sim/stopTracker.ts';
 import { createTrackFurniture } from './world/trackFurniture.ts';
+import { createParkedTrains } from './world/parkedTrains.ts';
 import { loadRoute } from './world/route.ts';
 import { stopPositionS } from './world/stopPositions.ts';
 import { createTrackPath } from './world/trackPath.ts';
@@ -87,6 +88,8 @@ async function main(): Promise<void> {
   const furniture = createTrackFurniture(route, path);
   enableShadows(furniture);
   scene.add(furniture);
+  const parked = createParkedTrains(route, path);
+  scene.add(parked.group);
   const cab = createCab(scene, route.stations);
   const train = createTrainSet(scene);
   let outside = params.outside;
@@ -152,7 +155,7 @@ async function main(): Promise<void> {
 
   const eye = emptyCabView();
   let modelsReady = false;
-  void Promise.all([cab.ready, train.ready]).then(() => (modelsReady = true));
+  void Promise.all([cab.ready, train.ready, parked.ready]).then(() => (modelsReady = true));
   const camPos: [number, number, number] = [0, 0, 0];
   const camTarget: [number, number, number] = [0, 0, 0];
   const focus = new Vector3();

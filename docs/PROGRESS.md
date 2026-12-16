@@ -377,6 +377,13 @@ Calls und 65–78 k Dreiecke je Bild.
   den N'EX, 20/24 m neben unserem Gleis, gerade an den Bahnhöfen vorbei; Abstellgleis 留置線 3
   (s 740–1120) in der Lücke links davon. Eintrag `main-line` in OPEN_QUESTIONS.
 
+- **E259 Narita Express (16.12.2026, erster Entwurf ohne Bilder):** Maße aus Wikipedia ja/en
+  (`docs/E259_DIMENSIONS.md`, `src/sim/e259.ts`), Generator `tools/model/e259/` (Profil mit Farbbändern
+  weiß/schwarz/rot, Nase mit Übergangstür, Fenster, einflügelige Türen; Drehgestelle und Stromabnehmer vom
+  E235), fünf Modelle `public/models/e259-*.glb` (zusammengefasst, je 2 Draw Calls). Die 6-Wagen-Garnitur
+  steht auf 留置線 3 (`src/world/parkedTrains.ts`), Wagen 6 am Prellbock. Im Modell-Viewer: „N'EX“.
+  Nächster Schritt: Mod-Bilder des Nutzers → Nase, Seiten, Farben korrigieren.
+
 ## Als Nächstes
 
 - **Blaue Züge der Parallellinie:** Vorbild klären (Nutzer meint die blauen Züge wie in Kanda, also
