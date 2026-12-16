@@ -44,7 +44,7 @@ export function createTrackMaterials(): TrackMaterials {
   };
 }
 
-function toGeometry(parts: SweepGeometry[]): BufferGeometry {
+export function toGeometry(parts: SweepGeometry[]): BufferGeometry {
   const vCount = parts.reduce((n, p) => n + p.positions.length, 0);
   const iCount = parts.reduce((n, p) => n + p.indices.length, 0);
   const positions = new Float32Array(vCount);

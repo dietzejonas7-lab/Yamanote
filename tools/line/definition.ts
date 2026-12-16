@@ -24,6 +24,8 @@ export interface TrackKey {
 
 export interface TrackDefinition {
   name: string;
+  line: 'yamanote' | 'parallel';
+  forward: boolean;
   keys: TrackKey[];
 }
 
@@ -84,6 +86,8 @@ export const LINE: LineDefinition = {
   tracks: [
     {
       name: '外回り (outer loop)',
+      line: 'yamanote',
+      forward: false,
       keys: [
         { s: 0, offset: -D },
         { s: 2430, offset: -D },
@@ -94,6 +98,8 @@ export const LINE: LineDefinition = {
     },
     {
       name: '並行線 (parallel line, our direction)',
+      line: 'parallel',
+      forward: true,
       keys: [
         { s: 0, offset: ISLAND },
         { s: 550, offset: ISLAND },
@@ -106,6 +112,8 @@ export const LINE: LineDefinition = {
     },
     {
       name: '並行線 (parallel line, other direction)',
+      line: 'parallel',
+      forward: false,
       keys: [
         { s: 0, offset: -D - ISLAND },
         { s: 550, offset: -D - ISLAND },

@@ -324,10 +324,18 @@ Calls und 65–78 k Dreiecke je Bild.
   seitliche Kanten statt OSM-Umrisse). LED-Ziel „青葉町・若松方面“. Entfernt: OSM-Abruf, -Auswertung,
   Trassenanpassung, Nebengleis-Glättung, Draufsicht-Werkzeug, OSM-Rohdaten und -Credits.
 
+- **Bahnhofs-Baukasten, Teil 1 (16.12.2026):** gelbe Blindenleitstreifen an jeder bedienten
+  Bahnsteigkante und hüfthohe Bahnsteigtüren an den Yamanote-Gleisen (Innen- und Außenring), je eine
+  Öffnung an jeder der 44 Zugtüren eines mittig haltenden Zugs (`src/sim/e235Doors.ts`,
+  `src/world/platformEdges.ts`, `src/world/platformDetails.ts`). Nebengleise kennen jetzt Linie und
+  Fahrtrichtung (`line`, `forward`; Datenformat Version 5). Haltetafel steht hinter den Türen.
+  Rückseiten der Seitenbahnsteige (Parallellinie fährt durch) bekommen später einen Zaun.
+
 ## Als Nächstes
 
-- **Erfundene Strecke ausbauen:** Bahnhofs-Baukasten (Bahnsteigkanten mit Blindenleitstreifen,
-  Bahnsteigtüren, Dächer, Treppen, Bahnhofsschilder mit den erfundenen Namen), Viadukt mit Brüstungen,
+- **Erfundene Strecke ausbauen:** Bahnhofs-Baukasten Teil 2 (Bahnsteigdächer mit Säulen,
+  Bahnhofsschilder 駅名標 mit den erfundenen Namen, Treppen; Zaun an Bahnsteigrückseiten; Türen von Zug
+  und Bahnsteig öffnen beim Halt), Viadukt mit Brüstungen,
   Oberleitung, Höhenprofil; später weitere Bahnhöfe bis zum Ring. Namen jederzeit in
   `tools/line/definition.ts` änderbar.
 

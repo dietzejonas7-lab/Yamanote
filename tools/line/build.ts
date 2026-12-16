@@ -68,6 +68,8 @@ export function buildLine(def: LineDefinition): { route: RouteData; report: stri
   const n = Math.floor(length) + 1;
   const sideTracks: SideTrack[] = def.tracks.map((t) => ({
     name: t.name,
+    line: t.line,
+    forward: t.forward,
     s0: 0,
     offsets: Array.from({ length: n }, (_, s) => round3(offsetFromKeys(t.keys, s))),
   }));
@@ -143,7 +145,7 @@ export function buildLine(def: LineDefinition): { route: RouteData; report: stri
   if (errors.length) throw new Error(`line definition invalid:\n  ${errors.join('\n  ')}`);
 
   const route: RouteData = {
-    version: 4,
+    version: 5,
     id: def.id,
     line: def.line,
     stepM: STEP_M,
