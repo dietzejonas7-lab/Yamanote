@@ -21,6 +21,7 @@ import type { Parts } from './parts.ts';
 import type { BodySection, Pt } from './profile.ts';
 import { planeX, planeY, planeZ, rect, revealX, revealZ } from './cabShapes.ts';
 import { boxFromTo } from './shapes.ts';
+import { doorLeafMesh } from '../../src/train/doorNodes.ts';
 
 /** Inner face of the door leaves (the outer face is at halfWidth − 0.03, sideWall.ts). */
 const LEAF_X_M = 1.425;
@@ -89,13 +90,18 @@ function sideWalls(parts: Parts, z0: number, z1: number, doors: number[], window
     for (const zc of doors) {
       const opening = rect(zc - half, F, zc + half, top);
       parts.add('stainless', onSide(revealX(opening, W, LEAF_X_M), side), 'saloonTrim');
+      // Inner faces of the two leaves, each in the meshes of its side and opening direction.
       const wins = doorWindows(zc);
-      parts.add('saloonDoor', planeX(side * LEAF_X_M, side > 0 ? -1 : 1, opening, wins), 'saloonDoor');
-      parts.add('saloonDoor', wins.map((w) => onSide(revealX(w, LEAF_X_M, DOOR_GLASS_X_M), side)), 'saloonDoor');
+      for (const dir of [-1, 1] as const) {
+        const leaf = dir < 0 ? rect(zc - half, F, zc, top) : rect(zc, F, zc + half, top);
+        const own = wins.filter((w) => Math.sign(w.reduce((a, p) => a + p[0], 0) / w.length - zc) === dir);
+        parts.add('saloonDoor', planeX(side * LEAF_X_M, side > 0 ? -1 : 1, leaf, own), doorLeafMesh(side, dir, 'saloonDoor'));
+        parts.add('saloonDoor', own.map((w) => onSide(revealX(w, LEAF_X_M, DOOR_GLASS_X_M), side)), doorLeafMesh(side, dir, 'saloonDoor'));
+      }
       // Yellow edge lines along the meeting edges of both leaves (mod).
-      for (const dir of [-1, 1]) {
+      for (const dir of [-1, 1] as const) {
         const z = zc + dir * 0.05;
-        parts.add('yellow', boxFromTo(side * (LEAF_X_M - 0.002), F + 0.05, z - 0.01, side * (LEAF_X_M - 0.004), top - 0.05, z + 0.01), 'yellow');
+        parts.add('yellow', boxFromTo(side * (LEAF_X_M - 0.002), F + 0.05, z - 0.01, side * (LEAF_X_M - 0.004), top - 0.05, z + 0.01), doorLeafMesh(side, dir, 'yellow'));
       }
     }
   }

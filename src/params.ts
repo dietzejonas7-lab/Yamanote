@@ -7,6 +7,7 @@
  * - `?outside`: start in the outside view.
  * - `?flowers`: the rear LED display shows the flower from the start.
  * - `?rear`: the outside view looks at the rear end of the train.
+ * - `?doors`: screenshot mode: train and platform doors at the stop stand open.
  */
 export interface AppParams {
   /** Start position along s; undefined = default start (first station). */
@@ -16,6 +17,7 @@ export interface AppParams {
   outside: boolean;
   flowers: boolean;
   rear: boolean;
+  doors: boolean;
 }
 
 export function parseParams(search: string): AppParams {
@@ -29,5 +31,6 @@ export function parseParams(search: string): AppParams {
     outside: q.has('outside'),
     flowers: q.has('flowers'),
     rear: q.has('rear'),
+    doors: q.has('doors'),
   };
 }

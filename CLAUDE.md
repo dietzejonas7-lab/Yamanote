@@ -85,7 +85,7 @@ Markierung „(prüfen)“ = abgeleitet oder unsicher → mit Quellen/Fotos veri
   sonst Prellbock. Doppelte Weichenverbindung hinter JY01, Abstellgleise der Parallellinie, Mittelgleis
   zwischen den Ringen (JY02–JY03).
 - Fahrtziel in den LED-Anzeigen: „青葉町・若松方面“ (若松 = späterer, noch nicht gebauter Bahnhof).
-- Bahnsteigtüren (hüfthoch) an den Yamanote-Gleisen, wie heute bei JR üblich (gebaut, Maße PLACEHOLDER; öffnen noch nicht).
+- Bahnsteigtüren (hüfthoch) an den Yamanote-Gleisen, wie heute bei JR üblich (gebaut, Maße PLACEHOLDER); sie öffnen beim Halt zusammen mit den Zugtüren.
 
 ### Zug E235-0 (Yamanote)
 

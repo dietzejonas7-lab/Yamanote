@@ -22,6 +22,9 @@ import { cabView, emptyCabView, emptyCarFrame, rearEnd } from './world/carBody.t
 import { createChunkManager } from './world/chunkManager.ts';
 import { createGround } from './world/ground.ts';
 import { createPlatforms } from './world/platforms.ts';
+import { isLeftOfUs } from './world/platformOutline.ts';
+import { doorOpenness } from './sim/doorMotion.ts';
+import { atStop } from './sim/stopTracker.ts';
 import { createTrackFurniture } from './world/trackFurniture.ts';
 import { loadRoute } from './world/route.ts';
 import { stopPositionS } from './world/stopPositions.ts';
@@ -74,8 +77,8 @@ async function main(): Promise<void> {
   scene.add(ground);
   const chunks = createChunkManager(scene, path, route.sideTracks);
   const platforms = createPlatforms(route, path, stops);
-  enableShadows(platforms);
-  scene.add(platforms);
+  enableShadows(platforms.group);
+  scene.add(platforms.group);
   const furniture = createTrackFurniture(route, path);
   enableShadows(furniture);
   scene.add(furniture);
@@ -160,6 +163,14 @@ async function main(): Promise<void> {
     const wa = wiperAngle(wiper);
     cab.update(eye.body, drive, s, frameSeconds, wa);
     train.update(path, s, wa);
+    // Train and platform doors at the stop the train stands at (screenshot mode: ?doors opens them).
+    const station = route.stations[drive.tracker.index];
+    const doorsOpen = params.shot && params.doors ? 1 : atStop(drive.tracker) ? doorOpenness(drive.tracker) : 0;
+    if (station) {
+      const pl = route.platforms.find((p) => p.id === station.platform);
+      platforms.doors.set(station.platform, doorsOpen);
+      if (pl) train.setDoors(isLeftOfUs(pl) ? 1 : -1, doorsOpen);
+    }
     ledClock += frameSeconds;
     if (!params.flowers) stepRearLed(rearLedState, drive.train.v);
     // PLACEHOLDER(flower-motifs): the month comes from the device date; only November is drawn.

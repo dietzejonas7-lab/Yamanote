@@ -5,6 +5,7 @@
 import { BufferGeometry, Uint8BufferAttribute, Group, Mesh, MeshStandardMaterial } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { createMaterials, type MaterialName } from './materials.ts';
+import { doorLeafGroup } from '../../src/train/doorNodes.ts';
 
 export class Parts {
   private readonly byKey = new Map<string, { material: MaterialName; geoms: BufferGeometry[] }>();
@@ -36,6 +37,8 @@ export class Parts {
     const group = new Group();
     group.name = name;
     const merged: BufferGeometry[] = [];
+    // Door leaves stay one mesh per leaf group, so the game can still slide them.
+    const leaves = new Map<string, BufferGeometry[]>();
     for (const [mesh, { material, geoms }] of this.byKey) {
       const g = mergeGeometries(geoms);
       if (!g) throw new Error(`cannot merge geometry of ${mesh}`);
@@ -49,13 +52,23 @@ export class Parts {
       const n = g.getAttribute('position').count;
       const rgb = [c.r, c.g, c.b].map((v) => Math.round(v * 255));
       g.setAttribute('color', new Uint8BufferAttribute(Array.from({ length: n }, () => rgb).flat(), 3, true));
-      merged.push(g);
+      const leaf = doorLeafGroup(mesh);
+      if (leaf) leaves.set(leaf, [...(leaves.get(leaf) ?? []), g]);
+      else merged.push(g);
     }
+    const far = new MeshStandardMaterial({ name: 'far', vertexColors: true, roughness: 0.6 });
     const all = mergeGeometries(merged);
     if (!all) throw new Error(`cannot merge ${name}`);
-    const body = new Mesh(all, new MeshStandardMaterial({ name: 'far', vertexColors: true, roughness: 0.6 }));
+    const body = new Mesh(all, far);
     body.name = 'far';
     group.add(body);
+    for (const [leaf, geoms] of leaves) {
+      const g = mergeGeometries(geoms);
+      if (!g) throw new Error(`cannot merge ${leaf}`);
+      const m = new Mesh(g, far);
+      m.name = `${leaf}_far`;
+      group.add(m);
+    }
     return group;
   }
 

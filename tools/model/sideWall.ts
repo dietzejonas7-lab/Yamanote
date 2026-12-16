@@ -21,6 +21,7 @@ import type { Parts } from './parts.ts';
 import type { BodySection, Pt } from './profile.ts';
 import { grow, reveal, sideFlat, subdivide, type Side } from './side.ts';
 import { addCrewRails, addDoorFrame, addWindowDetails } from './sideDetails.ts';
+import { doorLeafMesh } from '../../src/train/doorNodes.ts';
 
 /** Modelling choices for the recesses (not measured). */
 const GLASS_DEPTH_M = 0.025;
@@ -85,12 +86,17 @@ function panel(parts: Parts, s: BodySection, side: Side, c: Cut, inward: number,
 }
 
 /** Recessed glass with its reveal, behind a hole in a surface at |x| = x. */
-function glazing(parts: Parts, hole: Pt[], side: Side, x: number, depth: number, clear = false): void {
-  parts.add('black', reveal(hole, side, x, depth), 'black');
-  parts.add(clear ? 'window' : 'glass', sideFlat(grow(hole, 0.02), side, x - depth), clear ? 'window' : 'glass');
+function glazing(parts: Parts, hole: Pt[], side: Side, x: number, depth: number, clear = false, mesh = (role: string) => role): void {
+  parts.add('black', reveal(hole, side, x, depth), mesh('black'));
+  const glass = clear ? 'window' : 'glass';
+  parts.add(glass, sideFlat(grow(hole, 0.02), side, x - depth), mesh(glass));
 }
 
-/** Passenger door: green leaves with windows, rubber seal, green panel above. */
+/**
+ * Passenger door: green leaves with windows, rubber seal, green panel above.
+ * Each leaf goes into the meshes of its side and opening direction
+ * (src/train/doorNodes.ts), so the game can slide it open.
+ */
 function door(parts: Parts, s: BodySection, c: Cut, side: Side, clear: boolean): void {
   parts.add('stainless', reveal(cutOutline(c), side, s.sideX, DOOR_DEPTH_M), 'body');
   const zc = (c.z0 + c.z1) / 2;
@@ -100,14 +106,16 @@ function door(parts: Parts, s: BodySection, c: Cut, side: Side, clear: boolean):
     const wc = zc + dir * DOOR_WINDOW_OFFSET_M;
     const win = roundedRect(wc, (DOOR_WINDOW_BOTTOM_M + DOOR_WINDOW_TOP_M) / 2, DOOR_WINDOW_WIDTH_M, DOOR_WINDOW_TOP_M - DOOR_WINDOW_BOTTOM_M, 0.04);
     const leaf: Cut = { z0: Math.min(zc, zc + dir * half), z1: Math.max(zc, zc + dir * half), bottom: c.bottom, top: c.top + 0.02 };
-    panel(parts, s, side, leaf, DOOR_DEPTH_M, [win], 'green', 'green');
-    glazing(parts, win, side, x, LEAF_GLASS_DEPTH_M, clear);
+    const mesh = (role: string) => doorLeafMesh(side, dir as Side, role);
+    panel(parts, s, side, leaf, DOOR_DEPTH_M, [win], 'green', mesh('green'));
+    glazing(parts, win, side, x, LEAF_GLASS_DEPTH_M, clear, mesh);
   }
+  // The seal on the meeting edges travels with the forward leaf.
   const t = s.taperTop;
   const seal = new BoxGeometry(0.012, c.top - t, 0.02);
   seal.translate(side * (x + 0.006), (t + c.top) / 2, zc);
-  parts.add('rubber', seal, 'rubber');
-  parts.add('rubber', along(s.side(c.bottom, t, 6), side, zc - 0.01, zc + 0.01, DOOR_DEPTH_M - 0.012), 'rubber');
+  parts.add('rubber', seal, doorLeafMesh(side, 1, 'rubber'));
+  parts.add('rubber', along(s.side(c.bottom, t, 6), side, zc - 0.01, zc + 0.01, DOOR_DEPTH_M - 0.012), doorLeafMesh(side, 1, 'rubber'));
   const panelTop = Math.min(DOOR_PANEL_TOP_M, s.sideTop - 0.005);
   const over = roundedRect(zc, (DOOR_PANEL_BOTTOM_M + panelTop) / 2, DOOR_LEAVES_WIDTH_M, panelTop - DOOR_PANEL_BOTTOM_M, 0);
   parts.add('green', sideFlat(over, side, s.halfWidth + OVERLAY_M), 'green');

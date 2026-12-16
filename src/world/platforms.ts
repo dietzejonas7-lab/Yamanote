@@ -6,7 +6,7 @@
 import { BoxGeometry, ExtrudeGeometry, Group, Mesh, MeshStandardMaterial, Path, Shape, Vector2 } from 'three';
 import { CAB_EYE_BEHIND_FRONT_M } from '../sim/e235.ts';
 import { createCanopies } from './platformCanopy.ts';
-import { createPlatformDetails } from './platformDetails.ts';
+import { createPlatformDetails, type PlatformDoors } from './platformDetails.ts';
 import { createPlatformFurniture } from './platformFurniture.ts';
 import { createStairwells, stairwellHoles } from './platformStairs.ts';
 import { isLeftOfUs, platformOutline } from './platformOutline.ts';
@@ -53,7 +53,7 @@ function stopMarker(path: TrackPath, s: number, side: 1 | -1, post: MeshStandard
 }
 
 /** `stops[i]` is the stop position (train front) at route.stations[i]. */
-export function createPlatforms(route: RouteData, path: TrackPath, stops: readonly number[]): Group {
+export function createPlatforms(route: RouteData, path: TrackPath, stops: readonly number[]): { group: Group; doors: PlatformDoors } {
   const group = new Group();
   group.name = 'platforms';
   const concrete = new MeshStandardMaterial({ color: 0xb4b2ab, roughness: 0.95 });
@@ -68,7 +68,8 @@ export function createPlatforms(route: RouteData, path: TrackPath, stops: readon
     group.add(platformMesh(platformOutline(path, p), holes, concrete));
   }
   group.add(createStairwells(route.platforms, path), createPlatformFurniture(route, path));
-  group.add(createPlatformDetails(route, path), createCanopies(route.platforms, path));
+  const details = createPlatformDetails(route, path);
+  group.add(details.group, createCanopies(route.platforms, path));
   route.stations.forEach((st, i) => {
     const faces = signFaces(route, i);
     for (const p of route.platforms.filter((pl) => pl.station === st.id)) {
@@ -83,5 +84,5 @@ export function createPlatforms(route: RouteData, path: TrackPath, stops: readon
     const s = stops[i];
     if (p && s !== undefined) group.add(stopMarker(path, s, isLeftOfUs(p) ? 1 : -1, post, board));
   });
-  return group;
+  return { group, doors: details.doors };
 }
