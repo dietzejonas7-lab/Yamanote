@@ -69,7 +69,9 @@ eine längere Nase, die Türen sitzen dort ≈ 1 m weiter vorn). Übernommen:
   Fensterbands; das Dach bleibt rot.
 - Schwarzes Band von der Fensterunterkante (2,0 m) bis zur roten Schulter (≈ 3,17 m), Glas unten im Band;
   darüber am Türende die LED-Zielanzeige mit zwei Lämpchen (rot, weiß). Fensterlose Wagenenden im
-  Bandbereich hellgrau (dort steht in der Mod „SERIES E259“, hier weggelassen).
+  Bandbereich hellgrau, darin „SERIES E259“ (クロ) bzw. „E259“; „JR“ unter dem Band am Feldanfang,
+  Wagennummer klein weiter zur Wagenmitte; auf der Front „SERIES“ über großem „E259“, unten rechts „JR“ und
+  die Garniturnummer. Alles selbst als Formen gezeichnet (`tools/model/e259/lettering.ts`).
 - Scheinwerfer: fünfeckiges Gehäuse mit Fase, innere Kante lang und senkrecht, Unterkante zur Mitte
   fallend; zwei gleich große runde Lampen übereinander, unten ein roter LED-Streifen.
 - Unter der Front weiße Puffer neben der Kupplungsnische (≈ 0,62–0,98 m), darunter über die ganze Breite
@@ -81,4 +83,5 @@ eine längere Nase, die Türen sitzen dort ≈ 1 m weiter vorn). Übernommen:
 
 Nicht belegt (Platzhalter): Drehzapfenabstand, Form und Länge der Nase, Kastenunterkante,
 Höhe des schwarzen Bands, Türhöhe und Türfenster, Fensterteilung, Lage der Stromabnehmer,
-Unterflurgeräte, genaue Farbtöne. Logo und Schriftzüge sind nicht nachgebildet (fremde Marke).
+Unterflurgeräte, genaue Farbtöne, Größe und Lage der Beschriftung. Schriftzüge und Zeichen sind eigene
+Zeichnungen in der Art des Vorbilds, keine Kopie von Logos oder Schriftdateien.

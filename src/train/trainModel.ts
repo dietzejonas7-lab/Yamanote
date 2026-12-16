@@ -1,5 +1,5 @@
 /** Loads the generated train models (public/models/, see tools/build-model.ts). */
-import type { Group } from 'three';
+import { type Group, type Material, Mesh, type Object3D } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 /** クハE235, cab car leading the inner loop (cab at +z). */
@@ -26,7 +26,26 @@ export function modelUrl(name: string): string {
   return `${import.meta.env.BASE_URL}models/${name}?v=${__BUILD_ID__}`;
 }
 
+/**
+ * Surfaces laid on others (meshes named `decalN…`, tools/model/parts.ts:
+ * paint fields, glass, lettering) only a few millimetres proud: drawn with a
+ * depth offset that grows with N, so they do not flicker at a distance,
+ * where the depth buffer cannot tell millimetres apart.
+ */
+export function offsetDecals(root: Object3D): void {
+  root.traverse((obj) => {
+    const n = Number(/decal(\d)/.exec(obj.name)?.[1] ?? 0);
+    if (!n || !(obj instanceof Mesh)) return;
+    const material = (obj.material as Material).clone();
+    material.polygonOffset = true;
+    material.polygonOffsetFactor = -n;
+    material.polygonOffsetUnits = -4 * n;
+    obj.material = material;
+  });
+}
+
 export async function loadModel(name: string): Promise<Group> {
   const gltf = await new GLTFLoader().loadAsync(modelUrl(name));
+  offsetDecals(gltf.scene);
   return gltf.scene;
 }

@@ -96,7 +96,11 @@ export function paintedLoft(parts: Parts, rings: PaintRing[], paint: (band: numb
     for (let k = 0; k + 1 < rings.length; k++) {
       const material = key(k0);
       if (k + 2 < rings.length && key(k + 1) === material) continue;
-      if (material) for (const mirror of [false, true]) parts.add(material, grid(cols.slice(k0, k + 2), mirror));
+      // Glass joins the glass of the windows (one mesh, see tools/model/e259/sides.ts).
+      if (material) {
+        const mesh = material === 'glass' ? 'decal1_glass' : material;
+        for (const mirror of [false, true]) parts.add(material, grid(cols.slice(k0, k + 2), mirror), mesh);
+      }
       k0 = k + 1;
     }
   }

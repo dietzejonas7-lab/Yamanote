@@ -415,6 +415,19 @@ Calls und 65–78 k Dreiecke je Bild.
   - Auf den Steuerwagen zwei schwarze Antennen hinter der Kanzel, drei Paar graue Pilzantennen, ein
     Kasten (`roof.ts`).
   Steuerwagen ≈ 44 000 Dreiecke (vorher ≈ 31 000), weiter 2 Draw Calls je Wagen.
+  Fünfte Fassung (Nutzer: Beschriftungen fehlen, Türen und Fenster flimmern beim Vorbeifahren):
+  - Flimmern behoben: Alles, was auf dem Kasten liegt (Band, Glas, Türfugen, Fensterrahmen, Anzeige,
+    Front), überlappt sich nicht mehr (Löcher und Ringe statt Schichten) und liegt in eigenen Meshes
+    `decal1`/`decal2` (`tools/model/parts.ts`). Das Spiel zeichnet sie mit Tiefenversatz
+    (`offsetDecals` in `src/train/trainModel.ts`), damit nichts mehr mit dem Kasten um den Tiefenpuffer
+    kämpft. Geprüft bis ≈ 150 m Abstand.
+  - Beschriftung selbst gezeichnet (`tools/model/e259/lettering.ts`, keine Schriftdatei, keine fremden
+    Bilder): eckige Blockschrift für „SERIES E259“ (im grauen Feld der クロ und auf der Front) und „E259“ (Endfelder),
+    „JR“ unter dem Band und auf der Front, Wagennummern (クハE258-1 … クロE259-1) und Garnitur „Ne001“ in
+    eigener 5×7-Pixelschrift, Schilder neben den Türen (Rauchverbot, WLAN, auf der クロ Green-Zeichen).
+  - Neuer Wagentyp `moha258-500` (Wagen 4, モハE258-501), damit jeder Wagen seine eigene Nummer trägt.
+  - Faltenbalg mit drei Rippen.
+  Draw Calls je Wagen jetzt 4 (Kasten, Glas, zwei Decal-Schichten); Steuerwagen ≈ 45 000 Dreiecke.
 
 ## Ideen für später (Nutzer, 16.12.2026 – nur gemerkt, noch nicht umsetzen)
 

@@ -10,7 +10,7 @@ describe('parked trains', () => {
     expect(cars.map((c) => c.model)).toEqual([
       'e259-kuro259.glb',
       'e259-moha259-500.glb',
-      'e259-moha258.glb',
+      'e259-moha258-500.glb',
       'e259-moha259.glb',
       'e259-moha258.glb',
       'e259-kuha258.glb',

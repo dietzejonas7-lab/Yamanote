@@ -67,7 +67,7 @@ export const E259_FRONT_DOOR_FROM_TIP_M = 4.35;
 export const E259_BOGIE_CENTRES_M = 14.0;
 
 /** Car types of the set; model file stem in public/models/. */
-export type E259CarType = 'kuha258' | 'moha258' | 'moha259' | 'moha259-500' | 'kuro259';
+export type E259CarType = 'kuha258' | 'moha258' | 'moha259' | 'moha258-500' | 'moha259-500' | 'kuro259';
 
 export interface E259Car {
   /** 号車: car 1 at the Tokyo end, car 6 (Green car) at the Narita end. */
@@ -82,7 +82,7 @@ export const E259_FORMATION: readonly E259Car[] = [
   { number: 1, type: 'kuha258', pantographs: 0 },
   { number: 2, type: 'moha258', pantographs: 0 },
   { number: 3, type: 'moha259', pantographs: 1 },
-  { number: 4, type: 'moha258', pantographs: 0 },
+  { number: 4, type: 'moha258-500', pantographs: 0 },
   { number: 5, type: 'moha259-500', pantographs: 2 },
   { number: 6, type: 'kuro259', pantographs: 0 },
 ];

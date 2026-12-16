@@ -42,7 +42,7 @@ export function subjectCars(subject: SubjectName): [string, number][] {
       return [
         [E259_MODELS['kuro259'], 0],
         [E259_MODELS['moha259-500'], z5],
-        [E259_MODELS['moha258'], z5 - E259_MIDDLE_CAR_LENGTH_M],
+        [E259_MODELS['moha258-500'], z5 - E259_MIDDLE_CAR_LENGTH_M],
       ];
     }
   }
