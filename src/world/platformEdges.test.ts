@@ -12,11 +12,24 @@ describe('platform edges', () => {
     expect(edges.length).toBe(2 * route.platforms.length);
   });
 
+  it('pairs the directions: each island has a Yamanote and a parallel-line edge, both served', () => {
+    for (const p of route.platforms) {
+      const two = edges.filter((e) => e.platform === p);
+      expect(two.every((e) => e.served)).toBe(true);
+      expect(two.map((e) => e.yamanote).sort()).toEqual([false, true]);
+      expect(new Set(two.map((e) => e.forward)).size).toBe(1);
+    }
+  });
+
   it('serves only the Yamanote edge of a side platform', () => {
-    const jy02 = edges.filter((e) => e.platform.station === 'JY02');
-    expect(jy02.filter((e) => e.served).every((e) => e.yamanote)).toBe(true);
-    expect(jy02.filter((e) => e.served).length).toBe(2);
-    expect(edges.filter((e) => e.platform.station === 'JY01' && e.served).length).toBe(4);
+    const side = { id: 'X-1', station: 'X', tracks: '1', s0: 300, s1: 530, left: 6.5, right: 1.5 };
+    const passing = { ...route.sideTracks.find((t) => t.line === 'parallel' && t.forward)!, s0: 0, offsets: Array(1001).fill(8) };
+    const xs = platformEdges({ platforms: [side], sideTracks: [passing] });
+    expect(xs.map((e) => [e.side, e.served, e.yamanote])).toEqual([
+      [1, false, false],
+      [-1, true, true],
+    ]);
+    expect(xs[0]!.doors).toEqual([]);
   });
 
   it('opens a platform door at each train door, inside the platform', () => {

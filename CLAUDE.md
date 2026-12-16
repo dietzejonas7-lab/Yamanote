@@ -76,9 +76,11 @@ Markierung „(prüfen)“ = abgeleitet oder unsicher → mit Quellen/Fotos veri
 
 - Hochbahn wie in Tokio. Gleise in Fahrtrichtung links → rechts: Parallellinie (gleiche Richtung) | unser Gleis
   (Innenring) | Außenring | Parallellinie (Gegenrichtung), 4 m Abstand; an Bahnhöfen schwenken sie um die Bahnsteige.
-- JY01 千代橋 (Chiyobashi): Umsteigebahnhof mit zwei Inselbahnsteigen, unser Gleis 2, Bahnsteig links.
-- JY02 花見坂 (Hanamizaka): zwei Seitenbahnsteige, Parallellinie fährt dahinter durch, Gleis 1, Bahnsteig links.
-- JY03 青葉町 (Aobacho): ein Inselbahnsteig zwischen Innen- und Außenring, Gleis 1, Bahnsteig rechts.
+- Richtungsbetrieb wie Yamanote/Keihin-Tōhoku zwischen Tamachi und Tabata (Wunsch des Nutzers, 16.12.2026):
+  An jedem Bahnhof zwei Inselbahnsteige, je einer pro Richtung. Gleis 1 Parallellinie | Gleis 2 unser Gleis
+  (gemeinsamer Bahnsteig, links) · Gleis 3 Außenring | Gleis 4 Parallellinie Gegenrichtung.
+  Die Parallellinie soll später blaue Züge bekommen (Vorbild-Zug noch festzulegen).
+- JY01 千代橋 (Chiyobashi), JY02 花見坂 (Hanamizaka), JY03 青葉町 (Aobacho).
 - Fahrtziel in den LED-Anzeigen: „青葉町・若松方面“ (若松 = späterer, noch nicht gebauter Bahnhof).
 - Bahnsteigtüren (hüfthoch) an den Yamanote-Gleisen, wie heute bei JR üblich (gebaut, Maße PLACEHOLDER; öffnen noch nicht).
 

@@ -32,8 +32,8 @@ describe('platforms', () => {
     }
   });
 
-  it('puts our own platform at our track, on the side of the station layout', () => {
-    expect(route.stations.map((st) => isLeftOfUs(route.platforms.find((p) => p.id === st.platform)!))).toEqual([true, true, false]);
+  it('puts our own platform at our track, on the left (shared with the parallel line)', () => {
+    expect(route.stations.map((st) => isLeftOfUs(route.platforms.find((p) => p.id === st.platform)!))).toEqual([true, true, true]);
   });
 });
 
