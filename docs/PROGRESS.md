@@ -367,12 +367,19 @@ Calls und 65–78 k Dreiecke je Bild.
   (`src/sim/doorMotion.ts`). Screenshot-Modus: `?doors` zeigt die Türen offen. Nahmodelle haben dadurch
   ≈ 22 Netze mehr je Wagen (mehr Draw Calls in der Außenansicht) – auf dem Handy beobachten.
 
+- **Türgong und Türgeräusch (16.12.2026, erster Sound):** `src/audio/audioEngine.ts` (WebAudio, startet
+  beim ersten Antippen, pausiert im Hintergrund), `src/audio/doorSounds.ts` (synthetisch: Platzhalter-Gong,
+  Laufgeräusch der Flügel, Anschlag; Stereo zur Bahnsteigseite), `src/sim/doorCues.ts` (wann welcher Ton,
+  aus dem Stopp-Tracker, getestet). Einstellung „Ton An/Aus“. Echte Aufnahmen ersetzen die Platzhalter
+  (`door-chime`, `door-sound`).
+
 ## Als Nächstes
 
 - **Blaue Züge der Parallellinie:** Vorbild klären (Nutzer meint die blauen Züge wie in Kanda, also
   Keihin-Tōhoku, E233-1000) – als realer Zug nach denselben Regeln wie der E235 (Maße aus Quellen).
 
-- **Erfundene Strecke ausbauen:** Türgong und Türgeräusch (Phase 4); Verteilerebene unter
+- **Sound (Phase 4):** Antrieb (VVVF-Klang nach Geschwindigkeit und Zugkraft), Rollgeräusch, Bremse.
+- **Erfundene Strecke ausbauen:** Verteilerebene unter
   den Bahnsteigen; Weichen detaillierter (Zungen, Herzstück, Radlenker), Viadukt mit Brüstungen,
   Oberleitung, Höhenprofil; später weitere Bahnhöfe bis zum Ring. Namen jederzeit in
   `tools/line/definition.ts` änderbar.

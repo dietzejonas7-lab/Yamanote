@@ -24,6 +24,9 @@ import { createGround } from './world/ground.ts';
 import { createPlatforms } from './world/platforms.ts';
 import { isLeftOfUs } from './world/platformOutline.ts';
 import { doorOpenness } from './sim/doorMotion.ts';
+import { createDoorCueCursor, pollDoorCues } from './sim/doorCues.ts';
+import { createAudioEngine } from './audio/audioEngine.ts';
+import { playDoorCue } from './audio/doorSounds.ts';
 import { atStop } from './sim/stopTracker.ts';
 import { createTrackFurniture } from './world/trackFurniture.ts';
 import { loadRoute } from './world/route.ts';
@@ -51,6 +54,8 @@ const TELEPORT_M = 100;
 const VIEW_PITCH_DOWN = Math.tan((6 * Math.PI) / 180);
 /** Cab view: the shadowed area is centred this far ahead of the eye (rendering choice). */
 const SHADOW_AHEAD_M = 45;
+/** Mixing choice: how far door sounds lean to the platform side. */
+const DOOR_PAN = 0.5;
 
 function byId(id: string): HTMLElement {
   const el = document.getElementById(id);
@@ -121,6 +126,8 @@ async function main(): Promise<void> {
   });
   chunks.update(sCurr, Infinity);
 
+  const audio = createAudioEngine(settings.sound && !params.shot);
+  const doorCues = createDoorCueCursor(drive.tracker);
   const hud = byId('hud');
   const showDebug = createDebugHud(hud);
   const driverHud = createDriverHud(hud, route.stations, {
@@ -134,9 +141,11 @@ async function main(): Promise<void> {
   createSettingsPanel(hud, settings, {
     restart() {
       restartDrive(drive);
+      Object.assign(doorCues, createDoorCueCursor(drive.tracker));
       sPrev = sCurr = drive.train.s; // a jump: no interpolation across it
     },
     credits: () => credits.open(),
+    sound: (on) => audio.setEnabled(on),
   });
   const fpsMeter = createFpsMeter();
   const started = waitForStart(byId('start'), params.shot, () => settings.orientation);
@@ -165,11 +174,16 @@ async function main(): Promise<void> {
     train.update(path, s, wa);
     // Train and platform doors at the stop the train stands at (screenshot mode: ?doors opens them).
     const station = route.stations[drive.tracker.index];
+    const cues = pollDoorCues(doorCues, drive.tracker);
     const doorsOpen = params.shot && params.doors ? 1 : atStop(drive.tracker) ? doorOpenness(drive.tracker) : 0;
     if (station) {
       const pl = route.platforms.find((p) => p.id === station.platform);
       platforms.doors.set(station.platform, doorsOpen);
-      if (pl) train.setDoors(isLeftOfUs(pl) ? 1 : -1, doorsOpen);
+      const side = pl && isLeftOfUs(pl) ? 1 : -1;
+      if (pl) train.setDoors(side, doorsOpen);
+      // Door sounds come from the platform side (pan −1 = left).
+      const ctx = audio.context;
+      if (ctx && audio.output) for (const cue of cues) playDoorCue(ctx, audio.output, cue, -side * DOOR_PAN);
     }
     ledClock += frameSeconds;
     if (!params.flowers) stepRearLed(rearLedState, drive.train.v);

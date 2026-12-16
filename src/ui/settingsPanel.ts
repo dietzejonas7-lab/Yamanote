@@ -7,12 +7,18 @@ const ORIENTATIONS: [OrientationSetting, string][] = [
   ['portrait', 'Hochformat'],
   ['landscape', 'Querformat'],
 ];
+const SOUND: [boolean, string][] = [
+  [true, 'An'],
+  [false, 'Aus'],
+];
 
 export interface SettingsActions {
   /** Puts the train back to the start. */
   restart(): void;
   /** Opens the credits and licenses. */
   credits(): void;
+  /** Sound switched on or off. */
+  sound(on: boolean): void;
 }
 
 export function createSettingsPanel(root: HTMLElement, settings: Settings, actions: SettingsActions): void {
@@ -29,28 +35,44 @@ export function createSettingsPanel(root: HTMLElement, settings: Settings, actio
     <h2>Einstellungen</h2>
     <div class="settings-row">
       <span>Ausrichtung</span>
-      <div class="segmented" role="radiogroup"></div>
+      <div class="segmented settings-orientation" role="radiogroup"></div>
+    </div>
+    <div class="settings-row">
+      <span>Ton</span>
+      <div class="segmented settings-sound" role="radiogroup"></div>
     </div>
     <p class="settings-status" aria-live="polite"></p>
     <button type="button" class="settings-action settings-restart">Neu starten am ersten Bahnhof</button>
     <button type="button" class="settings-action settings-credits">Credits &amp; Lizenzen</button>
     <a class="settings-action settings-link" href="${import.meta.env.BASE_URL}viewer.html?v=${__BUILD_ID__}">Zugmodell ansehen</a>
     <button type="button" class="settings-action settings-close">Schließen</button>`;
-  const group = panel.querySelector<HTMLDivElement>('.segmented')!;
+  const group = panel.querySelector<HTMLDivElement>('.settings-orientation')!;
+  const soundGroup = panel.querySelector<HTMLDivElement>('.settings-sound')!;
   const status = panel.querySelector<HTMLParagraphElement>('.settings-status')!;
 
+  const radio = (label: string, checked: boolean, onClick: () => void) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = label;
+    b.setAttribute('role', 'radio');
+    b.setAttribute('aria-checked', String(checked));
+    b.addEventListener('click', onClick);
+    return b;
+  };
   const render = () => {
     group.replaceChildren(
-      ...ORIENTATIONS.map(([value, label]) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.textContent = label;
-        b.setAttribute('role', 'radio');
-        b.setAttribute('aria-checked', String(settings.orientation === value));
-        b.addEventListener('click', () => void choose(value));
-        return b;
-      }),
+      ...ORIENTATIONS.map(([value, label]) => radio(label, settings.orientation === value, () => void choose(value))),
     );
+    soundGroup.replaceChildren(
+      ...SOUND.map(([value, label]) => radio(label, settings.sound === value, () => chooseSound(value))),
+    );
+  };
+
+  const chooseSound = (on: boolean) => {
+    settings.sound = on;
+    saveSettings(settings);
+    actions.sound(on);
+    render();
   };
 
   const choose = async (value: OrientationSetting) => {

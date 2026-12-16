@@ -4,9 +4,11 @@ export type OrientationSetting = 'portrait' | 'landscape';
 
 export interface Settings {
   orientation: OrientationSetting;
+  /** Sound on or off. */
+  sound: boolean;
 }
 
-export const DEFAULT_SETTINGS: Readonly<Settings> = Object.freeze({ orientation: 'portrait' });
+export const DEFAULT_SETTINGS: Readonly<Settings> = Object.freeze({ orientation: 'portrait', sound: true });
 
 const KEY = 'yamanote.settings.v1';
 
@@ -17,6 +19,7 @@ export function parseSettings(json: string | null): Settings {
   try {
     const raw = JSON.parse(json) as Partial<Record<keyof Settings, unknown>>;
     if (raw.orientation === 'portrait' || raw.orientation === 'landscape') out.orientation = raw.orientation;
+    if (typeof raw.sound === 'boolean') out.sound = raw.sound;
   } catch {
     // keep defaults
   }
