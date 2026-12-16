@@ -76,6 +76,8 @@ Markierung „(prüfen)“ = abgeleitet oder unsicher → mit Quellen/Fotos veri
 
 - Hochbahn wie in Tokio. Gleise in Fahrtrichtung links → rechts: Parallellinie (gleiche Richtung) | unser Gleis
   (Innenring) | Außenring | Parallellinie (Gegenrichtung), 4 m Abstand; an Bahnhöfen schwenken sie um die Bahnsteige.
+  Rechts außen ein Durchfahrgleispaar 本線 (PLACEHOLDER) für Züge ohne Halt wie den N'EX (Wunsch des Nutzers,
+  16.12.2026): 20 und 24 m rechts von unserem Gleis, gerade durch, ohne Bahnsteige.
 - Richtungsbetrieb wie Yamanote/Keihin-Tōhoku zwischen Tamachi und Tabata (Wunsch des Nutzers, 16.12.2026):
   An jedem Bahnhof zwei Inselbahnsteige, je einer pro Richtung. Gleis 1 Parallellinie | Gleis 2 unser Gleis
   (gemeinsamer Bahnsteig, links) · Gleis 3 Außenring | Gleis 4 Parallellinie Gegenrichtung.

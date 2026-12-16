@@ -373,6 +373,10 @@ Calls und 65–78 k Dreiecke je Bild.
   aus dem Stopp-Tracker, getestet). Einstellung „Ton An/Aus“. Echte Aufnahmen ersetzen die Platzhalter
   (`door-chime`, `door-sound`).
 
+- **Durchfahrgleise (16.12.2026):** Gleispaar 本線 (`line: 'main'`) rechts außen für Züge ohne Halt wie
+  den N'EX, 20/24 m neben unserem Gleis, gerade an den Bahnhöfen vorbei; Abstellgleis 留置線 3
+  (s 740–1120) in der Lücke links davon. Eintrag `main-line` in OPEN_QUESTIONS.
+
 ## Als Nächstes
 
 - **Blaue Züge der Parallellinie:** Vorbild klären (Nutzer meint die blauen Züge wie in Kanda, also

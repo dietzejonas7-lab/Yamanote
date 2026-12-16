@@ -47,6 +47,9 @@ export interface StationName {
   nameEn: string;
 }
 
+/** Which line a track belongs to: the loops, the parallel line, or the main line (passes the stations). */
+export type TrackLine = 'yamanote' | 'parallel' | 'main';
+
 /**
  * A track beside ours as its lateral offset from our centreline (positive =
  * left in the direction of travel), one value per metre of our s from s0.
@@ -54,7 +57,7 @@ export interface StationName {
 export interface SideTrack {
   name: string;
   /** Yamanote (outer loop) or the parallel line. */
-  line: 'yamanote' | 'parallel';
+  line: TrackLine;
   /** Trains run in our direction of travel (increasing s). */
   forward: boolean;
   s0: number;

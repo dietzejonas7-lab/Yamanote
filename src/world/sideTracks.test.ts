@@ -26,9 +26,11 @@ describe('side tracks', () => {
     expect(p.dx * q.dx + p.dz * q.dz).toBeGreaterThan(0.999);
   });
 
-  it('has four tracks at the first station, ours second from the left, the through tracks at least 4 m apart', () => {
+  it('has six tracks at the first station, ours second from the left, the through tracks at least 4 m apart', () => {
     const offsets = trackOffsetsAt(route.sideTracks, FIRST_STOP_S).sort((a, b) => b - a);
-    expect(offsets).toHaveLength(4);
+    // Two loops, the parallel line around the islands, the main line passing outside.
+    expect(offsets).toHaveLength(6);
+    expect(route.sideTracks.filter((t) => t.line === 'main' && t.s0 === 0)).toHaveLength(2);
     expect(offsets.indexOf(0)).toBe(1);
     // Partial tracks (switches, sidings) come closer in their switches; the generator checks them.
     const full = route.sideTracks.filter((t) => t.s0 === 0 && t.offsets.length > route.length);
