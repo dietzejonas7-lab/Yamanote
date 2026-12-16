@@ -79,7 +79,7 @@ Markierung „(prüfen)“ = abgeleitet oder unsicher → mit Quellen/Fotos veri
 - Richtungsbetrieb wie Yamanote/Keihin-Tōhoku zwischen Tamachi und Tabata (Wunsch des Nutzers, 16.12.2026):
   An jedem Bahnhof zwei Inselbahnsteige, je einer pro Richtung. Gleis 1 Parallellinie | Gleis 2 unser Gleis
   (gemeinsamer Bahnsteig, links) · Gleis 3 Außenring | Gleis 4 Parallellinie Gegenrichtung.
-  Die Parallellinie soll später blaue Züge bekommen (Vorbild-Zug noch festzulegen).
+  Die Parallellinie soll später blaue Züge bekommen (Vorbild-Zug noch festzulegen); Name vorläufig 浜手線 (PLACEHOLDER).
 - JY01 千代橋 (Chiyobashi), JY02 花見坂 (Hanamizaka), JY03 青葉町 (Aobacho).
 - Weichen und Abstellgleise als kurze Nebengleise (`from`/`to`): Ende an einem anderen Gleis = Weiche,
   sonst Prellbock. Doppelte Weichenverbindung hinter JY01, Abstellgleise der Parallellinie, Mittelgleis

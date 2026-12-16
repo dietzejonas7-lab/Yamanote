@@ -1,12 +1,14 @@
 /**
  * Graybox platforms along the tracks (outlines from the line data, extruded)
- * with the station kit (edges, platform doors, canopies, name signs) and a
- * stop marker at each of our stop positions. Built once: only a few platforms.
+ * with the station kit (edges, platform doors, canopies, name signs,
+ * stairwells, benches, lights, track signs) and a stop marker at each of our stop positions. Built once: only a few platforms.
  */
-import { BoxGeometry, ExtrudeGeometry, Group, Mesh, MeshStandardMaterial, Shape, Vector2 } from 'three';
+import { BoxGeometry, ExtrudeGeometry, Group, Mesh, MeshStandardMaterial, Path, Shape, Vector2 } from 'three';
 import { CAB_EYE_BEHIND_FRONT_M } from '../sim/e235.ts';
 import { createCanopies } from './platformCanopy.ts';
 import { createPlatformDetails } from './platformDetails.ts';
+import { createPlatformFurniture } from './platformFurniture.ts';
+import { createStairwells, stairwellHoles } from './platformStairs.ts';
 import { isLeftOfUs, platformOutline } from './platformOutline.ts';
 import type { RouteData } from './routeData.ts';
 import { canopyLayout, signFaces } from './stationLayout.ts';
@@ -24,10 +26,11 @@ const MARKER_INSET_M = 0.95;
 const MARKER_POST_M = 1.6;
 const MARKER_BOARD_M = 0.45;
 
-function platformMesh(outline: [number, number][], material: MeshStandardMaterial): Mesh {
+function platformMesh(outline: [number, number][], holes: [number, number][][], material: MeshStandardMaterial): Mesh {
   // Shape space (x, −z); rotateX(−90°) maps it back to world x/z and the
   // extrusion depth to +y.
   const shape = new Shape(outline.map(([x, z]) => new Vector2(x, -z)));
+  for (const h of holes) shape.holes.push(new Path(h.map(([x, z]) => new Vector2(x, -z))));
   const geometry = new ExtrudeGeometry(shape, { depth: PLATFORM_HEIGHT_M + BASE_BELOW_RAIL_M, bevelEnabled: false });
   geometry.rotateX(-Math.PI / 2);
   geometry.translate(0, -BASE_BELOW_RAIL_M, 0);
@@ -54,7 +57,17 @@ export function createPlatforms(route: RouteData, path: TrackPath, stops: readon
   const group = new Group();
   group.name = 'platforms';
   const concrete = new MeshStandardMaterial({ color: 0xb4b2ab, roughness: 0.95 });
-  for (const p of route.platforms) group.add(platformMesh(platformOutline(path, p), concrete));
+  for (const p of route.platforms) {
+    // Stairwell openings: (lateral, s) corners → world x/z.
+    const holes = stairwellHoles(p).map((h) =>
+      h.map(([o, s]): [number, number] => {
+        const q = path.sample(s);
+        return [q.x + q.dz * o, q.z - q.dx * o];
+      }),
+    );
+    group.add(platformMesh(platformOutline(path, p), holes, concrete));
+  }
+  group.add(createStairwells(route.platforms, path), createPlatformFurniture(route, path));
   group.add(createPlatformDetails(route, path), createCanopies(route.platforms, path));
   route.stations.forEach((st, i) => {
     const faces = signFaces(route, i);

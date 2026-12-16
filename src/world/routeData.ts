@@ -26,8 +26,17 @@ export interface RouteData {
   platforms: PlatformData[];
   /** The other tracks on the viaduct beside ours. */
   sideTracks: SideTrack[];
+  /** The parallel line (other trains beside ours), for the platform signs. */
+  parallelLine?: LineName;
   /** Stations beyond the built line (not built yet), for the station signs. */
   beyond?: { before?: StationName; after?: StationName };
+}
+
+export interface LineName {
+  nameJa: string;
+  nameEn: string;
+  /** Line colour, CSS hex. */
+  colour: string;
 }
 
 export interface StationName {

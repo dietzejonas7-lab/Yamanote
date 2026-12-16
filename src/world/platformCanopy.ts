@@ -3,7 +3,8 @@
  * row of columns along its centreline, with a cross beam under each half of
  * the roof at every column. Layout from src/world/stationLayout.ts.
  */
-import { BoxGeometry, DoubleSide, Group, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Quaternion, Vector3 } from 'three';
+import { DoubleSide, Group, Mesh, MeshStandardMaterial, type Matrix4 } from 'three';
+import { boxAt, instancedBoxes } from './kitBoxes.ts';
 import type { PlatformData } from './routeData.ts';
 import { canopyLayout, ROOF_EAVE_HEIGHT_M, ROOF_RIDGE_HEIGHT_M, ROOF_THICKNESS_M, type CanopyLayout } from './stationLayout.ts';
 import { sweepProfile, type Profile, type SweepGeometry } from './sweep.ts';
@@ -19,8 +20,6 @@ const BEAM_DEPTH_M = 0.2;
 const FASCIA_HEIGHT_M = 0.35;
 const FASCIA_DEPTH_M = 0.12;
 
-const Y_AXIS = new Vector3(0, 1, 0);
-const Z_AXIS = new Vector3(0, 0, 1);
 
 /** A flat four-point profile at s as two triangles (end caps of the roof halves). */
 function cap(path: TrackPath, s: number, quad: Profile): SweepGeometry {
@@ -45,20 +44,6 @@ function roofHalves(c: CanopyLayout): Profile[] {
   ];
 }
 
-/** Box from its centre (lateral, height above rail) at s, rolled by `roll` about the track axis. */
-function boxAt(path: TrackPath, s: number, lateral: number, y: number, size: Vector3, roll: number): Matrix4 {
-  const q = path.sample(s);
-  const rot = new Quaternion().setFromAxisAngle(Y_AXIS, Math.atan2(q.dx, q.dz)).multiply(new Quaternion().setFromAxisAngle(Z_AXIS, roll));
-  return new Matrix4().compose(new Vector3(q.x + q.dz * lateral, y, q.z - q.dx * lateral), rot, size);
-}
-
-function instanced(list: Matrix4[], mat: MeshStandardMaterial): InstancedMesh {
-  const mesh = new InstancedMesh(new BoxGeometry(1, 1, 1), mat, list.length);
-  list.forEach((m, i) => mesh.setMatrixAt(i, m));
-  mesh.computeBoundingSphere();
-  return mesh;
-}
-
 export function createCanopies(platforms: readonly PlatformData[], path: TrackPath): Group {
   const group = new Group();
   group.name = 'canopies';
@@ -80,19 +65,20 @@ export function createCanopies(platforms: readonly PlatformData[], path: TrackPa
     const rise = ROOF_RIDGE_HEIGHT_M - ROOF_EAVE_HEIGHT_M;
     const columnTop = PLATFORM_HEIGHT_M + ROOF_RIDGE_HEIGHT_M;
     for (const s of c.columns) {
-      columns.push(boxAt(path, s, c.centre, (PLATFORM_HEIGHT_M + columnTop) / 2, new Vector3(COLUMN_SIZE_M, ROOF_RIDGE_HEIGHT_M, COLUMN_SIZE_M), 0));
+      columns.push(boxAt(path, s, c.centre, (PLATFORM_HEIGHT_M + columnTop) / 2, [COLUMN_SIZE_M, ROOF_RIDGE_HEIGHT_M, COLUMN_SIZE_M]));
       for (const edge of [c.left, c.right]) {
         const half = Math.abs(edge - c.centre);
         const slope = Math.atan2(rise, half);
         // Local +x points left: the left half falls towards +x, the right half rises.
         const roll = edge > c.centre ? -slope : slope;
         const midY = PLATFORM_HEIGHT_M + (ROOF_RIDGE_HEIGHT_M + ROOF_EAVE_HEIGHT_M) / 2 - BEAM_HEIGHT_M / 2;
-        beams.push(boxAt(path, s, (c.centre + edge) / 2, midY, new Vector3(Math.hypot(half, rise), BEAM_HEIGHT_M, BEAM_DEPTH_M), roll));
+        beams.push(boxAt(path, s, (c.centre + edge) / 2, midY, [Math.hypot(half, rise), BEAM_HEIGHT_M, BEAM_DEPTH_M], roll));
       }
     }
   }
-  const roofMat = new MeshStandardMaterial({ color: 0xc8cbcc, roughness: 0.7, metalness: 0.1, side: DoubleSide });
+  // A faint glow stands in for the light the platform throws back under the roof.
+  const roofMat = new MeshStandardMaterial({ color: 0xc8cbcc, emissive: 0x2a2a2a, roughness: 0.7, metalness: 0.1, side: DoubleSide });
   const steel = new MeshStandardMaterial({ color: 0xdcdfde, roughness: 0.55, metalness: 0.15 });
-  group.add(new Mesh(toGeometry(roofParts), roofMat), instanced(columns, steel), instanced(beams, steel));
+  group.add(new Mesh(toGeometry(roofParts), roofMat), instancedBoxes(columns, steel), instancedBoxes(beams, steel));
   return group;
 }
