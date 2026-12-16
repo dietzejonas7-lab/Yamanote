@@ -9,6 +9,7 @@ import { type CarType, FORMATION } from '../sim/e235Formation.ts';
 import { type CarFrame, carFrame } from '../world/carBody.ts';
 import type { TrackPath } from '../world/trackPath.ts';
 import { findWipers } from './cab.ts';
+import { DOOR_LEAF_TRAVEL_M, parseDoorLeaf } from './doorNodes.ts';
 import { enableShadows } from '../render/scene.ts';
 import { type EndDisplay, createEndDisplay, lightEnd } from './ledDisplay.ts';
 import { type SideDisplays, createSideDisplays } from './sideLed.ts';
@@ -61,6 +62,14 @@ export interface TrainSet {
   showLed(front: LedContent, rear: LedContent, side: number): void;
   /** The canvases of both LED displays (for screenshot tools). */
   ledCanvases(): HTMLCanvasElement[];
+  /** Opens the passenger doors on one side of the train (+1 left, −1 right in our direction) by `open` (0…1). */
+  setDoors(side: 1 | -1, open: number): void;
+}
+
+interface DoorLeaves {
+  node: Object3D;
+  side: 1 | -1;
+  dir: 1 | -1;
 }
 
 export function createTrainSet(parent: Object3D): TrainSet {
@@ -68,7 +77,7 @@ export function createTrainSet(parent: Object3D): TrainSet {
   root.name = 'train';
   root.visible = false;
   parent.add(root);
-  const cars: { obj: Object3D; turned: boolean }[] = [];
+  const cars: { obj: Object3D; turned: boolean; leaves: DoorLeaves[] }[] = [];
   let wipers: { node: Object3D; turn: number }[] = [];
   let ends: [EndDisplay, EndDisplay] | null = null;
   let sides: SideDisplays | null = null;
@@ -90,7 +99,12 @@ export function createTrainSet(parent: Object3D): TrainSet {
       obj.name = `car${car.number}`;
       enableShadows(obj);
       obj.matrixAutoUpdate = false;
-      cars.push({ obj, turned: TURNED_CARS.has(car.number) });
+      const leaves: DoorLeaves[] = [];
+      obj.traverse((node) => {
+        const leaf = parseDoorLeaf(node.name);
+        if (leaf) leaves.push({ node, ...leaf });
+      });
+      cars.push({ obj, turned: TURNED_CARS.has(car.number), leaves });
       root.add(obj);
     }
     // The lead car's near model; far away the wipers are too small to matter.
@@ -132,6 +146,13 @@ export function createTrainSet(parent: Object3D): TrainSet {
       ends[0].show(front);
       ends[1].show(rear);
       sides?.show(side);
+    },
+    setDoors(side, open) {
+      for (const car of cars) {
+        // Model +x is the train's left unless the car is turned.
+        const modelSide = car.turned ? -side : side;
+        for (const l of car.leaves) l.node.position.z = l.side === modelSide ? l.dir * DOOR_LEAF_TRAVEL_M * open : 0;
+      }
     },
     ledCanvases: () => [...(ends?.map((e) => e.canvas) ?? []), ...(sides ? [sides.canvas] : [])],
   };

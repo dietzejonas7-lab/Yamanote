@@ -41,7 +41,13 @@ function boxAlong(path: TrackPath, s0: number, s1: number, lateral: number, widt
   return out.compose(pos, rot, new Vector3(width, height, s1 - s0));
 }
 
-export function createPlatformDetails(route: RouteData, path: TrackPath): Group {
+/** The platform doors at our track: open them at the station where the train stands. */
+export interface PlatformDoors {
+  /** Opens the doors along our track at platform `platformId` by `open` (0…1); closes the others. */
+  set(platformId: string, open: number): void;
+}
+
+export function createPlatformDetails(route: RouteData, path: TrackPath): { group: Group; doors: PlatformDoors } {
   const group = new Group();
   group.name = 'platform-details';
   const edges = platformEdges(route).filter((e) => e.served);
@@ -49,31 +55,54 @@ export function createPlatformDetails(route: RouteData, path: TrackPath): Group 
   const yellow = new MeshStandardMaterial({ color: 0xe8c020, roughness: 0.7 });
   group.add(new Mesh(toGeometry(edges.map((e) => strip(path, e))), yellow));
 
+  const unit = new BoxGeometry(1, 1, 1);
+  const housingMat = new MeshStandardMaterial({ color: 0xe6e8e8, roughness: 0.5, metalness: 0.1 });
+  const leafMat = new MeshStandardMaterial({ color: 0xb9c4cc, roughness: 0.35, metalness: 0.2 });
   const housings: Matrix4[] = [];
-  const leaves: Matrix4[] = [];
+  /** Leaves of the doors along our track, per platform: one instanced mesh each, re-laid when they move. */
+  const ours = new Map<string, (open: number) => void>();
+  const fixedLeaves: Matrix4[] = [];
+  const leafH = PSD_HEIGHT_M - 0.1;
   for (const e of edges) {
     const { housings: hs, openings } = platformDoorLayout(e);
     const lat = e.offset - e.side * (PSD_SETBACK_M + PSD_DEPTH_M / 2);
     for (const [a, b] of hs) housings.push(boxAlong(path, a, b, lat, PSD_DEPTH_M, PSD_HEIGHT_M, new Matrix4()));
-    // Closed: two leaves meet in the middle of the opening.
-    const leafH = PSD_HEIGHT_M - 0.1;
-    for (const [a, b] of openings) {
-      const m = (a + b) / 2;
-      leaves.push(boxAlong(path, a, m - 0.005, lat, PSD_LEAF_M, leafH, new Matrix4()));
-      leaves.push(boxAlong(path, m + 0.005, b, lat, PSD_LEAF_M, leafH, new Matrix4()));
-    }
+    if (openings.length === 0) continue;
+    // Two leaves meet in the middle of the opening; open, each slides its own width into the housing.
+    const lay = (open: number, out: (m: Matrix4, i: number) => void) =>
+      openings.forEach(([a, b], k) => {
+        const m = (a + b) / 2;
+        const shift = open * (m - a);
+        out(boxAlong(path, a - shift, m - 0.005 - shift, lat, PSD_LEAF_M, leafH, new Matrix4()), 2 * k);
+        out(boxAlong(path, m + 0.005 + shift, b + shift, lat, PSD_LEAF_M, leafH, new Matrix4()), 2 * k + 1);
+      });
+    if (e.yamanote && e.forward) {
+      const mesh = new InstancedMesh(unit, leafMat, openings.length * 2);
+      lay(0, (m, i) => mesh.setMatrixAt(i, m));
+      mesh.computeBoundingSphere();
+      group.add(mesh);
+      let shown = 0;
+      ours.set(e.platform.id, (open) => {
+        if (open === shown) return;
+        shown = open;
+        lay(open, (m, i) => mesh.setMatrixAt(i, m));
+        mesh.instanceMatrix.needsUpdate = true;
+      });
+    } else lay(0, (m) => fixedLeaves.push(m));
   }
-  const unit = new BoxGeometry(1, 1, 1);
-  const housingMat = new MeshStandardMaterial({ color: 0xe6e8e8, roughness: 0.5, metalness: 0.1 });
-  const leafMat = new MeshStandardMaterial({ color: 0xb9c4cc, roughness: 0.35, metalness: 0.2 });
-  for (const [list, mat] of [[housings, housingMat], [leaves, leafMat]] as const) {
+  for (const [list, mat] of [[housings, housingMat], [fixedLeaves, leafMat]] as const) {
     if (list.length === 0) continue;
     const mesh = new InstancedMesh(unit, mat, list.length);
     list.forEach((m, i) => mesh.setMatrixAt(i, m));
     mesh.computeBoundingSphere();
     group.add(mesh);
   }
-  return group;
+  return {
+    group,
+    doors: {
+      set(platformId, open) {
+        for (const [id, move] of ours) move(id === platformId ? open : 0);
+      },
+    },
+  };
 }
-
-

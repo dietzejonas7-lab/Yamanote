@@ -360,12 +360,19 @@ Calls und 65–78 k Dreiecke je Bild.
   vorläufig 浜手線 (Hamate Line, `parallelLine` in der Streckenbeschreibung). Neue Dateien:
   `platformFurnitureLayout.ts`, `platformStairs.ts`, `platformFurniture.ts`, `trackSign.ts`, `kitBoxes.ts`.
 
+- **Türen öffnen beim Halt (16.12.2026):** Die Türflügel sind im Modell eigene Netze je Wagenseite und
+  Öffnungsrichtung (`src/train/doorNodes.ts`, im Fernmodell je Gruppe ein Netz); das Spiel schiebt sie
+  auf der Bahnsteigseite auf (`trainSet.setDoors`). Die Bahnsteigtüren am eigenen Gleis öffnen gleichzeitig
+  (`platformDetails.ts`, `PlatformDoors`). Ablauf aus den Türphasen des Stopp-Trackers
+  (`src/sim/doorMotion.ts`). Screenshot-Modus: `?doors` zeigt die Türen offen. Nahmodelle haben dadurch
+  ≈ 22 Netze mehr je Wagen (mehr Draw Calls in der Außenansicht) – auf dem Handy beobachten.
+
 ## Als Nächstes
 
 - **Blaue Züge der Parallellinie:** Vorbild klären (Nutzer meint die blauen Züge wie in Kanda, also
   Keihin-Tōhoku, E233-1000) – als realer Zug nach denselben Regeln wie der E235 (Maße aus Quellen).
 
-- **Erfundene Strecke ausbauen:** Türen von Zug und Bahnsteig öffnen beim Halt; Verteilerebene unter
+- **Erfundene Strecke ausbauen:** Türgong und Türgeräusch (Phase 4); Verteilerebene unter
   den Bahnsteigen; Weichen detaillierter (Zungen, Herzstück, Radlenker), Viadukt mit Brüstungen,
   Oberleitung, Höhenprofil; später weitere Bahnhöfe bis zum Ring. Namen jederzeit in
   `tools/line/definition.ts` änderbar.
