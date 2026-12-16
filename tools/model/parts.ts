@@ -31,12 +31,16 @@ export class Parts {
    * Far-view build (LOD): everything in one mesh, each part coloured with its
    * material's colour as vertex colours, one plain material; parts with a
    * material in `keep` (lit ones) stay meshes of their own. Few draw calls.
+   * Parts added under a mesh name starting with `decalN` (paint, glass and
+   * lettering laid on a surface) go into one mesh per N, named `decalN`; the
+   * game draws it with a depth offset (src/train/trainModel.ts).
    */
   buildMerged(name: string, keep: readonly MaterialName[]): Group {
     const materials = createMaterials();
     const group = new Group();
     group.name = name;
     const merged: BufferGeometry[] = [];
+    const decals = new Map<string, BufferGeometry[]>();
     // Door leaves stay one mesh per leaf group, so the game can still slide them.
     const leaves = new Map<string, BufferGeometry[]>();
     for (const [mesh, { material, geoms }] of this.byKey) {
@@ -53,7 +57,9 @@ export class Parts {
       const rgb = [c.r, c.g, c.b].map((v) => Math.round(v * 255));
       g.setAttribute('color', new Uint8BufferAttribute(Array.from({ length: n }, () => rgb).flat(), 3, true));
       const leaf = doorLeafGroup(mesh);
+      const decal = /^decal\d/.exec(mesh)?.[0];
       if (leaf) leaves.set(leaf, [...(leaves.get(leaf) ?? []), g]);
+      else if (decal) decals.set(decal, [...(decals.get(decal) ?? []), g]);
       else merged.push(g);
     }
     const far = new MeshStandardMaterial({ name: 'far', vertexColors: true, roughness: 0.6 });
@@ -62,6 +68,13 @@ export class Parts {
     const body = new Mesh(all, far);
     body.name = 'far';
     group.add(body);
+    for (const [decal, geoms] of [...decals].sort(([a], [b]) => a.localeCompare(b))) {
+      const g = mergeGeometries(geoms);
+      if (!g) throw new Error(`cannot merge ${decal}`);
+      const m = new Mesh(g, new MeshStandardMaterial({ name: decal, vertexColors: true, roughness: 0.6 }));
+      m.name = decal;
+      group.add(m);
+    }
     for (const [leaf, geoms] of leaves) {
       const g = mergeGeometries(geoms);
       if (!g) throw new Error(`cannot merge ${leaf}`);

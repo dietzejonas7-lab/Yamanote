@@ -5,6 +5,7 @@ export const E259_MODELS: Record<E259CarType, string> = {
   kuha258: 'e259-kuha258.glb',
   moha258: 'e259-moha258.glb',
   moha259: 'e259-moha259.glb',
+  'moha258-500': 'e259-moha258-500.glb',
   'moha259-500': 'e259-moha259-500.glb',
   kuro259: 'e259-kuro259.glb',
 };

@@ -14,8 +14,9 @@ import type { Pt } from '../profile.ts';
 import { boxFromTo } from '../shapes.ts';
 import { addCoupler } from '../underfloor.ts';
 import { addCanopy, canopyRing } from './canopy.ts';
-import { addFace, faceEdges, faceZ, halfWidth } from './face.ts';
-import { at, type FaceZ, facePatch, rows } from './facePatch.ts';
+import { addFace, faceEdges, faceZ, halfWidth, onFace } from './face.ts';
+import { at, type FaceZ, rows } from './facePatch.ts';
+import { addFrontLettering } from './lettering.ts';
 import { planRect, stack } from './plinth.ts';
 import type { BandRing } from './section.ts';
 
@@ -62,7 +63,7 @@ function addLowerFront(parts: Parts, w: number, zOf: FaceZ, zCoupler: number): v
   // Coupler recess: dark box behind the opening, the opening on the face under the panel.
   const r = RECESS;
   parts.add('black', boxFromTo(-r.half, r.bottom, zFoot - r.depth, r.half, r.top, zFoot - 0.02));
-  parts.add('black', facePatch(rows(0.95, 1.1, 0.05), at(-r.half), at(r.half), 8, zOf, 0.004));
+  onFace(parts, 'black', rows(0.95, 1.07, 0.06), at(-r.half), at(r.half), 8, zOf, 1);
   addCoupler(parts, zFoot - 0.6, zCoupler);
   // Electric coupler under the coupler head.
   const yE = COUPLER_HEIGHT_M - 0.18;
@@ -71,10 +72,10 @@ function addLowerFront(parts: Parts, w: number, zOf: FaceZ, zCoupler: number): v
 
 /**
  * Cab from where the canopy starts rising to the nose tip at zTip (cab end
- * at +z), front coupler to zCoupler. The roof behind is the caller's;
- * returns z where it ends.
+ * at +z), front coupler to zCoupler, `set` the set number on the face.
+ * The roof behind is the caller's; returns z where it ends.
  */
-export function addNose(parts: Parts, ring: BandRing, zTip: number, zCoupler: number): number {
+export function addNose(parts: Parts, ring: BandRing, zTip: number, zCoupler: number, set: string): number {
   const w = ring.section.halfWidth;
   const zOf = faceZ(zTip, w);
   const last = canopyRing(ring.pts.slice(1, ring.crown + 1), 0, zTip, zOf);
@@ -83,6 +84,7 @@ export function addNose(parts: Parts, ring: BandRing, zTip: number, zCoupler: nu
   const edges = faceEdges(hw, Math.max(...ys));
   addCanopy(parts, ring, zTip, zOf, edges);
   addFace(parts, hw, ys, edges, zOf);
+  addFrontLettering(parts, zOf, set);
   addLowerFront(parts, w, zOf, zCoupler);
   return zTip - E259_CANOPY_FROM_TIP_M;
 }

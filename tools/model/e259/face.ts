@@ -8,9 +8,11 @@
  * and the mod screenshots (shapes only).
  * PLACEHOLDER(e259-front): proportions measured on the photos (≈).
  */
+import type { MaterialName } from '../materials.ts';
 import type { Parts } from '../parts.ts';
 import type { Pt } from '../profile.ts';
 import { at, type FaceZ, facePatch, rows } from './facePatch.ts';
+import { decal, LIFT_M } from './sides.ts';
 
 export const FACE = {
   /** Plan: the corners round off from the panel edge to the side. */
@@ -32,6 +34,12 @@ export const FACE = {
 };
 /** The face stands this far behind the end of the body length; bumpers and skirt reach out to it. */
 export const FACE_BACK_M = 0.25;
+/**
+ * Lettering on the centre panel (lettering.ts): "SERIES" over a large
+ * "E259" from x0, their heights; "JR" and the set number low on the right.
+ * Measured on the mod screenshots against the panel width. PLACEHOLDER(e259-lettering).
+ */
+export const FRONT_TEXT = { x0: -0.66, bottom: 2.45, big: 0.34, gap: 0.05, small: 0.125, top: 2.965, jrX0: 0.48, jrBase: 1.37, jr: 0.09, setBase: 1.27, set: 0.045 };
 /** Headlight housing: centre and half size; the bottom edge falls towards the panel. */
 const HEADLIGHT = { x: 1.0, y: 2.47, halfW: 0.115, halfH: 0.345, slant: 0.13 };
 
@@ -87,19 +95,44 @@ export function faceEdges(hw: (y: number) => number, yTop: number): FaceEdges {
   return { e1: cross(pillarRaw), e2: cross(innerRaw) };
 }
 
-/** Fills a convex polygon (x, y) on the face. */
-function polygon(parts: Parts, material: Parameters<Parts['add']>[0], poly: Pt[], zOf: FaceZ, lift: number): void {
+/** Paint on the face: rows ys, x from x0(y) to x1(y), in the decal mesh of `layer`. */
+export function onFace(parts: Parts, material: MaterialName, ys: number[], x0: (y: number) => number, x1: (y: number) => number, cols: number, zOf: FaceZ, layer: 1 | 2): void {
+  parts.add(material, facePatch(ys, x0, x1, cols, zOf, LIFT_M * layer), decal(material, layer));
+}
+
+/** Left and right edge of a convex polygon (x, y) at height y. */
+function spanOf(poly: Pt[]): (y: number) => [number, number] {
   const ys = poly.map(([, y]) => y);
-  const span = (y: number): [number, number] => {
+  const [lo, hi] = [Math.min(...ys), Math.max(...ys)];
+  return (yIn) => {
+    const y = Math.min(hi - 1e-6, Math.max(lo + 1e-6, yIn));
     const xs: number[] = [];
     poly.forEach(([xa, ya], i) => {
       const [xb, yb] = poly[(i + 1) % poly.length]!;
       if ((y - ya) * (y - yb) <= 0 && ya !== yb) xs.push(xa + ((xb - xa) * (y - ya)) / (yb - ya));
     });
-    return xs.length ? [Math.min(...xs), Math.max(...xs)] : [0, 0];
+    return [Math.min(...xs), Math.max(...xs)];
   };
-  const r = rows(Math.min(...ys) + 1e-4, Math.max(...ys) - 1e-4, 0.02, ys);
-  parts.add(material, facePatch(r, (y) => span(y)[0], (y) => span(y)[1], 6, zOf, lift));
+}
+
+/** Fills a convex polygon on the face; with `hole` (inside it) only the ring between them. */
+export function facePolygon(parts: Parts, material: MaterialName, poly: Pt[], zOf: FaceZ, layer: 1 | 2, hole?: Pt[], cols = 6, step = 0.02): void {
+  const out = spanOf(poly);
+  const ys = poly.map(([, y]) => y);
+  const [lo, hi] = [Math.min(...ys), Math.max(...ys)];
+  const extra = [...ys, ...(hole ?? []).map(([, y]) => y)];
+  if (!hole) {
+    onFace(parts, material, rows(lo, hi, step, extra), (y) => out(y)[0], (y) => out(y)[1], cols, zOf, layer);
+    return;
+  }
+  const inn = spanOf(hole);
+  const hy = hole.map(([, y]) => y);
+  const [hlo, hhi] = [Math.min(...hy), Math.max(...hy)];
+  onFace(parts, material, rows(lo, hlo, 0.02, extra), (y) => out(y)[0], (y) => out(y)[1], 6, zOf, layer);
+  onFace(parts, material, rows(hhi, hi, 0.02, extra), (y) => out(y)[0], (y) => out(y)[1], 6, zOf, layer);
+  const mid = rows(hlo, hhi, 0.02, extra);
+  onFace(parts, material, mid, (y) => out(y)[0], (y) => inn(y)[0], 2, zOf, layer);
+  onFace(parts, material, mid, (y) => inn(y)[1], (y) => out(y)[1], 2, zOf, layer);
 }
 
 /** Headlight at side ±1: bevelled housing, two lamps, red LED strip along the slanted bottom. */
@@ -117,14 +150,14 @@ function addHeadlight(parts: Parts, side: 1 | -1, zOf: FaceZ): void {
     ];
     return pts.map(([x, y]): Pt => [side * (h.x + x), h.y + y]);
   };
-  polygon(parts, 'bogie', outline(0.025), zOf, 0.004);
-  polygon(parts, 'black', outline(0), zOf, 0.008);
+  facePolygon(parts, 'bogie', outline(0.025), zOf, 1, outline(0));
+  facePolygon(parts, 'black', outline(0), zOf, 1);
   for (const dy of [0.13, -0.06]) {
     const r = 0.072;
     const xc = side * (h.x - 0.005);
     const yc = h.y + dy;
     const half = (y: number) => r * Math.sqrt(Math.max(0, 1 - ((y - yc) / r) ** 2));
-    parts.add('lamp', facePatch(rows(yc - r, yc + r, 0.012), (y) => xc - half(y), (y) => xc + half(y), 8, zOf, 0.014));
+    onFace(parts, 'lamp', rows(yc - r, yc + r, 0.012), (y) => xc - half(y), (y) => xc + half(y), 8, zOf, 2);
   }
   // LED strip parallel to the bottom edge.
   const yAt = (x: number) => h.y - h.halfH + 0.05 + ((h.slant - 0.03) * (x + h.halfW)) / (2 * h.halfW);
@@ -134,7 +167,7 @@ function addHeadlight(parts: Parts, side: 1 | -1, zOf: FaceZ): void {
     [h.halfW - 0.03, yAt(h.halfW - 0.03) + 0.04],
     [-h.halfW + 0.03, yAt(-h.halfW + 0.03) + 0.04],
   ];
-  polygon(parts, 'red', strip.map(([x, y]): Pt => [side * (h.x + x), y]), zOf, 0.014);
+  facePolygon(parts, 'red', strip.map(([x, y]): Pt => [side * (h.x + x), y]), zOf, 2);
 }
 
 /**
@@ -153,33 +186,49 @@ export function addFace(parts: Parts, hw: (y: number) => number, ringYs: number[
   const inner = (y: number) => Math.min(hw(y), innerRaw(y));
   const pillar = (y: number) => Math.min(hw(y), pillarRaw(y));
   // Right side, then mirrored (bounds swapped so that the patches keep facing forward).
-  const band = (material: Parameters<Parts['add']>[0], a: (y: number) => number, b: (y: number) => number, cols: number) => {
-    parts.add(material, facePatch(upper, a, b, cols, zOf));
-    parts.add(material, facePatch(upper, (y) => -b(y), (y) => -a(y), cols, zOf));
+  const band = (material: MaterialName, a: (y: number) => number, b: (y: number) => number, cols: number) => {
+    const mesh = material === 'glass' ? decal('glass') : material;
+    parts.add(material, facePatch(upper, a, b, cols, zOf), mesh);
+    parts.add(material, facePatch(upper, (y) => -b(y), (y) => -a(y), cols, zOf), mesh);
   };
   band('nexWhite', inner, pillar, 4);
   band('glass', pillar, hw, 10);
   const mid = (y: number) => -inner(y);
   parts.add('nexWhite', facePatch(upper.filter((y) => y <= f.screenFoot), mid, inner, 20, zOf));
   parts.add('nexDark', facePatch(upper.filter((y) => y >= f.screenFoot), mid, inner, 40, zOf));
-  // Windscreen: two panes on a black frame, three wipers parked at the foot.
+  // Windscreen: two panes in a black frame, three wipers parked at the foot.
   const glass = (y: number) => inner(y) - 0.05;
-  const screen = rows(f.screenFoot + 0.04, f.screenTop, 0.03);
-  parts.add('black', facePatch(rows(f.screenFoot, f.screenTop + 0.03, 0.03), (y) => -inner(y), inner, 30, zOf, 0.006));
-  parts.add('glass', facePatch(screen, (y) => -glass(y), glass, 30, zOf, 0.012));
-  parts.add('black', facePatch(screen, at(-0.012), at(0.012), 1, zOf, 0.018));
+  const [foot, top] = [f.screenFoot + 0.04, f.screenTop];
+  const screen = rows(foot, top, 0.03);
+  onFace(parts, 'black', rows(f.screenFoot, foot, 0.04), (y) => -inner(y), inner, 30, zOf, 1);
+  onFace(parts, 'black', rows(top, top + 0.03, 0.03), (y) => -inner(y), inner, 30, zOf, 1);
+  onFace(parts, 'black', screen, (y) => -inner(y), (y) => -glass(y), 1, zOf, 1);
+  onFace(parts, 'black', screen, glass, inner, 1, zOf, 1);
+  onFace(parts, 'glass', screen, (y) => -glass(y), glass, 30, zOf, 1);
+  onFace(parts, 'black', screen, at(-0.012), at(0.012), 1, zOf, 2);
   for (const [a, b] of [
     [-0.64, -0.26],
     [-0.19, 0.19],
     [0.26, 0.64],
   ] as const) {
-    parts.add('black', facePatch(rows(f.screenFoot + 0.06, f.screenFoot + 0.085, 0.03), at(a), at(b), 6, zOf, 0.03));
+    onFace(parts, 'black', rows(f.screenFoot + 0.06, f.screenFoot + 0.085, 0.03), at(a), at(b), 6, zOf, 2);
   }
 
   // Centre panel (gangway door): dark seam round it and down its middle.
   const p = f.panelHalf;
-  parts.add('black', facePatch(rows(f.panelBottom - 0.03, f.screenFoot, 0.1), at(-p - 0.015), at(p + 0.015), 10, zOf, 0.008));
-  parts.add('stainless', facePatch(rows(f.panelBottom, f.screenFoot - 0.03, 0.1), at(-p + 0.005), at(p - 0.005), 12, zOf, 0.02));
-  parts.add('black', facePatch(rows(f.panelBottom, f.screenFoot - 0.03, 0.2), at(-0.006), at(0.006), 1, zOf, 0.026));
+  const [pb, pt] = [f.panelBottom, f.screenFoot - 0.03];
+  const sides = rows(pb, pt, 0.1);
+  onFace(parts, 'black', rows(pb - 0.03, pb, 0.03), at(-p - 0.015), at(p + 0.015), 10, zOf, 1);
+  onFace(parts, 'black', rows(pt, f.screenFoot, 0.03), at(-p - 0.015), at(p + 0.015), 10, zOf, 1);
+  onFace(parts, 'black', sides, at(-p - 0.015), at(-p + 0.005), 1, zOf, 1);
+  onFace(parts, 'black', sides, at(p - 0.005), at(p + 0.015), 1, zOf, 1);
+  onFace(parts, 'stainless', sides, at(-p + 0.005), at(p - 0.005), 12, zOf, 1);
+  // The seam stops where the lettering (lettering.ts) runs across it.
+  for (const [a, b] of [
+    [pb, FRONT_TEXT.bottom - 0.02],
+    [FRONT_TEXT.top + 0.02, pt],
+  ] as const) {
+    onFace(parts, 'black', rows(a, b, 0.2), at(-0.006), at(0.006), 1, zOf, 2);
+  }
   for (const side of [1, -1] as const) addHeadlight(parts, side, zOf);
 }
