@@ -331,7 +331,17 @@ Calls und 65–78 k Dreiecke je Bild.
   Fahrtrichtung (`line`, `forward`; Datenformat Version 5). Haltetafel steht hinter den Türen.
   Rückseiten der Seitenbahnsteige (Parallellinie fährt durch) bekommen später einen Zaun.
 
+- **Richtungsbetrieb (16.12.2026, Wunsch des Nutzers, wie in Kanda):** alle drei Bahnhöfe haben jetzt
+  zwei Inselbahnsteige, je einer pro Richtung: Gleis 1 Parallellinie / Gleis 2 unser Gleis (Bahnsteig
+  links), Gleis 3 Außenring / Gleis 4 Parallellinie Gegenrichtung. Der Außenring bleibt durchgehend
+  4 m neben uns, die Parallellinie schwenkt an jedem Bahnhof aus (`parallelKeys`, `pairedIslands` in
+  `tools/line/definition.ts`). An den Kanten der Parallellinie nur Leitstreifen, Bahnsteigtüren
+  kommen mit ihrem Zug (Türlagen nötig).
+
 ## Als Nächstes
+
+- **Blaue Züge der Parallellinie:** Vorbild klären (Nutzer meint die blauen Züge wie in Kanda, also
+  Keihin-Tōhoku, E233-1000) – als realer Zug nach denselben Regeln wie der E235 (Maße aus Quellen).
 
 - **Erfundene Strecke ausbauen:** Bahnhofs-Baukasten Teil 2 (Bahnsteigdächer mit Säulen,
   Bahnhofsschilder 駅名標 mit den erfundenen Namen, Treppen; Zaun an Bahnsteigrückseiten; Türen von Zug

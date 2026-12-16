@@ -5,10 +5,11 @@
  *
  * Track order left → right in our direction of travel (Japan runs on the
  * left): parallel line (our direction) | ours | outer loop | parallel line
- * (other direction), 4 m apart. At stations the tracks swing out around the
- * platforms on sine ramps (tools/line/build.ts).
+ * (other direction), 4 m apart. At every station the parallel line swings
+ * out on sine ramps (tools/line/build.ts) around two island platforms, one
+ * per direction (pairedIslands).
  */
-import { ISLAND_WIDTH_M, PASSING_CLEARANCE_M, SIDE_WIDTH_M, TRACK_SPACING_M } from './standards.ts';
+import { ISLAND_WIDTH_M, PLATFORM_LENGTH_M, TRACK_SPACING_M } from './standards.ts';
 import { PLATFORM_EDGE_OFFSET_M as E } from '../../src/world/trackConstants.ts';
 
 export type AlignmentPiece =
@@ -62,15 +63,43 @@ export interface LineDefinition {
 const D = TRACK_SPACING_M;
 /** Island between two tracks: their distance. */
 const ISLAND = ISLAND_WIDTH_M + 2 * E;
-/** A side platform with a passing track behind it: distance of that track from the platform's own. */
-const SIDE_AND_PASS = E + SIDE_WIDTH_M + PASSING_CLEARANCE_M;
 
 // Station sections (platform start s); every platform is PLATFORM_LENGTH_M long.
 const S1 = 300;
 const S2 = 1350;
 const S3 = 2600;
-// S3: island between ours and the outer loop.
-const S3_OUTER = -(ISLAND_WIDTH_M + 2 * E);
+/** The parallel line swings out over this length before and after a station. */
+const RAMP = 150;
+/** The ramp ends this far before the platform starts and begins this far after it ends. */
+const RAMP_GAP = 20;
+
+/**
+ * Keys of a parallel-line track: `base` between stations, `station` along
+ * every platform (with its ramps).
+ */
+function parallelKeys(base: number, station: number): TrackKey[] {
+  const keys: TrackKey[] = [];
+  for (const s0 of [S1, S2, S3]) {
+    const a = s0 - RAMP_GAP;
+    const b = s0 + PLATFORM_LENGTH_M + RAMP_GAP;
+    if (a - RAMP > 0) keys.push({ s: a - RAMP, offset: base });
+    keys.push({ s: Math.max(0, a), offset: station }, { s: b, offset: station }, { s: b + RAMP, offset: base });
+  }
+  return keys;
+}
+
+/**
+ * Direction-paired station (like the real Yamanote and Keihin-Tōhoku lines
+ * between Tamachi and Tabata): an island for each direction, our track and
+ * the parallel line in our direction share one, the outer loop and the
+ * parallel line in the other direction the other. Tracks 1–4 left → right.
+ */
+function pairedIslands(): PlatformDefinition[] {
+  return [
+    { tracks: '1;2', left: ISLAND - E, right: E },
+    { tracks: '3;4', left: -D - E, right: -D - ISLAND + E },
+  ];
+}
 
 export const LINE: LineDefinition = {
   id: 'yamanote-invented-1',
@@ -84,90 +113,13 @@ export const LINE: LineDefinition = {
     { kind: 'straight', length: 880 },
   ],
   tracks: [
-    {
-      name: '外回り (outer loop)',
-      line: 'yamanote',
-      forward: false,
-      keys: [
-        { s: 0, offset: -D },
-        { s: 2430, offset: -D },
-        { s: 2580, offset: S3_OUTER },
-        { s: 2850, offset: S3_OUTER },
-        { s: 3000, offset: -D },
-      ],
-    },
-    {
-      name: '並行線 (parallel line, our direction)',
-      line: 'parallel',
-      forward: true,
-      keys: [
-        { s: 0, offset: ISLAND },
-        { s: 550, offset: ISLAND },
-        { s: 700, offset: D },
-        { s: 1180, offset: D },
-        { s: 1330, offset: SIDE_AND_PASS },
-        { s: 1600, offset: SIDE_AND_PASS },
-        { s: 1750, offset: D },
-      ],
-    },
-    {
-      name: '並行線 (parallel line, other direction)',
-      line: 'parallel',
-      forward: false,
-      keys: [
-        { s: 0, offset: -D - ISLAND },
-        { s: 550, offset: -D - ISLAND },
-        { s: 700, offset: -2 * D },
-        { s: 1180, offset: -2 * D },
-        { s: 1330, offset: -D - SIDE_AND_PASS },
-        { s: 1600, offset: -D - SIDE_AND_PASS },
-        { s: 1750, offset: -2 * D },
-        { s: 2430, offset: -2 * D },
-        { s: 2580, offset: S3_OUTER - D },
-        { s: 2850, offset: S3_OUTER - D },
-        { s: 3000, offset: -2 * D },
-      ],
-    },
+    { name: '外回り (outer loop)', line: 'yamanote', forward: false, keys: [{ s: 0, offset: -D }] },
+    { name: '並行線 (parallel line, our direction)', line: 'parallel', forward: true, keys: parallelKeys(D, ISLAND) },
+    { name: '並行線 (parallel line, other direction)', line: 'parallel', forward: false, keys: parallelKeys(-2 * D, -D - ISLAND) },
   ],
   stations: [
-    {
-      // Interchange with the parallel line: two island platforms.
-      id: 'JY01',
-      nameJa: '千代橋',
-      nameKana: 'ちよばし',
-      nameEn: 'Chiyobashi',
-      s0: S1,
-      track: '2',
-      platforms: [
-        { tracks: '1;2', left: ISLAND - E, right: E },
-        { tracks: '3;4', left: -D - E, right: -D - ISLAND + E },
-      ],
-      ours: 0,
-    },
-    {
-      // Two side platforms; the parallel line passes behind them.
-      id: 'JY02',
-      nameJa: '花見坂',
-      nameKana: 'はなみざか',
-      nameEn: 'Hanamizaka',
-      s0: S2,
-      track: '1',
-      platforms: [
-        { tracks: '1', left: E + SIDE_WIDTH_M, right: E },
-        { tracks: '2', left: -D - E, right: -D - E - SIDE_WIDTH_M },
-      ],
-      ours: 0,
-    },
-    {
-      // One island platform between the two loops (platform on our right).
-      id: 'JY03',
-      nameJa: '青葉町',
-      nameKana: 'あおばちょう',
-      nameEn: 'Aobacho',
-      s0: S3,
-      track: '1',
-      platforms: [{ tracks: '1;2', left: -E, right: S3_OUTER + E }],
-      ours: 0,
-    },
+    { id: 'JY01', nameJa: '千代橋', nameKana: 'ちよばし', nameEn: 'Chiyobashi', s0: S1, track: '2', platforms: pairedIslands(), ours: 0 },
+    { id: 'JY02', nameJa: '花見坂', nameKana: 'はなみざか', nameEn: 'Hanamizaka', s0: S2, track: '2', platforms: pairedIslands(), ours: 0 },
+    { id: 'JY03', nameJa: '青葉町', nameKana: 'あおばちょう', nameEn: 'Aobacho', s0: S3, track: '2', platforms: pairedIslands(), ours: 0 },
   ],
 };
