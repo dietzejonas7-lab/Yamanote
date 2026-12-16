@@ -10,27 +10,29 @@ import {
   E259_BAND_FROM_FAR_END_M,
   E259_BODY_LENGTH_CAB_M,
   E259_BODY_LENGTH_MIDDLE_M,
-  E259_BOGIE_CENTRES_M,
   E259_CAB_CAR_LENGTH_M,
   E259_CREW_DOOR_FROM_TIP_M,
   E259_DOOR_FROM_END_M,
   E259_DOOR_WIDTH_M,
   E259_END_GAP_M,
   E259_FRONT_DOOR_FROM_TIP_M,
+  E259_GREEN_SEAT_PITCH_M,
   E259_MIDDLE_CAR_LENGTH_M,
+  E259_SEAT_PITCH_M,
 } from '../../../src/sim/e259.ts';
-import { addBogie } from '../bogie.ts';
 import { cap, loft } from '../loft.ts';
 import { addPantograph } from '../pantograph.ts';
 import { Parts } from '../parts.ts';
 import type { Pt } from '../profile.ts';
-import { MOTOR_CAR_BOXES, MOTOR_CAR_TANK, TRAILER_BOXES, TRAILER_TANK, addCoupler, addUnderfloor } from '../underfloor.ts';
+import { addCoupler } from '../underfloor.ts';
 import { smoothstep } from './face.ts';
-import { addNose } from './nose.ts';
 import { addDoorSigns, addFieldText, addSideMarks } from './lettering.ts';
+import { addNose } from './nose.ts';
 import { addCabRoof } from './roof.ts';
-import { type BandRing, type BodyRing, e259Ring, loftBands } from './section.ts';
+import { addSaloon } from './interior.ts';
+import { type BandRing, type BodyRing, e259Ring, loftBands, uprightBottom } from './section.ts';
 import { addDoor, addEndField, addWindowBand } from './sides.ts';
+import { addE259RunningGear } from './underfloor.ts';
 
 /** Pantographs this far from the car end (photos of モハE259-1 and -501). PLACEHOLDER(e259-pantograph). */
 const PANTOGRAPH_FROM_END_M = 3.0;
@@ -76,13 +78,11 @@ function addEnd(parts: Parts, ring: BandRing, z: number, facing: 1 | -1, zPlane:
   addCoupler(parts, z, zPlane);
 }
 
-function runningGear(parts: Parts, zc: number, motor: boolean): void {
-  for (const dz of [-1, 1]) addBogie(parts, zc + (dz * E259_BOGIE_CENTRES_M) / 2, motor);
-  addUnderfloor(parts, motor ? MOTOR_CAR_BOXES : TRAILER_BOXES, motor ? MOTOR_CAR_TANK : TRAILER_TANK, zc);
-}
+/** Shared running gear and underframe in the E259's own greys. */
+const E259_PARTS = { bogie: 'nexBogie', underfloor: 'nexUnder' } as const;
 
 function finish(parts: Parts, name: string): Group {
-  return parts.buildMerged(name, ['glass']);
+  return parts.buildMerged(name, ['glass', 'nexWindow']);
 }
 
 /**
@@ -92,23 +92,27 @@ function finish(parts: Parts, name: string): Group {
  * `number` the car number on its sides (e.g. モハE258-1).
  */
 export function buildE259MiddleCar(doorEnd: 1 | -1, pantographs: 0 | 1 | 2, name: string, number: string): Group {
-  const parts = new Parts();
+  const parts = new Parts(E259_PARTS);
   const ring = e259Ring();
   const s = ring.section;
   const e = E259_BODY_LENGTH_MIDDLE_M / 2;
-  loftBands(parts, ring, bodyRings(ring, -e, e, [-1, 1]));
-  for (const f of [-1, 1] as const) addEnd(parts, ring, f * e, f, (f * E259_MIDDLE_CAR_LENGTH_M) / 2);
   const d = doorEnd;
-  addDoor(parts, s, d * (e - E259_DOOR_FROM_END_M));
   const bandA = d * (e - E259_BAND_FROM_DOOR_END_M);
   const bandB = -d * (e - E259_BAND_FROM_FAR_END_M);
-  addWindowBand(parts, s, Math.min(bandA, bandB), Math.max(bandA, bandB), 3.4, d);
+  const [b0, b1] = [Math.min(bandA, bandB), Math.max(bandA, bandB)];
+  loftBands(parts, ring, bodyRings(ring, -e, e, [-1, 1]), {}, { z0: b0, z1: b1 });
+  for (const f of [-1, 1] as const) addEnd(parts, ring, f * e, f, (f * E259_MIDDLE_CAR_LENGTH_M) / 2);
+  addDoor(parts, s, d * (e - E259_DOOR_FROM_END_M));
+  const panes = addWindowBand(parts, s, b0, b1, uprightBottom(ring), 3.4, d);
+  // 56 seats (ja; car 5 has 54 with the wheelchair place, drawn like the others), facing car 6.
+  addSaloon(parts, b0, b1, panes, { pitch: E259_SEAT_PITCH_M, rows: 14, green: false, facing: 1 });
   const far = -d * (e - END_PAINT_M);
   addEndField(parts, s, Math.min(far, bandB), Math.max(far, bandB));
   addFieldText(parts, s, Math.min(far, bandB), Math.max(far, bandB), false);
   addDoorSigns(parts, s, d * (e - E259_DOOR_FROM_END_M - E259_DOOR_WIDTH_M / 2), -d as 1 | -1, false);
   addSideMarks(parts, s, bandB, d, number);
-  runningGear(parts, 0, true);
+  // モハE259 carries the inverter, モハE258 the static inverter and compressor (ja).
+  addE259RunningGear(parts, 0, pantographs > 0 ? 'vvvf' : 'siv');
   const zp = e - PANTOGRAPH_FROM_END_M;
   if (pantographs >= 1) addPantograph(parts, s, -d * zp, -d as 1 | -1);
   if (pantographs === 2) addPantograph(parts, s, d * zp, d);
@@ -117,7 +121,7 @@ export function buildE259MiddleCar(doorEnd: 1 | -1, pantographs: 0 | 1 | 2, name
 
 /** Cab car, cab at +z: クハE258 (ordinary) or クロE259 (Green car); `number` as on the middle cars. */
 export function buildE259CabCar(green: boolean, name: string, number: string): Group {
-  const parts = new Parts();
+  const parts = new Parts(E259_PARTS);
   const ring = e259Ring();
   const s = ring.section;
   const zRearPlane = -E259_CAB_CAR_LENGTH_M / 2;
@@ -129,13 +133,16 @@ export function buildE259CabCar(green: boolean, name: string, number: string): G
   const bandRear = zRear + (green ? 4.2 : 3.0);
   const zCanopy = addNose(parts, ring, zTip, E259_CAB_CAR_LENGTH_M / 2, E259_SET);
   // Carmine roof all along; over the doors the shoulder is light grey up to the canopy.
-  loftBands(parts, ring, bodyRings(ring, zRear, bandFront, [-1]));
+  loftBands(parts, ring, bodyRings(ring, zRear, bandFront, [-1]), {}, { z0: bandRear, z1: bandFront });
   loftBands(parts, ring, bodyRings(ring, bandFront, zCanopy, []), { fillet: 'nexGrey' });
   addEnd(parts, ring, zRear, -1, zRearPlane);
 
   addDoor(parts, s, zDoor);
   addDoor(parts, s, zTip - E259_CREW_DOOR_FROM_TIP_M, 0.6, 3.0, true);
-  addWindowBand(parts, s, bandRear, bandFront, green ? 3.0 : 3.4, 1);
+  const panes = addWindowBand(parts, s, bandRear, bandFront, uprightBottom(ring), green ? 3.0 : 3.4, 1);
+  // Green car 28 seats at 1,160 mm, car 1 40 seats (ja); car 1 stands turned, so its seats face −z.
+  const saloon = green ? { pitch: E259_GREEN_SEAT_PITCH_M, rows: 7 } : { pitch: E259_SEAT_PITCH_M, rows: 10 };
+  addSaloon(parts, bandRear, bandFront, panes, { ...saloon, green, facing: green ? 1 : -1 });
   let fieldEnd = bandRear;
   if (!green) {
     const zRearDoor = zRear + E259_DOOR_FROM_END_M + 0.9;
@@ -148,6 +155,7 @@ export function buildE259CabCar(green: boolean, name: string, number: string): G
   addDoorSigns(parts, s, zDoor - E259_DOOR_WIDTH_M / 2, -1, green);
   addSideMarks(parts, s, bandRear, 1, number);
   addCabRoof(parts, s, zTip);
-  runningGear(parts, (zRear + zTip) / 2, false);
+  // Compressors on the even-numbered cars, so on the Green car (6) but not on car 1 (ja).
+  addE259RunningGear(parts, (zRear + zTip) / 2, green ? 'cabCompressor' : 'cab');
   return finish(parts, name);
 }
