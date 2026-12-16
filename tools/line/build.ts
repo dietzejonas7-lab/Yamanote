@@ -2,12 +2,14 @@
  * Line definition → RouteData (the game's track, stations, platforms and
  * side tracks), with checks that the result stays within the design values.
  */
-import type { AlignmentElement, PlatformData, RouteData, SideTrack, StationData } from '../../src/world/routeData.ts';
+import type { AlignmentElement, PlatformData, RouteData, StationData } from '../../src/world/routeData.ts';
 import { stopPositionS } from '../../src/world/stopPositions.ts';
 import { PLATFORM_EDGE_OFFSET_M } from '../../src/world/trackConstants.ts';
 import { chainLength, resolve, sampleChain, type Element } from '../lib/alignGeom.ts';
-import type { LineDefinition, TrackKey } from './definition.ts';
-import { MIN_RADIUS_M, PASSING_CLEARANCE_M, PLATFORM_LENGTH_M, TRACK_SPACING_M } from './standards.ts';
+import type { LineDefinition } from './definition.ts';
+import { buildSideTracks } from './sideTracksBuild.ts';
+import { trackOffsetsAt } from '../../src/world/sideTracks.ts';
+import { MIN_RADIUS_M, PASSING_CLEARANCE_M, PLATFORM_LENGTH_M } from './standards.ts';
 
 const STEP_M = 1;
 const round3 = (v: number) => Math.round(v * 1000) / 1000;
@@ -24,23 +26,6 @@ function elements(def: LineDefinition): Element[] {
     }
   }
   return out;
-}
-
-/**
- * Offset at s from the keys: held before the first and after the last. In
- * between a sine ramp (curvature ∝ sin, zero at both ends), so the swing
- * starts and ends without a jump in curvature, like a track with transitions.
- */
-export function offsetFromKeys(keys: readonly TrackKey[], s: number): number {
-  if (s <= keys[0]!.s) return keys[0]!.offset;
-  for (let i = 1; i < keys.length; i++) {
-    const a = keys[i - 1]!;
-    const b = keys[i]!;
-    if (s > b.s) continue;
-    const t = (s - a.s) / (b.s - a.s);
-    return a.offset + (b.offset - a.offset) * (t - Math.sin(2 * Math.PI * t) / (2 * Math.PI));
-  }
-  return keys[keys.length - 1]!.offset;
 }
 
 export function buildLine(def: LineDefinition): { route: RouteData; report: string[] } {
@@ -64,33 +49,7 @@ export function buildLine(def: LineDefinition): { route: RouteData; report: stri
   };
   report.push(`track: ${length.toFixed(1)} m, ${alignment.filter((e) => e.kind === 'arc').length} curves`);
 
-  // Side tracks, one offset per metre over the whole line.
-  const n = Math.floor(length) + 1;
-  const sideTracks: SideTrack[] = def.tracks.map((t) => ({
-    name: t.name,
-    line: t.line,
-    forward: t.forward,
-    s0: 0,
-    offsets: Array.from({ length: n }, (_, s) => round3(offsetFromKeys(t.keys, s))),
-  }));
-  for (const t of sideTracks) {
-    for (let s = 5; s < n - 5; s++) {
-      const k = (t.offsets[s + 5]! - 2 * t.offsets[s]! + t.offsets[s - 5]!) / 25;
-      if (Math.abs(k) > 1 / MIN_RADIUS_M + EPS) {
-        errors.push(`${t.name}: swings out tighter than R ${MIN_RADIUS_M} at s=${s}`);
-        break;
-      }
-    }
-  }
-  for (let s = 0; s < n; s++) {
-    const all = [0, ...sideTracks.map((t) => t.offsets[s]!)].sort((a, b) => a - b);
-    for (let i = 1; i < all.length; i++)
-      if (all[i]! - all[i - 1]! < TRACK_SPACING_M - 1e-3) {
-        errors.push(`tracks closer than ${TRACK_SPACING_M} m at s=${s}`);
-        s = n;
-        break;
-      }
-  }
+  const sideTracks = buildSideTracks(def, length, errors);
 
   // Stations and platforms.
   const E = PLATFORM_EDGE_OFFSET_M;
@@ -112,7 +71,7 @@ export function buildLine(def: LineDefinition): { route: RouteData; report: stri
           errors.push(`${p.id}: not on a straight at s=${s}`);
           break;
         }
-        for (const o of [0, ...sideTracks.map((t) => t.offsets[s]!)]) {
+        for (const o of trackOffsetsAt(sideTracks, s)) {
           const atEdge = Math.abs(o - (p.left + E)) < 1e-3 || Math.abs(o - (p.right - E)) < 1e-3;
           const clear = o > p.left + PASSING_CLEARANCE_M - 1e-3 || o < p.right - PASSING_CLEARANCE_M + 1e-3;
           if (!atEdge && !clear) {

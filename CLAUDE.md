@@ -81,6 +81,9 @@ Markierung „(prüfen)“ = abgeleitet oder unsicher → mit Quellen/Fotos veri
   (gemeinsamer Bahnsteig, links) · Gleis 3 Außenring | Gleis 4 Parallellinie Gegenrichtung.
   Die Parallellinie soll später blaue Züge bekommen (Vorbild-Zug noch festzulegen).
 - JY01 千代橋 (Chiyobashi), JY02 花見坂 (Hanamizaka), JY03 青葉町 (Aobacho).
+- Weichen und Abstellgleise als kurze Nebengleise (`from`/`to`): Ende an einem anderen Gleis = Weiche,
+  sonst Prellbock. Doppelte Weichenverbindung hinter JY01, Abstellgleise der Parallellinie, Mittelgleis
+  zwischen den Ringen (JY02–JY03).
 - Fahrtziel in den LED-Anzeigen: „青葉町・若松方面“ (若松 = späterer, noch nicht gebauter Bahnhof).
 - Bahnsteigtüren (hüfthoch) an den Yamanote-Gleisen, wie heute bei JR üblich (gebaut, Maße PLACEHOLDER; öffnen noch nicht).
 

@@ -344,6 +344,15 @@ Calls und 65–78 k Dreiecke je Bild.
   `platformCanopy.ts`, `stationSign.ts`). Hinter 青葉町 nennt das Schild den geplanten Bahnhof
   JY04 若松 (`beyond` in der Streckenbeschreibung und in `line.json`, optional).
 
+- **Weichen und Abstellgleise (16.12.2026, Wunsch des Nutzers):** Nebengleise dürfen jetzt nur ein Stück
+  lang sein (`from`/`to` in der Streckenbeschreibung). Wo ein Ende auf ein anderes Gleis trifft, ist es eine
+  Weiche, sonst ein Prellbock (`src/world/trackEnds.ts`). Neu: doppelte Weichenverbindung zwischen Innen- und
+  Außenring hinter 千代橋 (s 600–800), zwei Abstellgleise der Parallellinie mit Prellböcken zwischen
+  千代橋 und 花見坂 (s 760–1110), ein Mittelgleis (中線) zwischen den Ringen zwischen 花見坂 und 青葉町
+  (s 1760–2280; Außenring und Parallellinie rücken dafür 4 m nach rechts). Der Generator prüft:
+  Weichenradius ≥ 250 m, Weichen tangential, Gleisabstand ≥ 4 m außerhalb der Weichen
+  (`tools/line/sideTracksBuild.ts`). Weichenantriebe und Prellböcke: `src/world/trackFurniture.ts`.
+
 ## Als Nächstes
 
 - **Blaue Züge der Parallellinie:** Vorbild klären (Nutzer meint die blauen Züge wie in Kanda, also

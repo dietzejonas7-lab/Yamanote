@@ -26,12 +26,14 @@ describe('side tracks', () => {
     expect(p.dx * q.dx + p.dz * q.dz).toBeGreaterThan(0.999);
   });
 
-  it('has four tracks at the first station, ours second from the left, at least 4 m apart everywhere', () => {
+  it('has four tracks at the first station, ours second from the left, the through tracks at least 4 m apart', () => {
     const offsets = trackOffsetsAt(route.sideTracks, FIRST_STOP_S).sort((a, b) => b - a);
     expect(offsets).toHaveLength(4);
     expect(offsets.indexOf(0)).toBe(1);
+    // Partial tracks (switches, sidings) come closer in their switches; the generator checks them.
+    const full = route.sideTracks.filter((t) => t.s0 === 0 && t.offsets.length > route.length);
     for (let s = 0; s <= route.length; s += 10) {
-      const o = trackOffsetsAt(route.sideTracks, s).sort((a, b) => b - a);
+      const o = trackOffsetsAt(full, s).sort((a, b) => b - a);
       expect(o.slice(1).every((v, i) => o[i]! - v >= 4 - 1e-3)).toBe(true);
     }
   });
