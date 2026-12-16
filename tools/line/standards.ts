@@ -10,6 +10,11 @@ import { TRAIN_LENGTH_M } from '../../src/sim/e235.ts';
 export const TRACK_SPACING_M = 4.0;
 /** Smallest radius of any track (also relative to ours when a side track swings out). */
 export const MIN_RADIUS_M = 400;
+/**
+ * Smallest swing radius of switches and sidings (crossovers, branches), relative
+ * to ours; about a No. 12 turnout (12番分岐器) of a Japanese main line (prüfen).
+ */
+export const TURNOUT_MIN_RADIUS_M = 250;
 /** Island platform (島式) and side platform (相対式) widths. */
 export const ISLAND_WIDTH_M = 9;
 export const SIDE_WIDTH_M = 5;

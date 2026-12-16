@@ -6,8 +6,10 @@
  * Track order left → right in our direction of travel (Japan runs on the
  * left): parallel line (our direction) | ours | outer loop | parallel line
  * (other direction), 4 m apart. At every station the parallel line swings
- * out on sine ramps (tools/line/build.ts) around two island platforms, one
- * per direction (pairedIslands).
+ * out on sine ramps (tools/line/sideTracksBuild.ts) around two island
+ * platforms, one per direction (pairedIslands). Partial tracks add switches
+ * and sidings: a double crossover, storage sidings with buffer stops and a
+ * centre siding between the loops.
  */
 import { ISLAND_WIDTH_M, PLATFORM_LENGTH_M, TRACK_SPACING_M } from './standards.ts';
 import { PLATFORM_EDGE_OFFSET_M as E } from '../../src/world/trackConstants.ts';
@@ -28,6 +30,9 @@ export interface TrackDefinition {
   name: string;
   line: 'yamanote' | 'parallel';
   forward: boolean;
+  /** A partial track (switch, siding) runs only from `from` to `to` (our s); default: the whole line. */
+  from?: number;
+  to?: number;
   keys: TrackKey[];
 }
 
@@ -91,6 +96,13 @@ function parallelKeys(base: number, station: number): TrackKey[] {
   return keys;
 }
 
+/** Parallel line, other direction: one track further right beside the centre siding (JY02–JY03). */
+function shiftedOther(): TrackKey[] {
+  const keys = parallelKeys(-2 * D, -D - ISLAND).filter((k) => k.s < 1700 || k.s > 2500);
+  keys.push({ s: 1750, offset: -3 * D }, { s: 2280, offset: -3 * D });
+  return keys.sort((a, b) => a.s - b.s);
+}
+
 /**
  * Direction-paired station (like the real Yamanote and Keihin-Tōhoku lines
  * between Tamachi and Tabata): an island for each direction, our track and
@@ -116,9 +128,18 @@ export const LINE: LineDefinition = {
     { kind: 'straight', length: 880 },
   ],
   tracks: [
-    { name: '外回り (outer loop)', line: 'yamanote', forward: false, keys: [{ s: 0, offset: -D }] },
+    // Outer loop: 4 m beside us, 8 m between JY02 and JY03 to make room for the centre siding.
+    { name: '外回り (outer loop)', line: 'yamanote', forward: false, keys: [{ s: 0, offset: -D }, { s: 1600, offset: -D }, { s: 1750, offset: -2 * D }, { s: 2280, offset: -2 * D }, { s: 2430, offset: -D }] },
     { name: '並行線 (parallel line, our direction)', line: 'parallel', forward: true, keys: parallelKeys(D, ISLAND) },
-    { name: '並行線 (parallel line, other direction)', line: 'parallel', forward: false, keys: parallelKeys(-2 * D, -D - ISLAND) },
+    { name: '並行線 (parallel line, other direction)', line: 'parallel', forward: false, keys: shiftedOther() },
+    // Double crossover between the loops after JY01.
+    { name: '渡り線 1 (crossover)', line: 'yamanote', forward: true, from: 600, to: 680, keys: [{ s: 600, offset: 0 }, { s: 680, offset: -D }] },
+    { name: '渡り線 2 (crossover)', line: 'yamanote', forward: false, from: 720, to: 800, keys: [{ s: 720, offset: -D }, { s: 800, offset: 0 }] },
+    // Storage sidings of the parallel line between JY01 and JY02, ending in buffer stops.
+    { name: '留置線 1 (storage siding)', line: 'parallel', forward: true, from: 760, to: 1110, keys: [{ s: 760, offset: D }, { s: 840, offset: 2 * D }] },
+    { name: '留置線 2 (storage siding)', line: 'parallel', forward: true, from: 870, to: 1100, keys: [{ s: 870, offset: 2 * D }, { s: 950, offset: 3 * D }] },
+    // Centre siding between the loops (JY02–JY03), joined to ours and to the outer loop.
+    { name: '中線 (centre siding)', line: 'yamanote', forward: true, from: 1760, to: 2280, keys: [{ s: 1760, offset: 0 }, { s: 1840, offset: -D }, { s: 2200, offset: -D }, { s: 2280, offset: -2 * D }] },
   ],
   stations: [
     { id: 'JY01', nameJa: '千代橋', nameKana: 'ちよばし', nameEn: 'Chiyobashi', s0: S1, track: '2', platforms: pairedIslands(), ours: 0 },

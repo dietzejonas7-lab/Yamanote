@@ -22,6 +22,7 @@ import { cabView, emptyCabView, emptyCarFrame, rearEnd } from './world/carBody.t
 import { createChunkManager } from './world/chunkManager.ts';
 import { createGround } from './world/ground.ts';
 import { createPlatforms } from './world/platforms.ts';
+import { createTrackFurniture } from './world/trackFurniture.ts';
 import { loadRoute } from './world/route.ts';
 import { stopPositionS } from './world/stopPositions.ts';
 import { createTrackPath } from './world/trackPath.ts';
@@ -75,6 +76,9 @@ async function main(): Promise<void> {
   const platforms = createPlatforms(route, path, stops);
   enableShadows(platforms);
   scene.add(platforms);
+  const furniture = createTrackFurniture(route, path);
+  enableShadows(furniture);
+  scene.add(furniture);
   const cab = createCab(scene, route.stations);
   const train = createTrainSet(scene);
   let outside = params.outside;

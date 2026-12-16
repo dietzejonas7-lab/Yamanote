@@ -1,12 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import { buildLine, offsetFromKeys } from './build.ts';
+import { buildLine } from './build.ts';
+import { offsetFromKeys } from './sideTracksBuild.ts';
 import { LINE } from './definition.ts';
 
 describe('line builder', () => {
   it('builds the line definition within the design values', () => {
     const { route } = buildLine(LINE);
     expect(route.stations.map((s) => s.nameEn)).toEqual(['Chiyobashi', 'Hanamizaka', 'Aobacho']);
-    expect(route.sideTracks).toHaveLength(3);
+    const full = route.sideTracks.filter((t) => t.s0 === 0 && t.offsets.length === Math.floor(route.length) + 1);
+    expect(full).toHaveLength(3);
+    expect(route.sideTracks.length).toBeGreaterThan(3);
+  });
+
+  it('refuses a partial track that runs beside another closer than the track spacing', () => {
+    const bad = { ...LINE, tracks: [...LINE.tracks, { name: 'x', line: 'yamanote' as const, forward: true, from: 2000, to: 2100, keys: [{ s: 2000, offset: 2 }] }] };
+    expect(() => buildLine(bad)).toThrow(/closer than/);
+  });
+
+  it('refuses a switch tighter than a turnout allows', () => {
+    const bad = { ...LINE, tracks: [...LINE.tracks, { name: 'x', line: 'yamanote' as const, forward: true, from: 2000, to: 2040, keys: [{ s: 2000, offset: 0 }, { s: 2040, offset: -4 }] }] };
+    expect(() => buildLine(bad)).toThrow(/tighter than R 250/);
   });
 
   it('swings a track out along a smooth ramp and holds it outside the keys', () => {
