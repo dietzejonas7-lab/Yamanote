@@ -26,6 +26,16 @@ export interface RouteData {
   platforms: PlatformData[];
   /** The other tracks on the viaduct beside ours. */
   sideTracks: SideTrack[];
+  /** Stations beyond the built line (not built yet), for the station signs. */
+  beyond?: { before?: StationName; after?: StationName };
+}
+
+export interface StationName {
+  /** Station number, e.g. JY01. */
+  id: string;
+  nameJa: string;
+  nameKana: string;
+  nameEn: string;
 }
 
 /**
@@ -51,12 +61,7 @@ export interface AlignmentElement {
   k1: number;
 }
 
-export interface StationData {
-  /** Station number, e.g. JY01. */
-  id: string;
-  nameJa: string;
-  nameKana: string;
-  nameEn: string;
+export interface StationData extends StationName {
   /** Track number our train uses at this station. */
   track: string;
   /** Front of the train when stopped. */

@@ -156,6 +156,7 @@ export function buildLine(def: LineDefinition): { route: RouteData; report: stri
     stations,
     platforms,
     sideTracks,
+    ...(def.beyond ? { beyond: def.beyond } : {}),
   };
   return { route, report };
 }

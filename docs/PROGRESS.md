@@ -338,14 +338,20 @@ Calls und 65–78 k Dreiecke je Bild.
   `tools/line/definition.ts`). An den Kanten der Parallellinie nur Leitstreifen, Bahnsteigtüren
   kommen mit ihrem Zug (Türlagen nötig).
 
+- **Bahnhofs-Baukasten, Teil 2 (16.12.2026):** Bahnsteigdächer (flaches Satteldach mit Blenden, eine
+  Stützenreihe in Bahnsteigmitte, schräge Querträger) und hängende Bahnhofsschilder 駅名標 mit
+  Nummer, Kana, Kanji, Romaji und Nachbarbahnhöfen auf beiden Seiten (`src/world/stationLayout.ts`,
+  `platformCanopy.ts`, `stationSign.ts`). Hinter 青葉町 nennt das Schild den geplanten Bahnhof
+  JY04 若松 (`beyond` in der Streckenbeschreibung und in `line.json`, optional).
+
 ## Als Nächstes
 
 - **Blaue Züge der Parallellinie:** Vorbild klären (Nutzer meint die blauen Züge wie in Kanda, also
   Keihin-Tōhoku, E233-1000) – als realer Zug nach denselben Regeln wie der E235 (Maße aus Quellen).
 
-- **Erfundene Strecke ausbauen:** Bahnhofs-Baukasten Teil 2 (Bahnsteigdächer mit Säulen,
-  Bahnhofsschilder 駅名標 mit den erfundenen Namen, Treppen; Zaun an Bahnsteigrückseiten; Türen von Zug
-  und Bahnsteig öffnen beim Halt), Viadukt mit Brüstungen,
+- **Erfundene Strecke ausbauen:** Bahnhofs-Baukasten Teil 3 (Treppen und Rolltreppen nach unten,
+  Bänke, Beleuchtung unter dem Dach, Bahnsteigenden mit Geländer, kleine Schilder mit Gleisnummer und
+  Richtung; Türen von Zug und Bahnsteig öffnen beim Halt), Viadukt mit Brüstungen,
   Oberleitung, Höhenprofil; später weitere Bahnhöfe bis zum Ring. Namen jederzeit in
   `tools/line/definition.ts` änderbar.
 
