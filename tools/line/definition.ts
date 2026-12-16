@@ -5,15 +5,17 @@
  *
  * Track order left → right in our direction of travel (Japan runs on the
  * left): parallel line (our direction) | ours | outer loop | parallel line
- * (other direction), 4 m apart. At every station the parallel line swings
- * out on sine ramps (tools/line/sideTracksBuild.ts) around two island
- * platforms, one per direction (pairedIslands). Partial tracks add switches
- * and sidings: a double crossover, storage sidings with buffer stops and a
- * centre siding between the loops.
+ * (other direction), 4 m apart, then a main-line pair for trains that pass
+ * the stations without stopping (e.g. the Narita Express), straight
+ * throughout. At every station the parallel line swings out on sine ramps
+ * (tools/line/sideTracksBuild.ts) around two island platforms, one per
+ * direction (pairedIslands). Partial tracks add switches and sidings: a
+ * double crossover, storage sidings with buffer stops, a centre siding
+ * between the loops and a storage siding beside the main line.
  */
 import { ISLAND_WIDTH_M, PLATFORM_LENGTH_M, TRACK_SPACING_M } from './standards.ts';
 import { PLATFORM_EDGE_OFFSET_M as E } from '../../src/world/trackConstants.ts';
-import type { LineName, StationName } from '../../src/world/routeData.ts';
+import type { LineName, StationName, TrackLine } from '../../src/world/routeData.ts';
 
 export type AlignmentPiece =
   | { kind: 'straight'; length: number }
@@ -28,7 +30,7 @@ export interface TrackKey {
 
 export interface TrackDefinition {
   name: string;
-  line: 'yamanote' | 'parallel';
+  line: TrackLine;
   forward: boolean;
   /** A partial track (switch, siding) runs only from `from` to `to` (our s); default: the whole line. */
   from?: number;
@@ -78,6 +80,11 @@ const ISLAND = ISLAND_WIDTH_M + 2 * E;
 const S1 = 300;
 const S2 = 1350;
 const S3 = 2600;
+/**
+ * Main-line pair (our direction, other direction): beyond the parallel line
+ * where it swings out at the stations, so it passes them straight.
+ */
+const MAIN = -5 * D;
 /** The parallel line swings out over this length before and after a station. */
 const RAMP = 150;
 /** The ramp ends this far before the platform starts and begins this far after it ends. */
@@ -140,6 +147,11 @@ export const LINE: LineDefinition = {
     // Storage sidings of the parallel line between JY01 and JY02, ending in buffer stops.
     { name: '留置線 1 (storage siding)', line: 'parallel', forward: true, from: 760, to: 1110, keys: [{ s: 760, offset: D }, { s: 840, offset: 2 * D }] },
     { name: '留置線 2 (storage siding)', line: 'parallel', forward: true, from: 870, to: 1100, keys: [{ s: 870, offset: 2 * D }, { s: 950, offset: 3 * D }] },
+    // PLACEHOLDER(main-line): main-line pair without platforms (name and use invented).
+    { name: '本線 (main line, our direction)', line: 'main', forward: true, keys: [{ s: 0, offset: MAIN }] },
+    { name: '本線 (main line, other direction)', line: 'main', forward: false, keys: [{ s: 0, offset: MAIN - D }] },
+    // Storage siding of the main line between JY01 and JY02 (in the gap left of it), buffer stop at the end.
+    { name: '留置線 3 (main-line storage siding)', line: 'main', forward: true, from: 740, to: 1120, keys: [{ s: 740, offset: MAIN }, { s: 820, offset: MAIN + D }] },
     // Centre siding between the loops (JY02–JY03), joined to ours and to the outer loop.
     { name: '中線 (centre siding)', line: 'yamanote', forward: true, from: 1760, to: 2280, keys: [{ s: 1760, offset: 0 }, { s: 1840, offset: -D }, { s: 2200, offset: -D }, { s: 2280, offset: -2 * D }] },
   ],

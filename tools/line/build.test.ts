@@ -8,7 +8,7 @@ describe('line builder', () => {
     const { route } = buildLine(LINE);
     expect(route.stations.map((s) => s.nameEn)).toEqual(['Chiyobashi', 'Hanamizaka', 'Aobacho']);
     const full = route.sideTracks.filter((t) => t.s0 === 0 && t.offsets.length === Math.floor(route.length) + 1);
-    expect(full).toHaveLength(3);
+    expect(full).toHaveLength(5);
     expect(route.sideTracks.length).toBeGreaterThan(3);
   });
 
