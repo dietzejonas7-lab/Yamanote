@@ -382,7 +382,19 @@ Calls und 65–78 k Dreiecke je Bild.
   weiß/schwarz/rot, Nase mit Übergangstür, Fenster, einflügelige Türen; Drehgestelle und Stromabnehmer vom
   E235), fünf Modelle `public/models/e259-*.glb` (zusammengefasst, je 2 Draw Calls). Die 6-Wagen-Garnitur
   steht auf 留置線 3 (`src/world/parkedTrains.ts`), Wagen 6 am Prellbock. Im Modell-Viewer: „N'EX“.
-  Nächster Schritt: Mod-Bilder des Nutzers → Nase, Seiten, Farben korrigieren.
+  Danach (Nutzer: „zu einfach“) nach Fotos von Wikimedia Commons neu gebaut: weißer Kasten mit rotem Dach,
+  schwarzes Fensterband, Mittelwagen mit einer Tür, Front mit Mittelsäule (Tür, Scheibe, Blende),
+  Schultern mit ovalen Scheinwerfern, Eckfenster, Stoßfänger, Kupplungsnische; weißes Dach über dem
+  Führerraum. Mod-Bilder des Nutzers können Einzelheiten noch verbessern.
+
+## Ideen für später (Nutzer, 16.12.2026 – nur gemerkt, noch nicht umsetzen)
+
+- **Zugauswahl im Hauptmenü:** Man wählt, welchen Zug man fährt (E235 Yamanote, N'EX, …).
+- **Eigene Strecke für den N'EX:** fährt eine Weile neben der Yamanote auf den Durchfahrgleisen und biegt
+  dann auf eine eigene Strecke mit eigenen Bahnhöfen ab.
+- **Großer zentraler Bahnhof**, an dem alle Linien halten.
+- **Immer Verkehr:** Während man einen Zug fährt, fahren die anderen (Yamanote, Parallellinie, N'EX …)
+  gesteuert durch die Gegend.
 
 ## Als Nächstes
 

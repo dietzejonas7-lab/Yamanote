@@ -31,20 +31,29 @@ export const E259_GREEN_SEAT_PITCH_M = 1.16;
 /** Pantograph PS33D, folded height 3,980 mm above rail (ja). */
 export const E259_PANTOGRAPH_LOWERED_M = 3.98;
 
-// PLACEHOLDER(e259-body): not in the sources; set after photos of the
-// E235 and typical JR East bodies, to be measured on the mod screenshots.
-export const E259_BODY_BOTTOM_M = 1.0;
+// PLACEHOLDER(e259-body): not in the sources; estimated from photos on
+// Wikimedia Commons (side views of クロE259-1, モハE258-1, モハE259-1,
+// モハE259-501; fronts of Ne003/Ne007/Ne018, docs/E259_DIMENSIONS.md).
+export const E259_BODY_BOTTOM_M = 0.95;
+/** Roof arc and its rounded shoulder; the carmine roof starts at the shoulder (≈ 3.17 m). */
 export const E259_ROOF_EDGE_M = 3.38;
-export const E259_ROOF_FILLET_M = 0.22;
-/** Lower edge of the black window band (window bottom a little above it). */
-export const E259_BAND_BOTTOM_M = 1.96;
-export const E259_WINDOW_BOTTOM_M = 2.0;
-export const E259_DOOR_TOP_M = 3.04;
-/** Door centre from the body end (vestibule at each car end). */
-export const E259_DOOR_FROM_END_M = 1.05;
-/** Nose: length of the tapering front, cab room behind it. */
-export const E259_NOSE_LENGTH_M = 2.3;
-export const E259_CAB_LENGTH_M = 1.6;
+export const E259_ROOF_FILLET_M = 0.3;
+/** Black window band (frame around the glass) and the glass in it. */
+export const E259_BAND_BOTTOM_M = 2.0;
+export const E259_BAND_TOP_M = 3.12;
+export const E259_WINDOW_BOTTOM_M = 2.2;
+export const E259_DOOR_TOP_M = 3.08;
+/** Passenger door centre from the body end; middle cars have one door per side, at one end. */
+export const E259_DOOR_FROM_END_M = 1.15;
+/** Middle car window band: from the door end and from the far end. */
+export const E259_BAND_FROM_DOOR_END_M = 3.9;
+export const E259_BAND_FROM_FAR_END_M = 1.6;
+/** Small window near the far end (toilet / vestibule side), centre from the end. */
+export const E259_END_WINDOW_FROM_END_M = 0.5;
+/** Cab car: length of the curved nose, crew door and passenger door behind it. */
+export const E259_NOSE_LENGTH_M = 2.4;
+export const E259_CREW_DOOR_FROM_TIP_M = 3.25;
+export const E259_FRONT_DOOR_FROM_TIP_M = 4.35;
 // PLACEHOLDER(e259-bogie): bogie centre distance (not in the sources).
 export const E259_BOGIE_CENTRES_M = 14.0;
 
