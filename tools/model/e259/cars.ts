@@ -17,7 +17,7 @@ import {
   E259_END_WINDOW_FROM_END_M,
   E259_FRONT_DOOR_FROM_TIP_M,
   E259_MIDDLE_CAR_LENGTH_M,
-  E259_NOSE_LENGTH_M,
+  E259_CANOPY_FROM_TIP_M,
 } from '../../../src/sim/e259.ts';
 import { addBogie } from '../bogie.ts';
 import { cap } from '../loft.ts';
@@ -89,9 +89,8 @@ export function buildE259CabCar(green: boolean, name: string): Group {
   const zRearPlane = -E259_CAB_CAR_LENGTH_M / 2;
   const zRear = zRearPlane + E259_END_GAP_M;
   const zTip = zRear + E259_BODY_LENGTH_CAB_M;
-  const zNose = zTip - E259_NOSE_LENGTH_M;
   const zDoor = zTip - E259_FRONT_DOOR_FROM_TIP_M;
-  // Carmine roof up to over the front door, white roof over the cab; the cut slants back.
+  // Carmine roof up to over the front door, dark navy from there to the canopy (2023 colours); the cut slants back.
   const yShoulder = ring.pts[ring.shoulderRight]![1];
   const zCut = zDoor - 0.6;
   const cut = ring.pts.map(([, y]) => zCut - RED_CUT_SLANT * Math.max(0, y - yShoulder));
@@ -99,17 +98,17 @@ export function buildE259CabCar(green: boolean, name: string): Group {
     { pts: ring.pts, z: zRear },
     { pts: ring.pts, z: cut },
   ]);
+  const zCanopy = zTip - E259_CANOPY_FROM_TIP_M;
   loftBands(parts, ring, [
     { pts: ring.pts, z: cut },
-    { pts: ring.pts, z: zNose },
-  ], 'nexWhite');
-  addNose(parts, ring, zNose, zTip, E259_CAB_CAR_LENGTH_M / 2);
+    { pts: ring.pts, z: zCanopy },
+  ], 'nexDark');
+  addNose(parts, ring, zTip, E259_CAB_CAR_LENGTH_M / 2);
   addEnd(parts, ring, zRear, -1, zRearPlane);
 
-  // Passenger door, crew door with its window, cab side window high up behind the nose.
+  // Passenger door and crew door with its window (the cab side window is in the dark canopy).
   addDoor(parts, s, zDoor);
   addDoor(parts, s, zTip - E259_CREW_DOOR_FROM_TIP_M, 0.6, 3.0);
-  addSmallWindow(parts, s, zNose - 0.35, 2.95, 0.55, 0.42);
   // PLACEHOLDER(e259-side): window band and the rear end (toilets / multi-purpose room, logo field).
   const bandFront = zDoor - (E259_BAND_FROM_DOOR_END_M - E259_DOOR_FROM_END_M);
   const bandRear = zRear + (green ? 4.2 : 3.0);

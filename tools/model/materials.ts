@@ -46,7 +46,8 @@ export type MaterialName =
   | 'strap'
   | 'pink'
   | 'nexWhite'
-  | 'nexRed';
+  | 'nexRed'
+  | 'nexDark';
 
 function standard(name: string, color: number, roughness: number, metalness = 0): MeshStandardMaterial {
   return new MeshStandardMaterial({ name, color, roughness, metalness });
@@ -123,5 +124,7 @@ export function createMaterials(): Record<MaterialName, MeshStandardMaterial> {
     // PLACEHOLDER(e259-colors): E259 paint, after the colour names (ja): white, carmine roof.
     nexWhite: standard('nexWhite', 0xeef0ef, 0.35),
     nexRed: standard('nexRed', 0xd0263f, 0.45),
+    // Dark navy of the cab canopy and the roof over the front door (2023 colours, photos).
+    nexDark: standard('nexDark', 0x29303c, 0.3),
   };
 }
