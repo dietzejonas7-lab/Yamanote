@@ -24,6 +24,27 @@ Werte in `src/sim/e259.ts`. Was nicht in den Quellen steht, ist dort als `PLACEH
 | Farben | Weiß (ポーラホワイト), Fensterbereich schwarz (コズミックブラック) von der Fensterunterkante bis zur Dachschulter, Dach rot (ホリゾンタルカーマイン); seit 2023 Übergangstür silbern, Schriftzug „SERIES E259“ | ja |
 | Klimaanlage | AU302A unter dem Wagenboden (Dach frei) | ja |
 
+## Fotos (nur angesehen und ausgemessen, nicht im Repo)
+
+Wikimedia Commons, Kategorie „JR East E259“, abgerufen am 16.12.2026:
+`KuroE259-1.jpg`, `MohaE258-1.jpg`, `MohaE259-1.jpg`, `MohaE259-501.jpg` (Seitenansichten),
+`JRE Series-E259R-Ne003.jpg`, `JR E259 成田エクスプレス Narita Express 本八幡駅 (20240524) - cropped.jpg`,
+`E259系 Ne003編成(新塗装)6両によるしおさい1号銚子行。千葉駅にて.jpg` (Front, neue Farbgebung),
+`JRE Series-E259-Ne007.jpg` (Front schräg), `成田エクスプレス連結部分.JPG` (Kupplung zweier Garnituren).
+
+Daraus abgeleitet (≈, `PLACEHOLDER`):
+- Kasten weiß, Dach rot ab der Dachschulter (≈ 3,17 m); kein schwarzes Band, schwarz ist nur der Rahmen
+  des Fensterbands (≈ 2,0–3,12 m), Glas 745 mm hoch darin.
+- Mittelwagen: **eine** Tür je Seite an einem Wagenende, am anderen Ende ein kleines Fenster; Fensterband
+  ≈ 3,9 m vom Türende bis ≈ 1,6 m vor dem anderen Ende. Stromabnehmer ≈ 3 m vom Wagenende
+  (モハE259-1: einer am Ende ohne Tür; モハE259-501: an beiden Enden).
+- Steuerwagen: hoher Führerstand. Mittelsäule ≈ 1,3 m breit mit Übergangstür (unten bis ≈ 0,9–1,0 m) und
+  darüber der Frontscheibe (≈ 3,0–3,5 m), dunkle Blende darüber; gerundete weiße „Schultern“ mit senkrecht
+  ovalen Scheinwerfern (≈ 1,9–2,5 m, ≈ 0,9 m von der Mitte); Führerstand-Seitenfenster um die oberen Ecken.
+  Unten weiße Stoßfänger, schwarze Nische mit Kupplung, dunkle Lippe (≈ 0,15–0,4 m).
+  Dach über dem Führerraum weiß, das Rot endet schräg über der vorderen Tür; dahinter Personaltür mit
+  Fenster und hoch liegendes Seitenfenster.
+
 Nicht belegt (Platzhalter): Drehzapfenabstand, Form und Länge der Nase, Kastenunterkante,
 Höhe des schwarzen Bands, Türhöhe und Türfenster, Fensterteilung, Lage der Stromabnehmer,
 Unterflurgeräte, genaue Farbtöne. Logo und Schriftzüge sind nicht nachgebildet (fremde Marke).

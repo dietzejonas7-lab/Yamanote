@@ -17,12 +17,12 @@ describe('E259 models', () => {
     // Width over the door leaves standing a few mm proud of the body.
     expect(cab.max.x - cab.min.x).toBeGreaterThan(E259_BODY_WIDTH_M);
     expect(cab.max.x - cab.min.x).toBeLessThan(E259_BODY_WIDTH_M + 0.04);
-    const middle = new Box3().setFromObject(buildE259MiddleCar(0, 'moha'));
+    const middle = new Box3().setFromObject(buildE259MiddleCar(-1, 0, 'moha'));
     expect(middle.max.z - middle.min.z).toBeCloseTo(E259_MIDDLE_CAR_LENGTH_M, 2);
   });
 
   it('puts the folded pantograph about at its real height', () => {
-    const motor = new Box3().setFromObject(buildE259MiddleCar(2, 'moha259-500'));
+    const motor = new Box3().setFromObject(buildE259MiddleCar(1, 2, 'moha259-500'));
     expect(Math.abs(motor.max.y - E259_PANTOGRAPH_LOWERED_M)).toBeLessThan(0.03);
   });
 });

@@ -122,6 +122,6 @@ export function createMaterials(): Record<MaterialName, MeshStandardMaterial> {
     pink: standard('pink', 0xe0559a, 0.8),
     // PLACEHOLDER(e259-colors): E259 paint, after the colour names (ja): white, carmine roof.
     nexWhite: standard('nexWhite', 0xeef0ef, 0.35),
-    nexRed: standard('nexRed', 0xb3161f, 0.45),
+    nexRed: standard('nexRed', 0xd0263f, 0.45),
   };
 }
