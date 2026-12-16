@@ -38,12 +38,23 @@ Daraus abgeleitet (≈, `PLACEHOLDER`):
 - Mittelwagen: **eine** Tür je Seite an einem Wagenende, am anderen Ende ein kleines Fenster; Fensterband
   ≈ 3,9 m vom Türende bis ≈ 1,6 m vor dem anderen Ende. Stromabnehmer ≈ 3 m vom Wagenende
   (モハE259-1: einer am Ende ohne Tür; モハE259-501: an beiden Enden).
-- Steuerwagen: hoher Führerstand. Mittelsäule ≈ 1,3 m breit mit Übergangstür (unten bis ≈ 0,9–1,0 m) und
-  darüber der Frontscheibe (≈ 3,0–3,5 m), dunkle Blende darüber; gerundete weiße „Schultern“ mit senkrecht
-  ovalen Scheinwerfern (≈ 1,9–2,5 m, ≈ 0,9 m von der Mitte); Führerstand-Seitenfenster um die oberen Ecken.
-  Unten weiße Stoßfänger, schwarze Nische mit Kupplung, dunkle Lippe (≈ 0,15–0,4 m).
-  Dach über dem Führerraum weiß, das Rot endet schräg über der vorderen Tür; dahinter Personaltür mit
-  Fenster und hoch liegendes Seitenfenster.
+- Steuerwagen (2. Fassung nach Ausschnitten der Frontfotos Ne010, Ne003, Ne007; Maßstab über die
+  Frontbreite 2,95 m und die Türbreite 0,935 m):
+  - Hohe Führerstandskanzel: Das Dach steigt ab ≈ 3,5 m vor der Spitze über ≈ 1,4 m an. Ihre Oberkante
+    wird als 全高 der Endwagen gelesen, 4 052,5 mm (prüfen); der übrige Wagen ist 3 655 mm hoch.
+  - Gesicht fast senkrecht bis zum Scheibenfuß ≈ 3,38 m, darüber neigt es sich in die Kanzel.
+  - Übergangstür als Mittelfeld ≈ 1,47 m breit von ≈ 1,1 bis 3,38 m, mit Mittelfuge. Seit 2023 silbern
+    (davor schwarz).
+  - Frontscheibe zweiteilig, ≈ 3,4–3,97 m, oben gewölbt, drei Wischer.
+  - Beiderseits schmale weiße Säulen ≈ 0,14 m; außen daneben die Führerstand-Seitenfenster um die Ecke,
+    Unterkante an der Säule ≈ 3,2 m.
+  - Scheinwerfer: hohe abgerundete Rechtecke ≈ 0,23 × 0,69 m, Mitte ≈ 2,47 m hoch, ≈ 1,0 m von der Mitte;
+    oben eine kleine Lampe, darunter eine große.
+  - Unten: weiße Stoßfänger ≈ 0,62–1,02 m, Kupplungsnische mit Elektrokupplung, dunkle Schürze
+    ≈ 0,3–0,66 m mit heller Unterkante, sie reicht am weitesten nach vorn.
+  - Neue Farbgebung (2023): Dach von der schrägen Rot-Kante über der vorderen Tür bis zur Kanzel
+    dunkel-marineblau, die Kanzel ebenso. Bei der alten Farbgebung war dieser Teil weiß.
+  - Dahinter Personaltür mit Fenster.
 
 Nicht belegt (Platzhalter): Drehzapfenabstand, Form und Länge der Nase, Kastenunterkante,
 Höhe des schwarzen Bands, Türhöhe und Türfenster, Fensterteilung, Lage der Stromabnehmer,

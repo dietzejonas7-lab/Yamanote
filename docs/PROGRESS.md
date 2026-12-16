@@ -386,6 +386,15 @@ Calls und 65–78 k Dreiecke je Bild.
   schwarzes Fensterband, Mittelwagen mit einer Tür, Front mit Mittelsäule (Tür, Scheibe, Blende),
   Schultern mit ovalen Scheinwerfern, Eckfenster, Stoßfänger, Kupplungsnische; weißes Dach über dem
   Führerraum. Mod-Bilder des Nutzers können Einzelheiten noch verbessern.
+  Dritte Fassung der Front (Nutzer: „Proportionen stimmen nicht“), nach vergrößerten Ausschnitten der
+  Frontfotos:
+  - hohe dunkelblaue Kanzel bis 4,05 m, Dach über der vorderen Tür ebenfalls dunkelblau (Farbgebung 2023);
+  - schmale weiße Säulen neben der zweiteiligen Frontscheibe mit drei Wischern;
+  - Führerstand-Seitenfenster um die Ecken;
+  - silberne Übergangstür mit Mittelfuge;
+  - hohe Scheinwerfer mit zwei Lampen;
+  - weiße Stoßfänger, Schürze mit heller Kante, Elektrokupplung.
+  Neue Dateien `tools/model/e259/facePatch.ts` (Flächen auf dem Gesicht) und Material `nexDark`.
 
 ## Ideen für später (Nutzer, 16.12.2026 – nur gemerkt, noch nicht umsetzen)
 

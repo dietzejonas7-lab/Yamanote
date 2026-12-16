@@ -50,8 +50,16 @@ export const E259_BAND_FROM_DOOR_END_M = 3.9;
 export const E259_BAND_FROM_FAR_END_M = 1.6;
 /** Small window near the far end (toilet / vestibule side), centre from the end. */
 export const E259_END_WINDOW_FROM_END_M = 0.5;
-/** Cab car: length of the curved nose, crew door and passenger door behind it. */
-export const E259_NOSE_LENGTH_M = 2.4;
+/**
+ * Cab car: high cab under a raised dark canopy. Its top is the 全高 of the
+ * end cars, 4,052.5 mm (ja infobox; taken as the canopy top, prüfen), the
+ * body roof elsewhere 3,655 mm. Canopy length, nose length and the face
+ * after photos (front Ne010, sides Ne003/クロE259-1, Wikimedia Commons).
+ */
+export const E259_CAB_TOP_M = 4.0525;
+export const E259_CANOPY_FROM_TIP_M = 3.5;
+export const E259_CANOPY_RAMP_M = 1.4;
+export const E259_NOSE_LENGTH_M = 1.8;
 export const E259_CREW_DOOR_FROM_TIP_M = 3.25;
 export const E259_FRONT_DOOR_FROM_TIP_M = 4.35;
 // PLACEHOLDER(e259-bogie): bogie centre distance (not in the sources).
