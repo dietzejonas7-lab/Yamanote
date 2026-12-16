@@ -64,7 +64,7 @@ Keine fremden Assets (Modelle, Texturen, Sounds, Logos) aus dem Netz ohne klare 
   Übergangsbögen), Nachbargleise als Abstands-Schlüsselpunkte (dazwischen weiche Sinus-Rampen),
   Bahnhöfe mit Namen (Kanji, Kana, Romaji), Nummer, Bahnsteigen (zwischen/neben welchen Gleisen).
 - `tools/line/standards.ts`: typische Auslegungswerte; `tools/line/build.ts` erzeugt und prüft.
-- `npm run build-world` → `data/processed/line.json` (Format `src/world/routeData.ts`, Version 4).
+- `npm run build-world` → `data/processed/line.json` (Format `src/world/routeData.ts`, Version 5).
 - Die frühere OSM-Pipeline (echte Strecke Tokyo–Akihabara) wurde im Dez. 2026 entfernt und ist in der
   Git-Historie (bis PR #37) wiederherstellbar.
 
@@ -80,7 +80,7 @@ Markierung „(prüfen)“ = abgeleitet oder unsicher → mit Quellen/Fotos veri
 - JY02 花見坂 (Hanamizaka): zwei Seitenbahnsteige, Parallellinie fährt dahinter durch, Gleis 1, Bahnsteig links.
 - JY03 青葉町 (Aobacho): ein Inselbahnsteig zwischen Innen- und Außenring, Gleis 1, Bahnsteig rechts.
 - Fahrtziel in den LED-Anzeigen: „青葉町・若松方面“ (若松 = späterer, noch nicht gebauter Bahnhof).
-- Bahnsteigtüren (hüfthoch) an den Yamanote-Gleisen, wie heute bei JR üblich (noch nicht gebaut).
+- Bahnsteigtüren (hüfthoch) an den Yamanote-Gleisen, wie heute bei JR üblich (gebaut, Maße PLACEHOLDER; öffnen noch nicht).
 
 ### Zug E235-0 (Yamanote)
 

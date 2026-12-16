@@ -1,7 +1,7 @@
 # Spieldaten
 
 Erzeugt mit `npm run build-world` aus der Streckenbeschreibung `tools/line/definition.ts`
-(Format: `src/world/routeData.ts`, Version 4). Nicht von Hand ändern.
+(Format: `src/world/routeData.ts`, Version 5). Nicht von Hand ändern.
 
 | Datei | Inhalt |
 |-------|--------|

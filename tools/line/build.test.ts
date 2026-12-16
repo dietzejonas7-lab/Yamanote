@@ -22,7 +22,7 @@ describe('line builder', () => {
   });
 
   it('refuses a definition with tracks too close together', () => {
-    const bad = { ...LINE, tracks: [{ name: 'x', keys: [{ s: 0, offset: 3 }] }] };
+    const bad = { ...LINE, tracks: [{ name: 'x', line: 'parallel' as const, forward: true, keys: [{ s: 0, offset: 3 }] }] };
     expect(() => buildLine(bad)).toThrow(/closer than/);
   });
 });

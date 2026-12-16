@@ -10,7 +10,7 @@ const FIRST_STOP_S = route.stations[0]!.stopS;
 
 describe('side tracks', () => {
   it('interpolates the offset and is undefined outside the track', () => {
-    const t: SideTrack = { name: 't', s0: 10, offsets: [4, 5, 7] };
+    const t: SideTrack = { name: 't', line: 'parallel', forward: true, s0: 10, offsets: [4, 5, 7] };
     expect(offsetAt(t, 10)).toBe(4);
     expect(offsetAt(t, 11.5)).toBeCloseTo(6, 9);
     expect(offsetAt(t, 12)).toBe(7);
@@ -19,7 +19,7 @@ describe('side tracks', () => {
   });
 
   it('puts a side track path beside ours at its offset, heading along', () => {
-    const t: SideTrack = { name: 't', s0: 1990, offsets: Array(21).fill(4.5) };
+    const t: SideTrack = { name: 't', line: 'parallel', forward: true, s0: 1990, offsets: Array(21).fill(4.5) };
     const q = path.sample(2000);
     const p = sideTrackPath(path, t).sample(2000);
     expect(Math.hypot(p.x - q.x, p.z - q.z)).toBeCloseTo(4.5, 2);

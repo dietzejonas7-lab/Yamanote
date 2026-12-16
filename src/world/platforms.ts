@@ -4,6 +4,7 @@
  */
 import { BoxGeometry, ExtrudeGeometry, Group, Mesh, MeshStandardMaterial, Shape, Vector2 } from 'three';
 import { CAB_EYE_BEHIND_FRONT_M } from '../sim/e235.ts';
+import { createPlatformDetails } from './platformDetails.ts';
 import { isLeftOfUs, platformOutline } from './platformOutline.ts';
 import type { RouteData } from './routeData.ts';
 import { DECK_THICKNESS_M, DECK_TOP_BELOW_RAIL_M, PLATFORM_EDGE_OFFSET_M, PLATFORM_HEIGHT_M } from './trackConstants.ts';
@@ -14,7 +15,8 @@ const BASE_BELOW_RAIL_M = DECK_TOP_BELOW_RAIL_M + DECK_THICKNESS_M;
 
 // PLACEHOLDER(stop-marker-11): look and place of the stop marker board.
 // It stands beside the driver's position when the train is at the stop.
-const MARKER_INSET_M = 0.6;
+// Behind the platform doors (src/world/platformDetails.ts).
+const MARKER_INSET_M = 0.95;
 const MARKER_POST_M = 1.6;
 const MARKER_BOARD_M = 0.45;
 
@@ -49,6 +51,7 @@ export function createPlatforms(route: RouteData, path: TrackPath, stops: readon
   group.name = 'platforms';
   const concrete = new MeshStandardMaterial({ color: 0xb4b2ab, roughness: 0.95 });
   for (const p of route.platforms) group.add(platformMesh(platformOutline(path, p), concrete));
+  group.add(createPlatformDetails(route, path));
   const post = new MeshStandardMaterial({ color: 0x5d5f5c, roughness: 0.8 });
   const board = new MeshStandardMaterial({ color: 0xf0c419, roughness: 0.6 });
   route.stations.forEach((st, i) => {

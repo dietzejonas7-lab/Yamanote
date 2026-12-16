@@ -5,7 +5,7 @@ import { SHARED_SLEEPER_GAP_M, sleeperLayout, sleeperStations } from './sleepers
 import { SLEEPER_LENGTH_M, SLEEPER_SPACING_M } from './trackConstants.ts';
 
 /** A track branching off ours to the left: 0 m at s = 0, 4 m at s = 40. */
-const branch: SideTrack = { name: 'b', s0: 0, offsets: Array.from({ length: 41 }, (_, i) => i / 10) };
+const branch: SideTrack = { name: 'b', line: 'parallel', forward: true, s0: 0, offsets: Array.from({ length: 41 }, (_, i) => i / 10) };
 
 describe('sleepers', () => {
   it('lies on one global grid', () => {
@@ -28,7 +28,7 @@ describe('sleepers', () => {
 
 describe('deck edges', () => {
   it('narrows gradually where a track ends instead of in a step', () => {
-    const side: SideTrack = { name: 's', s0: 0, offsets: Array(101).fill(-20) };
+    const side: SideTrack = { name: 's', line: 'parallel', forward: true, s0: 0, offsets: Array(101).fill(-20) };
     const { left, right } = deckEdges([side], 90, 140, 2, 0.5);
     expect(left.every((v) => v === 2)).toBe(true);
     expect(right[0]).toBe(-22); // s = 90, beside the track

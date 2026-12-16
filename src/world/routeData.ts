@@ -8,7 +8,7 @@
  */
 
 export interface RouteData {
-  version: 4;
+  version: 5;
   id: string;
   /** Line name as the train's displays show it. */
   line: { nameJa: string; nameEn: string };
@@ -34,6 +34,10 @@ export interface RouteData {
  */
 export interface SideTrack {
   name: string;
+  /** Yamanote (outer loop) or the parallel line. */
+  line: 'yamanote' | 'parallel';
+  /** Trains run in our direction of travel (increasing s). */
+  forward: boolean;
   s0: number;
   offsets: number[];
 }
