@@ -11,6 +11,7 @@
  */
 import { ISLAND_WIDTH_M, PLATFORM_LENGTH_M, TRACK_SPACING_M } from './standards.ts';
 import { PLATFORM_EDGE_OFFSET_M as E } from '../../src/world/trackConstants.ts';
+import type { StationName } from '../../src/world/routeData.ts';
 
 export type AlignmentPiece =
   | { kind: 'straight'; length: number }
@@ -58,6 +59,8 @@ export interface LineDefinition {
   alignment: AlignmentPiece[];
   tracks: TrackDefinition[];
   stations: StationDefinition[];
+  /** Stations beyond the ends of the built line, named on the station signs. */
+  beyond?: { before?: StationName; after?: StationName };
 }
 
 const D = TRACK_SPACING_M;
@@ -122,4 +125,6 @@ export const LINE: LineDefinition = {
     { id: 'JY02', nameJa: '花見坂', nameKana: 'はなみざか', nameEn: 'Hanamizaka', s0: S2, track: '2', platforms: pairedIslands(), ours: 0 },
     { id: 'JY03', nameJa: '青葉町', nameKana: 'あおばちょう', nameEn: 'Aobacho', s0: S3, track: '2', platforms: pairedIslands(), ours: 0 },
   ],
+  // Next station after the built line (also in the train's destination display).
+  beyond: { after: { id: 'JY04', nameJa: '若松', nameKana: 'わかまつ', nameEn: 'Wakamatsu' } },
 };
