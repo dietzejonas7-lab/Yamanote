@@ -33,8 +33,9 @@ Wikimedia Commons, Kategorie „JR East E259“, abgerufen am 16.12.2026:
 `JRE Series-E259-Ne007.jpg` (Front schräg), `成田エクスプレス連結部分.JPG` (Kupplung zweier Garnituren).
 
 Daraus abgeleitet (≈, `PLACEHOLDER`):
-- Kasten weiß, Dach rot ab der Dachschulter (≈ 3,17 m); kein schwarzes Band, schwarz ist nur der Rahmen
-  des Fensterbands (≈ 2,0–3,12 m), Glas 745 mm hoch darin.
+- Kasten weiß, Dach rot ab der Dachschulter (≈ 3,17 m); schwarz von der Fensterunterkante (≈ 2,0 m) bis zur
+  Dachschulter (ja Wikipedia, Farbbeschreibung; anfangs als Rahmen bis 3,12 m gelesen), Glas 745 mm hoch
+  unten darin.
 - Mittelwagen: **eine** Tür je Seite an einem Wagenende, am anderen Ende ein kleines Fenster; Fensterband
   ≈ 3,9 m vom Türende bis ≈ 1,6 m vor dem anderen Ende. Stromabnehmer ≈ 3 m vom Wagenende
   (モハE259-1: einer am Ende ohne Tür; モハE259-501: an beiden Enden).
@@ -55,6 +56,28 @@ Daraus abgeleitet (≈, `PLACEHOLDER`):
   - Neue Farbgebung (2023): Dach von der schrägen Rot-Kante über der vorderen Tür bis zur Kanzel
     dunkel-marineblau, die Kanzel ebenso. Bei der alten Farbgebung war dieser Teil weiß.
   - Dahinter Personaltür mit Fenster.
+
+## Mod-Screenshots des Nutzers (nur angesehen, nicht im Repo)
+
+20 Bildschirmfotos einer N'EX-Mod (Transport-Fever-Stil, aktuelle Farbgebung), 16.12.2026. Übernommen
+wurden nur Formen und die Farbaufteilung; Maße und Lagen bleiben aus den Quellen und Fotos oben (die Mod hat
+eine längere Nase, die Türen sitzen dort ≈ 1 m weiter vorn). Übernommen:
+- Kanzel: dunkle Kuppel mit runder Hinterkante im roten Dach; schmale weiße Braue; darunter das
+  Seitenfenster, vorn hoch (≈ 3,15–3,65 m), nach hinten spitz auslaufend, eine Teilung; die weißen Säulen
+  neben der Frontscheibe laufen über die Ecke in die Braue.
+- Schulter über den Führerstandstüren hellgrau (≈ #C9C8C0), von der Kanzel bis zum Beginn des
+  Fensterbands; das Dach bleibt rot.
+- Schwarzes Band von der Fensterunterkante (2,0 m) bis zur roten Schulter (≈ 3,17 m), Glas unten im Band;
+  darüber am Türende die LED-Zielanzeige mit zwei Lämpchen (rot, weiß). Fensterlose Wagenenden im
+  Bandbereich hellgrau (dort steht in der Mod „SERIES E259“, hier weggelassen).
+- Scheinwerfer: fünfeckiges Gehäuse mit Fase, innere Kante lang und senkrecht, Unterkante zur Mitte
+  fallend; zwei gleich große runde Lampen übereinander, unten ein roter LED-Streifen.
+- Unter der Front weiße Puffer neben der Kupplungsnische (≈ 0,62–0,98 m), darunter über die ganze Breite
+  ein schwarzer Streifen (≈ 0,40–0,62 m) und eine weiße Lippe (≈ 0,30–0,40 m); Fronten schräg, seitlich
+  als Keil nach hinten.
+- Türen mit runden Ecken, Fenster ≈ 0,46 × 1,0 m (Personaltür ≈ 0,34 × 0,58 m).
+- Faltenbalg über die volle Breite, Wagenenden leicht abgerundet.
+- Dach der Steuerwagen: zwei schwarze Antennen hinter der Kanzel, graue Pilzantennen paarweise, ein Kasten.
 
 Nicht belegt (Platzhalter): Drehzapfenabstand, Form und Länge der Nase, Kastenunterkante,
 Höhe des schwarzen Bands, Türhöhe und Türfenster, Fensterteilung, Lage der Stromabnehmer,

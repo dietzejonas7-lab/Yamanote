@@ -1,8 +1,9 @@
 /**
  * E259 cross-section with its paint: white body (ポーラホワイト), carmine
  * roof (ホリゾンタルカーマイン) from the rounded shoulder up (ja; photos on
- * Wikimedia Commons). The black window band is laid on the side (sides.ts).
- * The ring is lofted strip by strip so each colour is its own strip.
+ * Wikimedia Commons). The black window band is laid on the side (sides.ts);
+ * over the cab doors the shoulder fillet is grey (2023 colours). The ring
+ * is lofted strip by strip so each colour is its own strip.
  */
 import {
   E259_BODY_BOTTOM_M,
@@ -33,7 +34,7 @@ export const E259_SECTION: ProfileSpec = {
   ],
 };
 
-type Strip = 'bottom' | 'side' | 'roof';
+type Strip = 'bottom' | 'side' | 'fillet' | 'roof';
 
 export interface BandRing {
   section: BodySection;
@@ -42,6 +43,10 @@ export interface BandRing {
   strips: { strip: Strip; idx: number[] }[];
   /** Index of the right shoulder (top of the vertical side, start of the roof colour). */
   shoulderRight: number;
+  /** Index where the right shoulder fillet meets the roof arc. */
+  filletRight: number;
+  /** Index of the crown (x = 0); the right half runs from 1 to here. */
+  crown: number;
 }
 
 const range = (a: number, b: number): number[] => Array.from({ length: b - a + 1 }, (_, i) => a + i);
@@ -56,16 +61,22 @@ export function e259Ring(): BandRing {
   // Bottom-left corner, right side up, over the roof, left side down (without the corner again).
   const pts: Pt[] = [left.at(-1)!, ...right, ...top, ...left.slice(0, -1)];
   const shoulderRight = right.length;
+  const filletRight = shoulderRight + fr.length - 1;
   const shoulderLeft = shoulderRight + top.length + 1;
+  const filletLeft = shoulderLeft - (fl.length - 1);
   const n = pts.length;
   return {
     section: s,
     pts,
     shoulderRight,
+    filletRight,
+    crown: (shoulderRight + shoulderLeft) / 2,
     strips: [
       { strip: 'bottom', idx: [0, 1] },
       { strip: 'side', idx: range(1, shoulderRight) },
-      { strip: 'roof', idx: range(shoulderRight, shoulderLeft) },
+      { strip: 'fillet', idx: range(shoulderRight, filletRight) },
+      { strip: 'roof', idx: range(filletRight, filletLeft) },
+      { strip: 'fillet', idx: range(filletLeft, shoulderLeft) },
       { strip: 'side', idx: [...range(shoulderLeft, n - 1), 0] },
     ],
   };
@@ -77,15 +88,15 @@ export interface BodyRing {
   z: number | number[];
 }
 
-const STRIP_MATERIAL: Record<Strip, MaterialName> = { bottom: 'underfloor', side: 'nexWhite', roof: 'nexRed' };
+const STRIP_MATERIAL: Record<Strip, MaterialName> = { bottom: 'underfloor', side: 'nexWhite', fillet: 'nexRed', roof: 'nexRed' };
 
-/** Lofts the strips through the rings; `roof` overrides the roof colour (white over the cab). */
-export function loftBands(parts: Parts, ring: BandRing, rings: BodyRing[], roof: MaterialName = 'nexRed'): void {
+/** Lofts the strips through the rings; `paint` overrides strip colours (grey shoulder at the cab). */
+export function loftBands(parts: Parts, ring: BandRing, rings: BodyRing[], paint: Partial<Record<Strip, MaterialName>> = {}): void {
   for (const { strip, idx } of ring.strips) {
     const sub = rings.map((r) => ({
       pts: idx.map((i) => r.pts[i]!),
       z: typeof r.z === 'number' ? r.z : idx.map((i) => (r.z as number[])[i]!),
     }));
-    parts.add(strip === 'roof' ? roof : STRIP_MATERIAL[strip], loft(sub, false));
+    parts.add(paint[strip] ?? STRIP_MATERIAL[strip], loft(sub, false));
   }
 }

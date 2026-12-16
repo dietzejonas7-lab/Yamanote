@@ -1,9 +1,10 @@
 /**
  * The E259 car models (six-car set, src/sim/e259.ts), after photos on
- * Wikimedia Commons. Static trains: built merged (vertex colours, glass
- * apart), a handful of draw calls per car.
+ * Wikimedia Commons; 2023 colours and shapes after the mod screenshots.
+ * Static trains: built merged (vertex colours, glass apart), a handful of
+ * draw calls per car.
  */
-import { BoxGeometry, type Group } from 'three';
+import type { Group } from 'three';
 import {
   E259_BAND_FROM_DOOR_END_M,
   E259_BAND_FROM_FAR_END_M,
@@ -13,34 +14,55 @@ import {
   E259_CAB_CAR_LENGTH_M,
   E259_CREW_DOOR_FROM_TIP_M,
   E259_DOOR_FROM_END_M,
+  E259_DOOR_WIDTH_M,
   E259_END_GAP_M,
-  E259_END_WINDOW_FROM_END_M,
   E259_FRONT_DOOR_FROM_TIP_M,
   E259_MIDDLE_CAR_LENGTH_M,
-  E259_CANOPY_FROM_TIP_M,
 } from '../../../src/sim/e259.ts';
 import { addBogie } from '../bogie.ts';
-import { cap } from '../loft.ts';
+import { cap, loft } from '../loft.ts';
 import { addPantograph } from '../pantograph.ts';
 import { Parts } from '../parts.ts';
+import type { Pt } from '../profile.ts';
 import { MOTOR_CAR_BOXES, MOTOR_CAR_TANK, TRAILER_BOXES, TRAILER_TANK, addCoupler, addUnderfloor } from '../underfloor.ts';
+import { smoothstep } from './face.ts';
 import { addNose } from './nose.ts';
-import { type BandRing, e259Ring, loftBands } from './section.ts';
-import { addDoor, addSmallWindow, addWindowBand } from './sides.ts';
+import { addCabRoof } from './roof.ts';
+import { type BandRing, type BodyRing, e259Ring, loftBands } from './section.ts';
+import { addDoor, addEndField, addWindowBand } from './sides.ts';
 
-const BELLOWS_M = { width: 1.1, bottom: 1.06, top: 3.0, depth: 0.22 };
 /** Pantographs this far from the car end (photos of モハE259-1 and -501). PLACEHOLDER(e259-pantograph). */
 const PANTOGRAPH_FROM_END_M = 3.0;
-/** The carmine roof of a cab car ends over the front door, slanting back towards the crown. */
-const RED_CUT_SLANT = 1.6;
+/** Car ends round off over the last few cm; flat paint stops short of them. PLACEHOLDER(e259-body). */
+const END_ROUND_M = 0.12;
+const END_PAINT_M = 0.14;
+/** Full-width gangway bellows: the body outline shrunk by this factor about the waist. */
+const BELLOWS_SCALE = 0.93;
+const BELLOWS_WAIST_M = 2.3;
 
-/** End wall at z facing ±z, with gangway bellows and the coupler to zPlane. */
+/** The body ring drawn in towards the end of the car: k 0 (full) to 1 (end face). */
+function endRing(pts: Pt[], k: number): Pt[] {
+  return pts.map(([x, y]): Pt => [x * (1 - 0.025 * k), y - 0.06 * k * smoothstep(2.9, 3.7, y)]);
+}
+
+/** Body rings from z0 to z1 with rounded ends where `round` says so (−1 rear, +1 front). */
+function bodyRings(ring: BandRing, z0: number, z1: number, round: (-1 | 1)[]): BodyRing[] {
+  const rings: BodyRing[] = [{ pts: ring.pts, z: z0 }, { pts: ring.pts, z: z1 }];
+  if (round.includes(-1)) {
+    rings.splice(0, 1, { pts: endRing(ring.pts, 1), z: z0 }, { pts: endRing(ring.pts, 0.35), z: z0 + 0.04 }, { pts: ring.pts, z: z0 + END_ROUND_M });
+  }
+  if (round.includes(1)) {
+    rings.splice(-1, 1, { pts: ring.pts, z: z1 - END_ROUND_M }, { pts: endRing(ring.pts, 0.35), z: z1 - 0.04 }, { pts: endRing(ring.pts, 1), z: z1 });
+  }
+  return rings;
+}
+
+/** End wall at z facing ±z, with the full-width gangway bellows and the coupler to zPlane. */
 function addEnd(parts: Parts, ring: BandRing, z: number, facing: 1 | -1, zPlane: number): void {
-  parts.add('nexWhite', cap(ring.pts, z, facing));
-  const b = BELLOWS_M;
-  const g = new BoxGeometry(b.width, b.top - b.bottom, b.depth);
-  g.translate(0, (b.top + b.bottom) / 2, z + (facing * b.depth) / 2);
-  parts.add('rubber', g);
+  parts.add('nexWhite', cap(endRing(ring.pts, 1), z, facing));
+  const pts = ring.pts.map(([x, y]): Pt => [x * BELLOWS_SCALE, BELLOWS_WAIST_M + (y - BELLOWS_WAIST_M) * BELLOWS_SCALE]);
+  const [za, zb] = facing > 0 ? [z - 0.05, zPlane] : [zPlane, z + 0.05];
+  parts.add('rubber', loft([{ pts, z: za }, { pts, z: zb }]));
   addCoupler(parts, z, zPlane);
 }
 
@@ -55,25 +77,23 @@ function finish(parts: Parts, name: string): Group {
 
 /**
  * Intermediate car (モハE258/E259): one door per side at the `doorEnd`
- * (±z) end, window band, small window at the other end; `pantographs` 0,
- * 1 (at the far end, as on モハE259-1) or 2 (both ends, モハE259-501).
+ * (±z) end, window band, light grey field at the other end; `pantographs`
+ * 0, 1 (at the far end, as on モハE259-1) or 2 (both ends, モハE259-501).
  */
 export function buildE259MiddleCar(doorEnd: 1 | -1, pantographs: 0 | 1 | 2, name: string): Group {
   const parts = new Parts();
   const ring = e259Ring();
   const s = ring.section;
   const e = E259_BODY_LENGTH_MIDDLE_M / 2;
-  loftBands(parts, ring, [
-    { pts: ring.pts, z: -e },
-    { pts: ring.pts, z: e },
-  ]);
+  loftBands(parts, ring, bodyRings(ring, -e, e, [-1, 1]));
   for (const f of [-1, 1] as const) addEnd(parts, ring, f * e, f, (f * E259_MIDDLE_CAR_LENGTH_M) / 2);
   const d = doorEnd;
   addDoor(parts, s, d * (e - E259_DOOR_FROM_END_M));
   const bandA = d * (e - E259_BAND_FROM_DOOR_END_M);
   const bandB = -d * (e - E259_BAND_FROM_FAR_END_M);
-  addWindowBand(parts, s, Math.min(bandA, bandB), Math.max(bandA, bandB));
-  addSmallWindow(parts, s, -d * (e - E259_END_WINDOW_FROM_END_M), 2.55, 0.34, 0.8);
+  addWindowBand(parts, s, Math.min(bandA, bandB), Math.max(bandA, bandB), 3.4, d);
+  const far = -d * (e - END_PAINT_M);
+  addEndField(parts, s, Math.min(far, bandB), Math.max(far, bandB));
   runningGear(parts, 0, true);
   const zp = e - PANTOGRAPH_FROM_END_M;
   if (pantographs >= 1) addPantograph(parts, s, -d * zp, -d as 1 | -1);
@@ -90,32 +110,26 @@ export function buildE259CabCar(green: boolean, name: string): Group {
   const zRear = zRearPlane + E259_END_GAP_M;
   const zTip = zRear + E259_BODY_LENGTH_CAB_M;
   const zDoor = zTip - E259_FRONT_DOOR_FROM_TIP_M;
-  // Carmine roof up to over the front door, dark navy from there to the canopy (2023 colours); the cut slants back.
-  const yShoulder = ring.pts[ring.shoulderRight]![1];
-  const zCut = zDoor - 0.6;
-  const cut = ring.pts.map(([, y]) => zCut - RED_CUT_SLANT * Math.max(0, y - yShoulder));
-  loftBands(parts, ring, [
-    { pts: ring.pts, z: zRear },
-    { pts: ring.pts, z: cut },
-  ]);
-  const zCanopy = zTip - E259_CANOPY_FROM_TIP_M;
-  loftBands(parts, ring, [
-    { pts: ring.pts, z: cut },
-    { pts: ring.pts, z: zCanopy },
-  ], 'nexDark');
-  addNose(parts, ring, zTip, E259_CAB_CAR_LENGTH_M / 2);
-  addEnd(parts, ring, zRear, -1, zRearPlane);
-
-  // Passenger door and crew door with its window (the cab side window is in the dark canopy).
-  addDoor(parts, s, zDoor);
-  addDoor(parts, s, zTip - E259_CREW_DOOR_FROM_TIP_M, 0.6, 3.0);
-  // PLACEHOLDER(e259-side): window band and the rear end (toilets / multi-purpose room, logo field).
+  // PLACEHOLDER(e259-side): window band and the rear end (toilets / multi-purpose room, grey field).
   const bandFront = zDoor - (E259_BAND_FROM_DOOR_END_M - E259_DOOR_FROM_END_M);
   const bandRear = zRear + (green ? 4.2 : 3.0);
-  addWindowBand(parts, s, bandRear, bandFront, green ? 3.0 : 3.4);
-  addSmallWindow(parts, s, zRear + E259_END_WINDOW_FROM_END_M + 0.4, 2.55, 0.34, 0.8);
-  if (!green) addDoor(parts, s, zRear + E259_DOOR_FROM_END_M + 0.9);
+  const zCanopy = addNose(parts, ring, zTip, E259_CAB_CAR_LENGTH_M / 2);
+  // Carmine roof all along; over the doors the shoulder is light grey up to the canopy.
+  loftBands(parts, ring, bodyRings(ring, zRear, bandFront, [-1]));
+  loftBands(parts, ring, bodyRings(ring, bandFront, zCanopy, []), { fillet: 'nexGrey' });
+  addEnd(parts, ring, zRear, -1, zRearPlane);
+
+  addDoor(parts, s, zDoor);
+  addDoor(parts, s, zTip - E259_CREW_DOOR_FROM_TIP_M, 0.6, 3.0, true);
+  addWindowBand(parts, s, bandRear, bandFront, green ? 3.0 : 3.4, 1);
+  let fieldEnd = bandRear;
+  if (!green) {
+    const zRearDoor = zRear + E259_DOOR_FROM_END_M + 0.9;
+    addDoor(parts, s, zRearDoor);
+    fieldEnd = zRearDoor - E259_DOOR_WIDTH_M / 2 - 0.1;
+  }
+  addEndField(parts, s, zRear + END_PAINT_M, fieldEnd);
+  addCabRoof(parts, s, zTip);
   runningGear(parts, (zRear + zTip) / 2, false);
   return finish(parts, name);
 }
-
