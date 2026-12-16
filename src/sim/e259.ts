@@ -38,18 +38,19 @@ export const E259_BODY_BOTTOM_M = 0.95;
 /** Roof arc and its rounded shoulder; the carmine roof starts at the shoulder (≈ 3.17 m). */
 export const E259_ROOF_EDGE_M = 3.38;
 export const E259_ROOF_FILLET_M = 0.3;
-/** Black window band (frame around the glass) and the glass in it. */
+/**
+ * Black window band from the window's lower edge up to the carmine roof
+ * shoulder (ja Wikipedia, colour description), the glass at its foot. The
+ * band top is the shoulder of the section (≈ 3.17 m, tools/model/e259/section.ts).
+ */
 export const E259_BAND_BOTTOM_M = 2.0;
-export const E259_BAND_TOP_M = 3.12;
-export const E259_WINDOW_BOTTOM_M = 2.2;
+export const E259_WINDOW_BOTTOM_M = 2.03;
 export const E259_DOOR_TOP_M = 3.08;
 /** Passenger door centre from the body end; middle cars have one door per side, at one end. */
 export const E259_DOOR_FROM_END_M = 1.15;
-/** Middle car window band: from the door end and from the far end. */
+/** Middle car window band: from the door end and from the far end (light grey field beyond it). */
 export const E259_BAND_FROM_DOOR_END_M = 3.9;
 export const E259_BAND_FROM_FAR_END_M = 1.6;
-/** Small window near the far end (toilet / vestibule side), centre from the end. */
-export const E259_END_WINDOW_FROM_END_M = 0.5;
 /**
  * Cab car: high cab under a raised dark canopy. Its top is the 全高 of the
  * end cars, 4,052.5 mm (ja infobox; taken as the canopy top, prüfen), the

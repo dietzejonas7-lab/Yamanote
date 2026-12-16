@@ -47,7 +47,8 @@ export type MaterialName =
   | 'pink'
   | 'nexWhite'
   | 'nexRed'
-  | 'nexDark';
+  | 'nexDark'
+  | 'nexGrey';
 
 function standard(name: string, color: number, roughness: number, metalness = 0): MeshStandardMaterial {
   return new MeshStandardMaterial({ name, color, roughness, metalness });
@@ -124,7 +125,9 @@ export function createMaterials(): Record<MaterialName, MeshStandardMaterial> {
     // PLACEHOLDER(e259-colors): E259 paint, after the colour names (ja): white, carmine roof.
     nexWhite: standard('nexWhite', 0xeef0ef, 0.35),
     nexRed: standard('nexRed', 0xd0263f, 0.45),
-    // Dark navy of the cab canopy and the roof over the front door (2023 colours, photos).
-    nexDark: standard('nexDark', 0x29303c, 0.3),
+    // Dark navy of the cab canopy (2023 colours, photos and the mod screenshots).
+    nexDark: standard('nexDark', 0x29303c, 0.25),
+    // Light warm grey of the end fields and the cab shoulder (2023 colours, mod screenshots).
+    nexGrey: standard('nexGrey', 0xc9c8c0, 0.4),
   };
 }

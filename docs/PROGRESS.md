@@ -395,6 +395,26 @@ Calls und 65–78 k Dreiecke je Bild.
   - hohe Scheinwerfer mit zwei Lampen;
   - weiße Stoßfänger, Schürze mit heller Kante, Elektrokupplung.
   Neue Dateien `tools/model/e259/facePatch.ts` (Flächen auf dem Gesicht) und Material `nexDark`.
+  Vierte Fassung nach 20 Mod-Screenshots des Nutzers („1:1 wie im Modell, nur Proportionen realistisch,
+  aktuelle Lackierung“). Formen und Farben wie in der Mod, Maße weiter aus Quellen und Fotos; nichts aus
+  der Mod im Repo, Logos weiter weggelassen:
+  - Kanzel als „lackierter“ Loft (`tools/model/e259/paint.ts`, `canopy.ts`): Farbgrenzen laufen als
+    weiche Kurven über die Fläche. Dunkle Kuppel mit runder Hinterkante im roten Dach, schmale weiße
+    Braue, darunter das Seitenfenster (vorn hoch, nach hinten spitz, mit Teilung); die weißen Säulen
+    neben der Frontscheibe laufen über die Ecke in die Braue.
+  - Graue Schulter (Material `nexGrey`) über den Führerstandstüren bis unter die Kanzel, Dach durchgehend rot
+    (die schräge Rot-Kante und das dunkle Dachstück sind weg).
+  - Fünfeckige Scheinwerfergehäuse mit Fase, zwei gleich großen Lampen und rotem LED-Streifen.
+  - Unten weiße Puffer neben der Kupplungsnische über einer durchgehenden Schürze (schwarzer Streifen,
+    weiße Lippe), Fronten schräg, seitlich als Keil (`stack` in `plinth.ts`).
+  - Schwarzes Band von der Fensterunterkante bis zur roten Schulter, Glas unten im Band, LED-Zielanzeige
+    mit zwei Lämpchen über dem ersten Fenster; hellgraue Felder an fensterlosen Wagenenden statt der
+    kleinen Endfenster.
+  - Türen mit runden Ecken und hohen Fenstern, Personaltür mit kleinerem Fenster.
+  - Faltenbalg über die volle Breite zwischen den Wagen, leicht abgerundete Wagenenden.
+  - Auf den Steuerwagen zwei schwarze Antennen hinter der Kanzel, drei Paar graue Pilzantennen, ein
+    Kasten (`roof.ts`).
+  Steuerwagen ≈ 44 000 Dreiecke (vorher ≈ 31 000), weiter 2 Draw Calls je Wagen.
 
 ## Ideen für später (Nutzer, 16.12.2026 – nur gemerkt, noch nicht umsetzen)
 
