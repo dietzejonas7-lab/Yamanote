@@ -44,7 +44,9 @@ export type MaterialName =
   | 'pole'
   | 'rack'
   | 'strap'
-  | 'pink';
+  | 'pink'
+  | 'nexWhite'
+  | 'nexRed';
 
 function standard(name: string, color: number, roughness: number, metalness = 0): MeshStandardMaterial {
   return new MeshStandardMaterial({ name, color, roughness, metalness });
@@ -118,5 +120,8 @@ export function createMaterials(): Record<MaterialName, MeshStandardMaterial> {
     rack: standard('rack', 0x9a9fa4, 0.5, 0.2),
     strap: standard('strap', 0x868b90, 0.6),
     pink: standard('pink', 0xe0559a, 0.8),
+    // PLACEHOLDER(e259-colors): E259 paint, after the colour names (ja): white, carmine roof.
+    nexWhite: standard('nexWhite', 0xeef0ef, 0.35),
+    nexRed: standard('nexRed', 0xb3161f, 0.45),
   };
 }
