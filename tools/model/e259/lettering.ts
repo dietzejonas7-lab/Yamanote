@@ -98,15 +98,20 @@ export function pixelText(text: string, height: number): Text {
   return { polys, width: (u - 1) * k };
 }
 
+/** Flat shape on the side wall that follows its narrowing near the bottom (both sides). */
+function onWall(parts: Parts, s: BodySection, material: MaterialName, outline: Pt[], side: 1 | -1, layer: 1 | 2, holes: Pt[][] = []): void {
+  const g = sideFlat(outline, side, s.halfWidth, holes);
+  const pos = g.getAttribute('position');
+  for (let i = 0; i < pos.count; i++) pos.setX(i, side * (s.sideX(pos.getY(i)) + LIFT_M * layer));
+  parts.add(material, g, decal(material, layer));
+}
+
 /** Text on both car sides centred at zc, baseline y, reading left to right from either side. */
 export function sideText(parts: Parts, s: BodySection, text: Text, zc: number, y: number, material: MaterialName, layer: 1 | 2): void {
   for (const side of [1, -1] as const) {
     // Seen from +x the text runs towards −z.
     const dir = -side;
-    for (const p of text.polys) {
-      const outline = p.map(([u, v]): Pt => [zc + dir * (u - text.width / 2), y + v]);
-      parts.add(material, sideFlat(outline, side, s.halfWidth + LIFT_M * layer), decal(material, layer));
-    }
+    for (const p of text.polys) onWall(parts, s, material, p.map(([u, v]): Pt => [zc + dir * (u - text.width / 2), y + v]), side, layer);
   }
 }
 
@@ -127,8 +132,12 @@ export function addFrontLettering(parts: Parts, zOf: FaceZ, set: string): void {
 
 /** Height of the side lettering in the grey fields; their middle is halfway up the band zone. */
 const FIELD_TEXT = { series: 0.36, short: 0.27 };
-/** "JR" under the band where the grey field starts, the car number further along (mod screenshots). */
-const MARKS = { jr: 0.14, jrBase: 1.76, number: 0.08, numberBase: 1.74, numberFromJr: 2.2 };
+/**
+ * "JR" under the band where the grey field starts; the car number low on
+ * the body, about 0.2 m over its lower edge, further along (mod screenshots;
+ * photos of MohaE258-501 and the AU302A on Wikimedia Commons agree).
+ */
+const MARKS = { jr: 0.14, jrBase: 1.76, number: 0.08, numberBase: 1.17, numberFromJr: 2.9 };
 
 /** "SERIES E259" (long field of the Green car) or "E259" in the grey field from z0 to z1 (layer 2, on the grey). */
 export function addFieldText(parts: Parts, s: BodySection, z0: number, z1: number, series: boolean): void {
@@ -150,16 +159,17 @@ function circle(zc: number, yc: number, radius: number, n = 16): Pt[] {
 
 /**
  * Signs beside a door whose edge is at zEdge, `toward` (±1) the side they
- * stand on: no smoking (red ring and bar), Wi-Fi (green), and on the Green
- * car the green clover mark under them.
+ * stand on, as in the mod screenshots: no smoking (red ring and bar) and a
+ * small green Wi-Fi sign side by side, on the Green car the green clover
+ * mark under the first.
  */
 export function addDoorSigns(parts: Parts, s: BodySection, zEdge: number, toward: 1 | -1, green: boolean): void {
-  const x = s.halfWidth + LIFT_M;
   const z1 = zEdge + toward * 0.12;
   const z2 = zEdge + toward * 0.26;
   const y1 = 2.72;
+  const y3 = y1 - 0.15;
   for (const side of [1, -1] as const) {
-    parts.add('red', sideFlat(circle(z1, y1, 0.05), side, x, [circle(z1, y1, 0.04)]), decal('red'));
+    onWall(parts, s, 'red', circle(z1, y1, 0.05), side, 1, [circle(z1, y1, 0.04)]);
     // The bar runs from top left to bottom right as seen from each side.
     const d = -side * 0.028;
     const bar: Pt[] = [
@@ -168,17 +178,18 @@ export function addDoorSigns(parts: Parts, s: BodySection, zEdge: number, toward
       [z1 + d + 0.006, y1 - 0.028],
       [z1 + d - 0.006, y1 - 0.028],
     ];
-    parts.add('red', sideFlat(bar, side, x), decal('red'));
-    parts.add('green', sideFlat(r(z2 - 0.035, y1 - 0.05, z2 + 0.035, y1 + 0.05), side, x), decal('green'));
-    if (green) {
-      for (const [dz, dy] of [
-        [0, 0.022],
-        [0, -0.022],
-        [0.022, 0],
-        [-0.022, 0],
-      ] as const) {
-        parts.add('green', sideFlat(circle(z1 + dz, y1 - 0.15 + dy, 0.024, 12), side, x), decal('green'));
-      }
-    }
+    onWall(parts, s, 'red', bar, side, 1);
+    onWall(parts, s, 'green', r(z2 - 0.035, y1 - 0.05, z2 + 0.035, y1 + 0.05), side, 1);
+    if (!green) continue;
+    // Green circle with the clover left white (four leaves as holes).
+    const leaves = [
+      [0, 0.016],
+      [0, -0.016],
+      [0.016, 0],
+      [-0.016, 0],
+    ] as const;
+    const q = r(z1 - 0.034, y3 - 0.034, z1 + 0.034, y3 + 0.034);
+    onWall(parts, s, 'green', circle(z1, y3, 0.05, 24), side, 1, [q]);
+    onWall(parts, s, 'green', q, side, 1, leaves.map(([dz, dy]) => circle(z1 + dz, y3 + dy, 0.0105, 12)));
   }
 }

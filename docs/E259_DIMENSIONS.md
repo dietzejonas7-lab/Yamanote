@@ -22,7 +22,10 @@ Werte in `src/sim/e259.ts`. Was nicht in den Quellen steht, ist dort als `PLACEH
 | Sitzplätze | 1: 40 · 2–4: 56 · 5: 54 · 6: 28 | ja |
 | Front | hoher Führerstand, Übergangstür in der Mitte (automatischer Faltenbalg), Frontscheibe dreidimensional gewölbt, drei Wischer | ja |
 | Farben | Weiß (ポーラホワイト), Fensterbereich schwarz (コズミックブラック) von der Fensterunterkante bis zur Dachschulter, Dach rot (ホリゾンタルカーマイン); seit 2023 Übergangstür silbern, Schriftzug „SERIES E259“ | ja |
-| Klimaanlage | AU302A unter dem Wagenboden (Dach frei) | ja |
+| Klimaanlage | AU302A unter dem Wagenboden (Dach frei), eine je Wagen | ja |
+| Unterflur | SC90A-Wechselrichter auf モハE259, SC89A-SIV auf モハE258, Schraubenkompressor auf den Wagen mit gerader Nummer | ja |
+| Drehgestelle | DT77 (Triebwagen), TR262 (Steuerwagen vorn), TR262A (Steuerwagen hinten); Achslenker-Bauart, mit Schlingerdämpfern | ja |
+| Innenraum | Decke 2 305 mm über dem Boden, Gepäckablagen ohne Klappen, Rollos; Sitze 2 + 2 drehbar, schwarz mit roten Kopfteilbezügen; Green Car Leder, Wände in Holzoptik, Teppich; Boden Schachbrettmuster | ja |
 
 ## Fotos (nur angesehen und ausgemessen, nicht im Repo)
 
@@ -57,6 +60,11 @@ Daraus abgeleitet (≈, `PLACEHOLDER`):
     dunkel-marineblau, die Kanzel ebenso. Bei der alten Farbgebung war dieser Teil weiß.
   - Dahinter Personaltür mit Fenster.
 
+Weitere Commons-Fotos (Dezember 2026, nur angesehen): `JR-EastE259-DT77.jpg`, `Truck TR262A TscE259.jpg`,
+`JR-EastE259-AU302A.jpg`, `JR-EastE259-SC90A.jpg`, `JR-EastE259-SC89A.jpg`, `JR-EastE259-MH3124-C1600SN3B.jpg`,
+`E259 interior 20091017.JPG`, `Baggage rack E259.jpg`, `Green car (54189074020).jpg`, `259系kei damper.jpg`,
+`MohaE258-501.jpg`. Daraus: Wagennummer unten am Kasten (≈ 0,2 m über der Unterkante), Schlingerdämpfer.
+
 ## Mod-Screenshots des Nutzers (nur angesehen, nicht im Repo)
 
 20 Bildschirmfotos einer N'EX-Mod (Transport-Fever-Stil, aktuelle Farbgebung), 16.12.2026. Übernommen
@@ -80,6 +88,9 @@ eine längere Nase, die Türen sitzen dort ≈ 1 m weiter vorn). Übernommen:
 - Türen mit runden Ecken, Fenster ≈ 0,46 × 1,0 m (Personaltür ≈ 0,34 × 0,58 m).
 - Faltenbalg über die volle Breite, Wagenenden leicht abgerundet.
 - Dach der Steuerwagen: zwei schwarze Antennen hinter der Kanzel, graue Pilzantennen paarweise, ein Kasten.
+- Durch die Fenster sichtbare Sitze (schwarz, rote Kopfteilbezüge); Unterflur braune Kästen mit Fugen,
+  Griffen und Lüftungsgittern, Drehgestelle dunkel; Wagennummer unten am Kasten; Schilder neben der Tür
+  (Rauchverbot und grünes Schild nebeneinander, darunter beim Green Car das Kleeblatt).
 
 Nicht belegt (Platzhalter): Drehzapfenabstand, Form und Länge der Nase, Kastenunterkante,
 Höhe des schwarzen Bands, Türhöhe und Türfenster, Fensterteilung, Lage der Stromabnehmer,

@@ -428,6 +428,22 @@ Calls und 65–78 k Dreiecke je Bild.
   - Neuer Wagentyp `moha258-500` (Wagen 4, モハE258-501), damit jeder Wagen seine eigene Nummer trägt.
   - Faltenbalg mit drei Rippen.
   Draw Calls je Wagen jetzt 4 (Kasten, Glas, zwei Decal-Schichten); Steuerwagen ≈ 45 000 Dreiecke.
+  Sechste Fassung (Nutzer: „gesamtes Modell realistischer/detailreicher“, „an dem Modell orientieren, wo ich
+  dir die Bilder geschickt habe“), nach den Mod-Screenshots, Fakten aus ja Wikipedia und Commons-Fotos:
+  - Fenster sind echte Öffnungen: Die Seitenwand im Fensterbereich ist eigene Fläche mit Löchern
+    (`loftBands(..., opening)` in `section.ts`), leicht getöntes Glas (`nexWindow`, durchsichtig).
+  - Fahrgastraum dahinter (`tools/model/e259/interior.ts`): Sitze 2 + 2, schwarz mit roten Kopfteilbezügen
+    (wie in der Mod und laut ja Wikipedia), Teilung 1 020 mm, Green Car 1 160 mm mit Holzdekor-Wänden,
+    Gepäckablagen, Decke mit Lichtband, Innenwände mit denselben Öffnungen (man sieht durch den Wagen),
+    Stirnwände mit Glastür. Alle Sitze zeigen Richtung Wagen 6. Unbeleuchtet gezeichnet (eine Mesh
+    `interior`, `MeshBasicMaterial`, Schattierung einmal im Generator eingebacken, `parts.ts`).
+  - Unterflur je Wagentyp (`tools/model/e259/underfloor.ts`): Klimaanlage AU302A unter jedem Wagen,
+    Wechselrichter SC90A (モハE259), SIV SC89A (モハE258), Kompressor (Wagen 2, 4, 6); Aussehen wie in der
+    Mod: braune Kästen mit Fugen und Griffen, Lüftungsgitter; Drehgestelle dunkel mit Schlingerdämpfern.
+    Eigene Farben über `new Parts(recolor)`.
+  - Wagennummern unten am Kasten (Mod und Fotos), Türschilder wie in der Mod.
+  Draw Calls je Wagen 6 (dazu Fensterglas und Innenraum); Steuerwagen ≈ 49 000 Dreiecke, Mittelwagen
+  17 000–20 000.
 
 ## Ideen für später (Nutzer, 16.12.2026 – nur gemerkt, noch nicht umsetzen)
 

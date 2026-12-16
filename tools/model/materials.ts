@@ -48,7 +48,22 @@ export type MaterialName =
   | 'nexWhite'
   | 'nexRed'
   | 'nexDark'
-  | 'nexGrey';
+  | 'nexGrey'
+  | 'nexUnder'
+  | 'nexUnderLight'
+  | 'nexBogie'
+  | 'nexWindow'
+  | 'nexSeat'
+  | 'nexSeatBase'
+  | 'nexHeadrest'
+  | 'nexCabinWall'
+  | 'nexWood'
+  | 'nexCabinFloor'
+  | 'nexCarpet'
+  | 'nexCeiling'
+  | 'nexCeilingLight'
+  | 'nexRack'
+  | 'nexPartition';
 
 function standard(name: string, color: number, roughness: number, metalness = 0): MeshStandardMaterial {
   return new MeshStandardMaterial({ name, color, roughness, metalness });
@@ -129,5 +144,24 @@ export function createMaterials(): Record<MaterialName, MeshStandardMaterial> {
     nexDark: standard('nexDark', 0x29303c, 0.25),
     // Light warm grey of the end fields and the cab shoulder (2023 colours, mod screenshots).
     nexGrey: standard('nexGrey', 0xc9c8c0, 0.4),
+    // Underfloor equipment brown, louvres lighter, bogie frames near black (the user's mod screenshots).
+    nexUnder: standard('nexUnder', 0x5f4d40, 0.8),
+    nexUnderLight: standard('nexUnderLight', 0x8a7363, 0.7),
+    nexBogie: standard('nexBogie', 0x262523, 0.7),
+    // Passenger windows: lightly tinted, the room behind shows (mod screenshots). PLACEHOLDER(e259-colors): tint ≈.
+    nexWindow: clear('nexWindow', 0x1a2126, 0.05, 0.45),
+    // Passenger room (ja: black seats with red head-rest covers; Green car walls in wood grain).
+    // Unlit colours (tools/model/parts.ts), so a little darker than the real surfaces.
+    nexSeat: standard('nexSeat', 0x2b2c31, 0.9),
+    nexSeatBase: standard('nexSeatBase', 0x4a4d52, 0.6),
+    nexHeadrest: standard('nexHeadrest', 0xc0202c, 0.9),
+    nexCabinWall: standard('nexCabinWall', 0xc9cbc8, 0.7),
+    nexWood: standard('nexWood', 0x80634a, 0.7),
+    nexCabinFloor: standard('nexCabinFloor', 0x85878a, 0.9),
+    nexCarpet: standard('nexCarpet', 0x5b4d48, 0.95),
+    nexCeiling: standard('nexCeiling', 0xd4d6d3, 0.7),
+    nexCeilingLight: standard('nexCeilingLight', 0xf4f4ee, 0.5),
+    nexRack: standard('nexRack', 0xa7abae, 0.5),
+    nexPartition: standard('nexPartition', 0x5d6a70, 0.3),
   };
 }

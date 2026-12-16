@@ -90,13 +90,61 @@ export interface BodyRing {
 
 const STRIP_MATERIAL: Record<Strip, MaterialName> = { bottom: 'underfloor', side: 'nexWhite', fillet: 'nexRed', roof: 'nexRed' };
 
-/** Lofts the strips through the rings; `paint` overrides strip colours (grey shoulder at the cab). */
-export function loftBands(parts: Parts, ring: BandRing, rings: BodyRing[], paint: Partial<Record<Strip, MaterialName>> = {}): void {
-  for (const { strip, idx } of ring.strips) {
-    const sub = rings.map((r) => ({
+/** Ring index (right side) of the lowest point of the upright wall, above the narrowing. */
+export function uprightFrom(ring: BandRing): number {
+  const s = ring.section;
+  for (let i = 1; i <= ring.shoulderRight; i++) if (ring.pts[i]![1] >= s.taperTop - 1e-9) return i;
+  return ring.shoulderRight;
+}
+
+/** Height of the lowest point of the upright wall (the bottom of a window opening, sides.ts). */
+export function uprightBottom(ring: BandRing): number {
+  return ring.pts[uprightFrom(ring)]![1];
+}
+
+/** Rings cut to [z0, z1] (scalar z, constant section there). */
+function cutRings(rings: BodyRing[], z0: number, z1: number): BodyRing[] {
+  const zs = rings.map((r) => r.z as number);
+  const inside = rings.filter((_, i) => zs[i]! > z0 && zs[i]! < z1);
+  const at = (z: number): BodyRing => {
+    const exact = rings.find((_, i) => Math.abs(zs[i]! - z) < 1e-9);
+    if (exact) return exact;
+    const i = Math.max(0, zs.findIndex((v) => v > z) - 1);
+    return { pts: rings[i]!.pts, z };
+  };
+  return z1 - z0 > 1e-6 ? [at(z0), ...inside, at(z1)] : [];
+}
+
+/**
+ * Lofts the strips through the rings; `paint` overrides strip colours (grey
+ * shoulder at the cab). With `opening` the upright wall is left out between
+ * its z0 and z1: there the window wall with its openings takes over.
+ */
+export function loftBands(parts: Parts, ring: BandRing, rings: BodyRing[], paint: Partial<Record<Strip, MaterialName>> = {}, opening?: { z0: number; z1: number }): void {
+  const n = ring.pts.length;
+  const from = uprightFrom(ring);
+  const upper = new Set<number>();
+  for (let i = from; i <= ring.shoulderRight; i++) upper.add(i).add((n + 1 - i) % n);
+  const add = (material: MaterialName, idx: number[], part: BodyRing[]) => {
+    if (part.length < 2) return;
+    const sub = part.map((r) => ({
       pts: idx.map((i) => r.pts[i]!),
       z: typeof r.z === 'number' ? r.z : idx.map((i) => (r.z as number[])[i]!),
     }));
-    parts.add(paint[strip] ?? STRIP_MATERIAL[strip], loft(sub, false));
+    parts.add(material, loft(sub, false));
+  };
+  for (const { strip, idx } of ring.strips) {
+    const material = paint[strip] ?? STRIP_MATERIAL[strip];
+    if (!opening || strip !== 'side') {
+      add(material, idx, rings);
+      continue;
+    }
+    // Lower wall (with the narrowing) all along, the upright part only outside the opening.
+    const top = idx.filter((i) => upper.has(i));
+    const low = idx.filter((i) => !upper.has(i) || i === from || i === (n + 1 - from) % n);
+    add(material, low, rings);
+    const zs = rings.map((r) => r.z as number);
+    add(material, top, cutRings(rings, zs[0]!, opening.z0));
+    add(material, top, cutRings(rings, opening.z1, zs.at(-1)!));
   }
 }

@@ -25,13 +25,15 @@ import { roundedRect } from '../loft.ts';
 import type { MaterialName } from '../materials.ts';
 import type { Parts } from '../parts.ts';
 import type { BodySection, Pt } from '../profile.ts';
-import { sideFlat } from '../side.ts';
+import { reveal, sideFlat } from '../side.ts';
 import { rows } from './facePatch.ts';
 
 const MULLION_M = 0.07;
 const SEAM_M = 0.016;
 /** Everything laid on the body stands this far proud of it. */
 export const LIFT_M = 0.003;
+/** Inner face of the side wall (passenger room, interior.ts). PLACEHOLDER(e259-interior): wall thickness ≈. */
+export const INNER_WALL_X_M = 1.41;
 /** Door windows (w × h, centre height): passenger doors tall and narrow, the crew door's shorter. */
 const DOOR_WINDOW = { w: 0.46, h: 1.0, y: 2.45 };
 const CREW_WINDOW = { w: 0.34, h: 0.58, y: 2.59 };
@@ -103,20 +105,34 @@ function addWindow(parts: Parts, s: BodySection, zc: number, yc: number, w: numb
 
 /**
  * Black band from z0 to z1 with glass panes of about `pane` m; `display`
- * puts the destination display at the z0 (−1) or z1 (+1) end.
+ * puts the destination display at the z0 (−1) or z1 (+1) end. Under the
+ * band the upright wall from `wallBottom` to the shoulder is built here with
+ * real openings (the body loft leaves it out, section.ts); the tinted glass
+ * lets the passenger room (interior.ts) show through. Returns the panes.
  */
-export function addWindowBand(parts: Parts, s: BodySection, z0: number, z1: number, pane = 3.4, display: -1 | 0 | 1 = 0): void {
+export function addWindowBand(parts: Parts, s: BodySection, z0: number, z1: number, wallBottom: number, pane = 3.4, display: -1 | 0 | 1 = 0): Pt[][] {
   const top = s.sideTop;
   const inner = z1 - z0 - 0.24;
   const n = Math.max(1, Math.round(inner / pane));
   const w = (inner - (n - 1) * MULLION_M) / n;
   const y = E259_WINDOW_BOTTOM_M + E259_WINDOW_HEIGHT_M / 2;
-  const holes: Pt[][] = [];
+  const panes: Pt[][] = [];
   for (let i = 0; i < n; i++) {
     const pane = roundedRect(z0 + 0.12 + w / 2 + i * (w + MULLION_M), y, w, E259_WINDOW_HEIGHT_M, 0.05);
-    onSide(parts, 'glass', s, pane);
-    holes.push(pane);
+    onSide(parts, 'nexWindow', s, pane);
+    panes.push(pane);
   }
+  const wall: Pt[] = [
+    [z0, wallBottom],
+    [z1, wallBottom],
+    [z1, top],
+    [z0, top],
+  ];
+  for (const side of [1, -1] as const) {
+    parts.add('nexWhite', sideFlat(wall, side, s.halfWidth, panes));
+    for (const p of panes) parts.add('black', reveal(p, side, s.halfWidth, s.halfWidth - INNER_WALL_X_M));
+  }
+  const holes = [...panes];
   if (display !== 0) {
     const d = DISPLAY;
     const yd = (E259_WINDOW_BOTTOM_M + E259_WINDOW_HEIGHT_M + top) / 2;
@@ -136,6 +152,7 @@ export function addWindowBand(parts: Parts, s: BodySection, z0: number, z1: numb
     }
   }
   onSide(parts, 'black', s, roundedRect((z0 + z1) / 2, (E259_BAND_BOTTOM_M + top) / 2, z1 - z0, top - E259_BAND_BOTTOM_M, 0.03), holes);
+  return panes;
 }
 
 /** Light grey field in the band zone from z0 to z1 (car ends without windows). */
