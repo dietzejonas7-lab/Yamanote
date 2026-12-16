@@ -13,10 +13,17 @@ describe('settings', () => {
     expect(parseSettings('not json').orientation).toBe('portrait');
   });
 
+  it('keeps sound on unless switched off', () => {
+    expect(DEFAULT_SETTINGS.sound).toBe(true);
+    expect(parseSettings('{"orientation":"portrait"}').sound).toBe(true);
+    expect(parseSettings('{"sound":false}').sound).toBe(false);
+    expect(parseSettings('{"sound":"no"}').sound).toBe(true);
+  });
+
   it('round-trips through a storage', () => {
     const store = new Map<string, string>();
     const storage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) };
-    saveSettings({ orientation: 'landscape' }, storage);
-    expect(loadSettings(storage).orientation).toBe('landscape');
+    saveSettings({ orientation: 'landscape', sound: false }, storage);
+    expect(loadSettings(storage)).toEqual({ orientation: 'landscape', sound: false });
   });
 });
