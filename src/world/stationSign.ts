@@ -17,7 +17,7 @@ const SIGN_HEIGHT_M = 0.8;
 const SIGN_DEPTH_M = 0.12;
 const SIGN_BOTTOM_M = 2.35;
 /** Yamanote line colour (ウグイス). */
-const LINE_GREEN = '#80c241';
+export const LINE_GREEN = '#80c241';
 const PX = 500;
 
 function drawNeighbour(ctx: CanvasRenderingContext2D, st: StationName | undefined, x: number, y: number, align: 'left' | 'right') {

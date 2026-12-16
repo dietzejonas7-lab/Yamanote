@@ -353,14 +353,20 @@ Calls und 65–78 k Dreiecke je Bild.
   Weichenradius ≥ 250 m, Weichen tangential, Gleisabstand ≥ 4 m außerhalb der Weichen
   (`tools/line/sideTracksBuild.ts`). Weichenantriebe und Prellböcke: `src/world/trackFurniture.ts`.
 
+- **Bahnhofs-Baukasten, Teil 3 (16.12.2026):** je Inselbahnsteig zwei Treppenabgänge mit Treppe und
+  Rolltreppe (Öffnung im Bahnsteig, Brüstung, Schacht nach unten; das Dach überspannt sie ohne Stützen),
+  Bänke Rücken an Rücken, LED-Leuchtbänder unter dem Dach, Geländer an den Bahnsteigenden und
+  Gleisschilder 番線表示 vor den Treppen (Gleisnummer, Linie, 「…方面」). Die Parallellinie heißt
+  vorläufig 浜手線 (Hamate Line, `parallelLine` in der Streckenbeschreibung). Neue Dateien:
+  `platformFurnitureLayout.ts`, `platformStairs.ts`, `platformFurniture.ts`, `trackSign.ts`, `kitBoxes.ts`.
+
 ## Als Nächstes
 
 - **Blaue Züge der Parallellinie:** Vorbild klären (Nutzer meint die blauen Züge wie in Kanda, also
   Keihin-Tōhoku, E233-1000) – als realer Zug nach denselben Regeln wie der E235 (Maße aus Quellen).
 
-- **Erfundene Strecke ausbauen:** Bahnhofs-Baukasten Teil 3 (Treppen und Rolltreppen nach unten,
-  Bänke, Beleuchtung unter dem Dach, Bahnsteigenden mit Geländer, kleine Schilder mit Gleisnummer und
-  Richtung; Türen von Zug und Bahnsteig öffnen beim Halt), Viadukt mit Brüstungen,
+- **Erfundene Strecke ausbauen:** Türen von Zug und Bahnsteig öffnen beim Halt; Verteilerebene unter
+  den Bahnsteigen; Weichen detaillierter (Zungen, Herzstück, Radlenker), Viadukt mit Brüstungen,
   Oberleitung, Höhenprofil; später weitere Bahnhöfe bis zum Ring. Namen jederzeit in
   `tools/line/definition.ts` änderbar.
 
