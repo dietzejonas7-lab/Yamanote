@@ -37,16 +37,20 @@ export interface SmallPlatform {
   /** Lateral offset of the edge at the track. */
   edge: number;
   width: number;
+  /** Trains at this platform run towards increasing s. */
+  forward: boolean;
 }
 
 /** The platforms of a small station with the side their track is on (the one of `line` at an edge). */
 export function smallPlatforms(platforms: readonly PlatformData[], sideTracks: readonly SideTrack[], line: TrackLine): SmallPlatform[] {
   return platforms.map((p) => {
     const mid = (p.s0 + p.s1) / 2;
-    const at = (o: number) => sideTracks.some((t) => t.line === line && Math.abs((offsetAt(t, mid) ?? Infinity) - o) < 0.01);
-    const side: 1 | -1 = at(p.left + PLATFORM_EDGE_OFFSET_M) ? 1 : -1;
-    if (side === -1 && !at(p.right - PLATFORM_EDGE_OFFSET_M)) throw new Error(`${p.id}: no ${line} track at its edges`);
-    return { platform: p, side, edge: side === 1 ? p.left : p.right, width: p.left - p.right };
+    const at = (o: number) => sideTracks.find((t) => t.line === line && Math.abs((offsetAt(t, mid) ?? Infinity) - o) < 0.01);
+    const left = at(p.left + PLATFORM_EDGE_OFFSET_M);
+    const track = left ?? at(p.right - PLATFORM_EDGE_OFFSET_M);
+    if (!track) throw new Error(`${p.id}: no ${line} track at its edges`);
+    const side: 1 | -1 = left ? 1 : -1;
+    return { platform: p, side, edge: side === 1 ? p.left : p.right, width: p.left - p.right, forward: track.forward };
   });
 }
 

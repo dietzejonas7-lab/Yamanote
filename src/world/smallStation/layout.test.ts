@@ -2,15 +2,15 @@ import { describe, expect, it } from 'vitest';
 import type { PlatformData, SideTrack } from '../routeData.ts';
 import { CANOPY_END_GAP_M, lateralAt, smallCanopy, smallPlatforms, spaced } from './layout.ts';
 
-const track = (name: string, offset: number): SideTrack => ({ name, line: 'main', forward: true, s0: 0, offsets: [offset, offset, offset] });
+const track = (name: string, offset: number, forward = true): SideTrack => ({ name, line: 'main', forward, s0: 0, offsets: [offset, offset, offset] });
 const platform = (id: string, left: number, right: number): PlatformData => ({ id, station: 'M01', tracks: id, s0: 0, s1: 2, left, right });
 
 describe('small station layout', () => {
   it('finds the side of each platform its track runs along', () => {
-    const tracks = [track('a', -50), track('b', -54)];
+    const tracks = [track('a', -50), track('b', -54, false)];
     const [p1, p2] = smallPlatforms([platform('1', -42.5, -48.5), platform('2', -55.5, -61.5)], tracks, 'main');
-    expect(p1).toMatchObject({ side: -1, edge: -48.5, width: 6 });
-    expect(p2).toMatchObject({ side: 1, edge: -55.5, width: 6 });
+    expect(p1).toMatchObject({ side: -1, edge: -48.5, width: 6, forward: true });
+    expect(p2).toMatchObject({ side: 1, edge: -55.5, width: 6, forward: false });
     // u runs from the track edge to the back
     expect(lateralAt(p1!, 6)).toBe(-42.5);
     expect(lateralAt(p2!, 6)).toBe(-61.5);

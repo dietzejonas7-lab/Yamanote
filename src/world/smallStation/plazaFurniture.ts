@@ -3,10 +3,11 @@
  * a stand-alone IC card reader (入場) and a drinks vending machine. Drawn
  * here: no logos or brands, only the invented station name.
  */
-import { BoxGeometry, CanvasTexture, Group, Mesh, MeshStandardMaterial, SRGBColorSpace, type Material, type Matrix4 } from 'three';
+import { Group, MeshStandardMaterial, type CanvasTexture } from 'three';
 import type { StationName } from '../routeData.ts';
 import type { TrackPath } from '../trackPath.ts';
 import { PLAZA_TOP_M, type Underpass } from './access.ts';
+import { canvasTexture, faced } from './boards.ts';
 import { SHELTER_ROOF_M } from './plaza.ts';
 import { span } from './underpass.ts';
 
@@ -14,17 +15,6 @@ import { span } from './underpass.ts';
 const SIGN_M: [number, number] = [2.6, 0.65];
 const READER_M = { across: 0.32, up: 1.15, along: 0.28 };
 const VENDING_M = { width: 1.0, up: 1.83, depth: 0.75 };
-
-function canvasTexture(w: number, h: number, paint: (ctx: CanvasRenderingContext2D) => void): CanvasTexture {
-  const c = document.createElement('canvas');
-  c.width = w;
-  c.height = h;
-  paint(c.getContext('2d')!);
-  const t = new CanvasTexture(c);
-  t.colorSpace = SRGBColorSpace;
-  t.anisotropy = 4;
-  return t;
-}
 
 function signTexture(st: StationName & { id: string }): CanvasTexture {
   return canvasTexture(1024, 256, (ctx) => {
@@ -114,22 +104,6 @@ function vendingTexture(): CanvasTexture {
     ctx.font = '500 14px sans-serif';
     ctx.fillText('取出口', 108, 455);
   });
-}
-
-/**
- * A box showing its texture on the given faces (BoxGeometry order: 0 +x, 1 −x,
- * 4 +z, 5 −z); the other faces take the texture's colour at `plain` (u, v).
- * One material, one draw call.
- */
-function faced(m: Matrix4, material: Material, faces: readonly number[], plain: [number, number]): Mesh {
-  const g = new BoxGeometry(1, 1, 1);
-  const uv = g.getAttribute('uv');
-  for (let f = 0; f < 6; f++) if (!faces.includes(f)) for (let i = f * 4; i < f * 4 + 4; i++) uv.setXY(i, ...plain);
-  g.clearGroups();
-  const mesh = new Mesh(g, material);
-  mesh.matrixAutoUpdate = false;
-  mesh.matrix.copy(m);
-  return mesh;
 }
 
 export function createPlazaFurniture(path: TrackPath, u: Underpass, station: StationName & { id: string }): Group {

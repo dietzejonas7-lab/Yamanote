@@ -5,8 +5,8 @@ import type { SmallPlatform } from './layout.ts';
 import { padRect } from './plaza.ts';
 
 const platform = (id: string, left: number, right: number): PlatformData => ({ id, station: 'M01', tracks: id, s0: 100, s1: 330, left, right });
-const p1: SmallPlatform = { platform: platform('1', -42.5, -48.5), side: -1, edge: -48.5, width: 6 };
-const p2: SmallPlatform = { platform: platform('2', -55.5, -61.5), side: 1, edge: -55.5, width: 6 };
+const p1: SmallPlatform = { platform: platform('1', -42.5, -48.5), side: -1, edge: -48.5, width: 6, forward: true };
+const p2: SmallPlatform = { platform: platform('2', -55.5, -61.5), side: 1, edge: -55.5, width: 6, forward: false };
 
 describe('small station access', () => {
   const u = smallAccess([p1, p2]);
