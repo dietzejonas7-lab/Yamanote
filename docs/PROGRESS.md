@@ -319,6 +319,11 @@ Calls und 65–78 k Dreiecke je Bild.
   Formationshöhe (0,6 m unter SO, prozedurale Textur, Öffnungen über den Treppenschächten). Die Treppen der
   Inselbahnsteige führen jetzt in Schächte unter dem Boden (Unterführung noch nicht gebaut). Offene Punkte
   `ballast-bed`, `track-height`.
+- **Freie Kamera (18.12.2026, Wunsch des Nutzers):** Knopf „FREI“ neben „AUSSEN“. Wischen auf dem Bild =
+  umschauen, Joystick unten rechts = gehen (langsam bis 12 m/s, quadratisch), ▲▼ = höher/tiefer; am Rechner
+  W A S D / Pfeile, Q E, Umschalt = schnell, Mausrad = vor. Startet dort, wo die Kamera gerade ist; Fahrhebel
+  und Tacho sind solange ausgeblendet. Die Strecke wird um die Kamera nachgeladen (`src/world/nearestS.ts`).
+  Für Werkzeuge: `?free=<s>,<seitlich>,<Höhe>,<Gier°>,<Neigung°>` (`src/render/freeCamera.ts`, `src/ui/freeCamPad.ts`).
 - Phase 3 begonnen, Kanda zuerst (14.12.2026, ohne Fotos des Nutzers): **Gleislayout und alle Bahnsteige.**
   Die Pipeline übernimmt jetzt die Nachbargleise aus OSM (`tools/lib/sideTracks.ts`): alle Gleise auf
   derselben OSM-Ebene wie unser Gleis bis 45 m seitlich, als seitlicher Abstand je Meter s

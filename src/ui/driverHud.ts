@@ -1,6 +1,6 @@
 /**
  * Driver HUD: master controller, speedometer, next stop, autopilot, wiper
- * and outside-view buttons.
+ * and view buttons (cab, outside, free camera).
  * Portrait and landscape layouts live in driverHud.css.
  */
 import './driverHud.css';
@@ -11,13 +11,16 @@ import { createMasterController } from './masterController.ts';
 import { createSpeedometer } from './speedometer.ts';
 import { createStopPanel } from './stopPanel.ts';
 
+/** Cab view, outside view (orbit round the train) or free camera. */
+export type ViewMode = 'cab' | 'outside' | 'free';
+
 export interface DriverHudActions {
   lever(notch: Notch): void;
   autopilot(on: boolean): void;
   /** The moving windscreen wiper on or off. */
   wiper(on: boolean): void;
-  /** Outside view on or off (cab view). */
-  outside(on: boolean): void;
+  /** Switch the view. */
+  view(mode: ViewMode): void;
   /** Outside view: orbit the rear end of the train instead of the lead end. */
   rear(on: boolean): void;
 }
@@ -31,11 +34,12 @@ export function createDriverHud(
   root: HTMLElement,
   stations: readonly StationData[],
   actions: DriverHudActions,
-  outside = false,
+  initialView: ViewMode = 'cab',
   rearView = false,
 ): DriverHud {
   const box = document.createElement('div');
   box.className = 'driver-hud';
+  box.dataset.view = initialView;
   root.appendChild(box);
 
   const updateStop = createStopPanel(box, stations);
@@ -62,7 +66,7 @@ export function createDriverHud(
   view.className = 'auto-button';
   view.textContent = 'AUSSEN';
   view.setAttribute('aria-label', 'Außenansicht');
-  view.setAttribute('aria-pressed', String(outside));
+  view.setAttribute('aria-pressed', String(initialView === 'outside'));
   gauge.appendChild(view);
   // Only in the outside view: look at the rear end (tail lamps, flowers).
   const rear = document.createElement('button');
@@ -71,14 +75,24 @@ export function createDriverHud(
   rear.textContent = 'HECK';
   rear.setAttribute('aria-label', 'Zugende ansehen');
   rear.setAttribute('aria-pressed', String(rearView));
-  rear.hidden = !outside;
+  rear.hidden = initialView !== 'outside';
   gauge.appendChild(rear);
-  view.addEventListener('click', () => {
-    const on = view.getAttribute('aria-pressed') !== 'true';
-    view.setAttribute('aria-pressed', String(on));
-    rear.hidden = !on;
-    actions.outside(on);
-  });
+  const free = document.createElement('button');
+  free.type = 'button';
+  free.className = 'auto-button';
+  free.textContent = 'FREI';
+  free.setAttribute('aria-label', 'Freie Kamera');
+  free.setAttribute('aria-pressed', String(initialView === 'free'));
+  gauge.appendChild(free);
+  const setView = (mode: ViewMode) => {
+    box.dataset.view = mode;
+    view.setAttribute('aria-pressed', String(mode === 'outside'));
+    free.setAttribute('aria-pressed', String(mode === 'free'));
+    rear.hidden = mode !== 'outside';
+    actions.view(mode);
+  };
+  view.addEventListener('click', () => setView(box.dataset.view === 'outside' ? 'cab' : 'outside'));
+  free.addEventListener('click', () => setView(box.dataset.view === 'free' ? 'cab' : 'free'));
   rear.addEventListener('click', () => {
     const on = rear.getAttribute('aria-pressed') !== 'true';
     rear.setAttribute('aria-pressed', String(on));
