@@ -24,9 +24,10 @@ import type { BandRing } from './section.ts';
 
 /** Paint lines along q, the distance (m) back from the face (nose part stretched to 1.8 m). */
 const CANOPY = {
-  /** Window sill height at the face and its rise per metre of q. */
+  /** Window sill: at the face edge (FACE.sillEdge), falling over sillSweep to `sill`, which rises by sillRise per metre of q. */
   sill: FACE.sill,
   sillRise: 0.04,
+  sillSweep: 1.0,
   /** Window top this far (arc) below the end of the shoulder fillet; it climbs to the pillar over faceBlend. */
   topBelowFillet: 0.17,
   faceBlend: 1.0,
@@ -82,7 +83,8 @@ function cuts(pts: P3[], q: number, shoulder: number, fillet: number, edges: Fac
   const sRe = acc[fillet]!;
   const sY = (y: number) => arcWhere(pts, acc, 1, y);
   const blend = smoothstep(0, c.faceBlend, q);
-  const sill = lerp(sY(c.sill + c.sillRise * q), sRe, smoothstep(c.tailFrom, c.tip, q));
+  const front = (FACE.sillEdge - c.sill) * (1 - smoothstep(0, c.sillSweep, q));
+  const sill = lerp(sY(c.sill + c.sillRise * q + front), sRe, smoothstep(c.tailFrom, c.tip, q));
   const top = lerp(sY(edges.e1), sRe - c.topBelowFillet, blend);
   const head = Math.max(sill, lerp(top, sRe, smoothstep(2.4, c.tip, q)));
   const brow = lerp(sY(edges.e2) - sY(edges.e1), c.brow, blend) * (1 - smoothstep(c.tip, FROM, q));

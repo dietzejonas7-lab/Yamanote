@@ -49,6 +49,8 @@ export type MaterialName =
   | 'nexRed'
   | 'nexDark'
   | 'nexGrey'
+  | 'nexPanel'
+  | 'nexCoupler'
   | 'nexUnder'
   | 'nexUnderLight'
   | 'nexBogie'
@@ -144,6 +146,9 @@ export function createMaterials(): Record<MaterialName, MeshStandardMaterial> {
     nexDark: standard('nexDark', 0x29303c, 0.25),
     // Light warm grey of the end fields and the cab shoulder (2023 colours, mod screenshots).
     nexGrey: standard('nexGrey', 0xc9c8c0, 0.4),
+    // Front panel of the E259, darker than the body stainless as on the mod screenshots. PLACEHOLDER(e259-colors).
+    nexPanel: standard('nexPanel', 0x979ca1, 0.3),
+    nexCoupler: standard('nexCoupler', 0x45484b, 0.6),
     // Underfloor equipment brown, louvres lighter, bogie frames near black (the user's mod screenshots).
     nexUnder: standard('nexUnder', 0x5f4d40, 0.8),
     nexUnderLight: standard('nexUnderLight', 0x8a7363, 0.7),

@@ -71,8 +71,10 @@ Weitere Commons-Fotos (Dezember 2026, nur angesehen): `JR-EastE259-DT77.jpg`, `T
 wurden nur Formen und die Farbaufteilung; Maße und Lagen bleiben aus den Quellen und Fotos oben (die Mod hat
 eine längere Nase, die Türen sitzen dort ≈ 1 m weiter vorn). Übernommen:
 - Kanzel: dunkle Kuppel mit runder Hinterkante im roten Dach; schmale weiße Braue; darunter das
-  Seitenfenster, vorn hoch (≈ 3,15–3,65 m), nach hinten spitz auslaufend, eine Teilung; die weißen Säulen
-  neben der Frontscheibe laufen über die Ecke in die Braue.
+  Seitenfenster, nach hinten spitz auslaufend, eine Teilung. Von vorn (Dezember 2026, 2. Vergleich): die
+  oberen Ecken sind weiß; vom Seitenfenster sieht man nur ein schmales dunkles „Ohr“ direkt neben dem
+  Scheibenrahmen (≈ 3,34–3,74 m). Der schmale weiße Steg neben der Frontscheibe schwingt oben nach außen
+  und wird zur breiten Braue über dem Seitenfenster; dessen Unterkante steigt vorn zur Gesichtskante an.
 - Schulter über den Führerstandstüren hellgrau (≈ #C9C8C0), von der Kanzel bis zum Beginn des
   Fensterbands; das Dach bleibt rot.
 - Schwarzes Band von der Fensterunterkante (2,0 m) bis zur roten Schulter (≈ 3,17 m), Glas unten im Band;
@@ -82,9 +84,15 @@ eine längere Nase, die Türen sitzen dort ≈ 1 m weiter vorn). Übernommen:
   die Garniturnummer. Alles selbst als Formen gezeichnet (`tools/model/e259/lettering.ts`).
 - Scheinwerfer: fünfeckiges Gehäuse mit Fase, innere Kante lang und senkrecht, Unterkante zur Mitte
   fallend; zwei gleich große runde Lampen übereinander, unten ein roter LED-Streifen.
-- Unter der Front weiße Puffer neben der Kupplungsnische (≈ 0,62–0,98 m), darunter über die ganze Breite
-  ein schwarzer Streifen (≈ 0,40–0,62 m) und eine weiße Lippe (≈ 0,30–0,40 m); Fronten schräg, seitlich
-  als Keil nach hinten.
+- Mittelfeld (Übergangstür) dunkler als der Edelstahl, oben ein heller Streifen über einem Knick, unten
+  in der Mitte eine Kerbe über der Kupplung; auf den weißen Wangen die Oberkante eines Stoßfänger-Wulsts.
+- Unter der Front (Formen aus der Mod, Höhen aus dem Foto bei Sakura,
+  `JRE E259 between Sakura and Monoi 2024-09-22 2.jpg`, Maßstab über Schriftunterkante und Schienen):
+  zwischen den Puffern eine offene, dunkle Kupplungsöffnung (±0,6 m) mit großem Kupplungskopf und gestufter
+  Elektrokupplung darunter; weiße Puffer (≈ 0,42–0,90 m), darunter über die ganze Breite ein schwarzes Band
+  (≈ 0,26–0,42 m) und eine weiße Lippe (≈ 0,18–0,26 m). Die Fronten neigen sich unten vor, alle Kanten
+  steigen nach außen und um die Ecke an (von vorn eine U-Form), seitlich läuft die Schürze als Keil aus.
+  Zwischen Puffern und Kasten eine dunkle Fuge.
 - Türen mit runden Ecken, Fenster ≈ 0,46 × 1,0 m (Personaltür ≈ 0,34 × 0,58 m).
 - Faltenbalg über die volle Breite, Wagenenden leicht abgerundet.
 - Dach der Steuerwagen: zwei schwarze Antennen hinter der Kanzel, graue Pilzantennen paarweise, ein Kasten.
