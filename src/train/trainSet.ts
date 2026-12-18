@@ -8,7 +8,7 @@ import { CAR_LENGTH_M } from '../sim/e235.ts';
 import { type CarType, FORMATION } from '../sim/e235Formation.ts';
 import { type CarFrame, carFrame } from '../world/carBody.ts';
 import type { TrackPath } from '../world/trackPath.ts';
-import { findWipers } from './cab.ts';
+import { fillCabInCar, findWipers } from './cab.ts';
 import { DOOR_LEAF_TRAVEL_M, parseDoorLeaf } from './doorNodes.ts';
 import { enableShadows } from '../render/scene.ts';
 import { type EndDisplay, createEndDisplay, lightEnd } from './ledDisplay.ts';
@@ -91,6 +91,7 @@ export function createTrainSet(parent: Object3D): TrainSet {
     const near = [...new Set(Object.values(CAR_MODELS))];
     const files = [...near, ...near.map(farModel)];
     const loaded = new Map(await Promise.all(files.map(async (file) => [file, await loadModel(file)] as const)));
+    for (const file of near) fillCabInCar(loaded.get(file)!);
     for (const car of FORMATION) {
       const file = CAR_MODELS[car.type];
       const obj = new LOD();

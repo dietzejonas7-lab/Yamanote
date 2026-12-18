@@ -69,7 +69,7 @@ function endOutline(notch?: { half: number; top: number }): Pt[] {
   return [...bottom, [W, F], [W, WT], [CW, C], [-CW, C], [-W, WT]];
 }
 
-function sideWalls(parts: Parts, f: CabFrame): void {
+function sideWalls(parts: Parts, f: CabFrame, outerX: number): void {
   const d0 = f.zFace - CREW_DOOR.u1;
   const d1 = f.zFace - CREW_DOOR.u0;
   const wall: Pt[] = [
@@ -91,10 +91,10 @@ function sideWalls(parts: Parts, f: CabFrame): void {
     const x = side * W;
     const leafX = side * (W + LEAF_RECESS_M);
     walls.push(planeX(x, side > 0 ? -1 : 1, wall, [window]));
-    walls.push(revealX(window, x, side * OUTER_X));
+    walls.push(revealX(window, x, side * outerX));
     trim.push(revealX(rect(d0, F, d1, CREW_DOOR.top), x, leafX));
     leaves.push(planeX(leafX, side > 0 ? -1 : 1, rect(d0, F, d1, CREW_DOOR.top), [doorWindow]));
-    leaves.push(revealX(doorWindow, leafX, side * OUTER_X));
+    leaves.push(revealX(doorWindow, leafX, side * outerX));
     // Sloped strip between the wall top and the flat ceiling; the profile runs so that its right-hand side faces down into the room.
     const strip: Pt[] = side > 0 ? [[CW, C], [W, WT]] : [[-W, WT], [-CW, C]];
     walls.push(loft([{ pts: strip, z: f.zBack }, { pts: strip, z: f.zFront }], false));
@@ -184,10 +184,15 @@ function floor(parts: Parts, f: CabFrame): void {
   parts.add('yellow', mats, 'cabMats');
 }
 
-/** Floor, walls, ceiling and fittings of the cab of a car whose front face is at `zFace`. */
-export function addCabRoom(parts: Parts, f: CabFrame): void {
+/**
+ * Floor, walls, ceiling and fittings of the cab of a car whose front face is
+ * at `zFace`. The side window reveals reach out to `outerX`: the outside of
+ * the body for the cab model alone, the glass in a car body that has its own
+ * window reveals outside it.
+ */
+export function addCabRoom(parts: Parts, f: CabFrame, outerX = OUTER_X): void {
   floor(parts, f);
-  sideWalls(parts, f);
+  sideWalls(parts, f, outerX);
   frontWall(parts, f);
   ceiling(parts, f);
   backWall(parts, f);

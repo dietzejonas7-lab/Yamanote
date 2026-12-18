@@ -293,6 +293,13 @@ Calls und 65–78 k Dreiecke je Bild.
   (Nahfassung). Gelbe Haltegriffe über allen Vorrangsitzen (auch im Steuerwagen). Der zweite Steuerwagen
   クハE234 ist gespiegelt (`cabCarSaloon(true)`: Vorrangsitze rechts, Freifläche links). Mittelwagen nah
   jetzt 31–33 k Dreiecke, .glb 1,2–1,3 MB (vorher 0,57–0,68 MB).
+- **Führerstand von außen sichtbar (18.12.2026, Wunsch des Nutzers):** In der Nahfassung beider Steuerwagen
+  ist die Frontscheibe ein Loch mit Klarglas (`window`), schwarzer Laibung und Abschlussplatte bis zur
+  Laibung der Führerstands-Stirnwand; Seitenfenster und Türfenster des Führerstands ebenfalls klar.
+  Dahinter derselbe Führerstand wie in der Führerstandsansicht (`tools/model/cabInterior.ts`, ohne
+  Bildschirminhalte und ohne Fahrer), samt Fahrschalterhebel. Im Spiel leuchten die Führerstands-Meshes
+  (`cab…`, `mc…`) wie das Führerstandsmodell mit 35 % ihrer Farbe (`fillCabInCar`, eigene Materialkopien).
+  Steuerwagen nah 34 k Dreiecke, 85 Meshes. Fernfassung unverändert (geschlossene Front).
 - Phase 3 begonnen, Kanda zuerst (14.12.2026, ohne Fotos des Nutzers): **Gleislayout und alle Bahnsteige.**
   Die Pipeline übernimmt jetzt die Nachbargleise aus OSM (`tools/lib/sideTracks.ts`): alle Gleise auf
   derselben OSM-Ebene wie unser Gleis bis 45 m seitlich, als seitlicher Abstand je Meter s
