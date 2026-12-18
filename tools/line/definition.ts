@@ -6,7 +6,7 @@
  * Track order left → right in our direction of travel (Japan runs on the
  * left): parallel line (our direction) | ours | outer loop | parallel line
  * (other direction), 4 m apart, then a main-line pair for trains that pass
- * the stations without stopping (e.g. the Narita Express), straight
+ * the stations without stopping (express trains), straight
  * throughout. At every station the parallel line swings out on sine ramps
  * (tools/line/sideTracksBuild.ts) around two island platforms, one per
  * direction (pairedIslands). Partial tracks add switches and sidings: a

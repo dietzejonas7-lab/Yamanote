@@ -373,117 +373,33 @@ Calls und 65–78 k Dreiecke je Bild.
   aus dem Stopp-Tracker, getestet). Einstellung „Ton An/Aus“. Echte Aufnahmen ersetzen die Platzhalter
   (`door-chime`, `door-sound`).
 
-- **Durchfahrgleise (16.12.2026):** Gleispaar 本線 (`line: 'main'`) rechts außen für Züge ohne Halt wie
-  den N'EX, 20/24 m neben unserem Gleis, gerade an den Bahnhöfen vorbei; Abstellgleis 留置線 3
+- **Durchfahrgleise (16.12.2026):** Gleispaar 本線 (`line: 'main'`) rechts außen für Züge ohne Halt
+  (damals für den N'EX), 20/24 m neben unserem Gleis, gerade an den Bahnhöfen vorbei; Abstellgleis 留置線 3
   (s 740–1120) in der Lücke links davon. Eintrag `main-line` in OPEN_QUESTIONS.
 
-- **E259 Narita Express (16.12.2026, erster Entwurf ohne Bilder):** Maße aus Wikipedia ja/en
-  (`docs/E259_DIMENSIONS.md`, `src/sim/e259.ts`), Generator `tools/model/e259/` (Profil mit Farbbändern
-  weiß/schwarz/rot, Nase mit Übergangstür, Fenster, einflügelige Türen; Drehgestelle und Stromabnehmer vom
-  E235), fünf Modelle `public/models/e259-*.glb` (zusammengefasst, je 2 Draw Calls). Die 6-Wagen-Garnitur
-  steht auf 留置線 3 (`src/world/parkedTrains.ts`), Wagen 6 am Prellbock. Im Modell-Viewer: „N'EX“.
-  Danach (Nutzer: „zu einfach“) nach Fotos von Wikimedia Commons neu gebaut: weißer Kasten mit rotem Dach,
-  schwarzes Fensterband, Mittelwagen mit einer Tür, Front mit Mittelsäule (Tür, Scheibe, Blende),
-  Schultern mit ovalen Scheinwerfern, Eckfenster, Stoßfänger, Kupplungsnische; weißes Dach über dem
-  Führerraum. Mod-Bilder des Nutzers können Einzelheiten noch verbessern.
-  Dritte Fassung der Front (Nutzer: „Proportionen stimmen nicht“), nach vergrößerten Ausschnitten der
-  Frontfotos:
-  - hohe dunkelblaue Kanzel bis 4,05 m, Dach über der vorderen Tür ebenfalls dunkelblau (Farbgebung 2023);
-  - schmale weiße Säulen neben der zweiteiligen Frontscheibe mit drei Wischern;
-  - Führerstand-Seitenfenster um die Ecken;
-  - silberne Übergangstür mit Mittelfuge;
-  - hohe Scheinwerfer mit zwei Lampen;
-  - weiße Stoßfänger, Schürze mit heller Kante, Elektrokupplung.
-  Neue Dateien `tools/model/e259/facePatch.ts` (Flächen auf dem Gesicht) und Material `nexDark`.
-  Vierte Fassung nach 20 Mod-Screenshots des Nutzers („1:1 wie im Modell, nur Proportionen realistisch,
-  aktuelle Lackierung“). Formen und Farben wie in der Mod, Maße weiter aus Quellen und Fotos; nichts aus
-  der Mod im Repo, Logos weiter weggelassen:
-  - Kanzel als „lackierter“ Loft (`tools/model/e259/paint.ts`, `canopy.ts`): Farbgrenzen laufen als
-    weiche Kurven über die Fläche. Dunkle Kuppel mit runder Hinterkante im roten Dach, schmale weiße
-    Braue, darunter das Seitenfenster (vorn hoch, nach hinten spitz, mit Teilung); die weißen Säulen
-    neben der Frontscheibe laufen über die Ecke in die Braue.
-  - Graue Schulter (Material `nexGrey`) über den Führerstandstüren bis unter die Kanzel, Dach durchgehend rot
-    (die schräge Rot-Kante und das dunkle Dachstück sind weg).
-  - Fünfeckige Scheinwerfergehäuse mit Fase, zwei gleich großen Lampen und rotem LED-Streifen.
-  - Unten weiße Puffer neben der Kupplungsnische über einer durchgehenden Schürze (schwarzer Streifen,
-    weiße Lippe), Fronten schräg, seitlich als Keil (`stack` in `plinth.ts`; seit der siebten Fassung `skirt.ts`).
-  - Schwarzes Band von der Fensterunterkante bis zur roten Schulter, Glas unten im Band, LED-Zielanzeige
-    mit zwei Lämpchen über dem ersten Fenster; hellgraue Felder an fensterlosen Wagenenden statt der
-    kleinen Endfenster.
-  - Türen mit runden Ecken und hohen Fenstern, Personaltür mit kleinerem Fenster.
-  - Faltenbalg über die volle Breite zwischen den Wagen, leicht abgerundete Wagenenden.
-  - Auf den Steuerwagen zwei schwarze Antennen hinter der Kanzel, drei Paar graue Pilzantennen, ein
-    Kasten (`roof.ts`).
-  Steuerwagen ≈ 44 000 Dreiecke (vorher ≈ 31 000), weiter 2 Draw Calls je Wagen.
-  Fünfte Fassung (Nutzer: Beschriftungen fehlen, Türen und Fenster flimmern beim Vorbeifahren):
-  - Flimmern behoben: Alles, was auf dem Kasten liegt (Band, Glas, Türfugen, Fensterrahmen, Anzeige,
-    Front), überlappt sich nicht mehr (Löcher und Ringe statt Schichten) und liegt in eigenen Meshes
-    `decal1`/`decal2` (`tools/model/parts.ts`). Das Spiel zeichnet sie mit Tiefenversatz
-    (`offsetDecals` in `src/train/trainModel.ts`), damit nichts mehr mit dem Kasten um den Tiefenpuffer
-    kämpft. Geprüft bis ≈ 150 m Abstand.
-  - Beschriftung selbst gezeichnet (`tools/model/e259/lettering.ts`, keine Schriftdatei, keine fremden
-    Bilder): eckige Blockschrift für „SERIES E259“ (im grauen Feld der クロ und auf der Front) und „E259“ (Endfelder),
-    „JR“ unter dem Band und auf der Front, Wagennummern (クハE258-1 … クロE259-1) und Garnitur „Ne001“ in
-    eigener 5×7-Pixelschrift, Schilder neben den Türen (Rauchverbot, WLAN, auf der クロ Green-Zeichen).
-  - Neuer Wagentyp `moha258-500` (Wagen 4, モハE258-501), damit jeder Wagen seine eigene Nummer trägt.
-  - Faltenbalg mit drei Rippen.
-  Draw Calls je Wagen jetzt 4 (Kasten, Glas, zwei Decal-Schichten); Steuerwagen ≈ 45 000 Dreiecke.
-  Sechste Fassung (Nutzer: „gesamtes Modell realistischer/detailreicher“, „an dem Modell orientieren, wo ich
-  dir die Bilder geschickt habe“), nach den Mod-Screenshots, Fakten aus ja Wikipedia und Commons-Fotos:
-  - Fenster sind echte Öffnungen: Die Seitenwand im Fensterbereich ist eigene Fläche mit Löchern
-    (`loftBands(..., opening)` in `section.ts`), leicht getöntes Glas (`nexWindow`, durchsichtig).
-  - Fahrgastraum dahinter (`tools/model/e259/interior.ts`): Sitze 2 + 2, schwarz mit roten Kopfteilbezügen
-    (wie in der Mod und laut ja Wikipedia), Teilung 1 020 mm, Green Car 1 160 mm mit Holzdekor-Wänden,
-    Gepäckablagen, Decke mit Lichtband, Innenwände mit denselben Öffnungen (man sieht durch den Wagen),
-    Stirnwände mit Glastür. Alle Sitze zeigen Richtung Wagen 6. Unbeleuchtet gezeichnet (eine Mesh
-    `interior`, `MeshBasicMaterial`, Schattierung einmal im Generator eingebacken, `parts.ts`).
-  - Unterflur je Wagentyp (`tools/model/e259/underfloor.ts`): Klimaanlage AU302A unter jedem Wagen,
-    Wechselrichter SC90A (モハE259), SIV SC89A (モハE258), Kompressor (Wagen 2, 4, 6); Aussehen wie in der
-    Mod: braune Kästen mit Fugen und Griffen, Lüftungsgitter; Drehgestelle dunkel mit Schlingerdämpfern.
-    Eigene Farben über `new Parts(recolor)`.
-  - Wagennummern unten am Kasten (Mod und Fotos), Türschilder wie in der Mod.
-  Draw Calls je Wagen 6 (dazu Fensterglas und Innenraum); Steuerwagen ≈ 49 000 Dreiecke, Mittelwagen
-  17 000–20 000.
-  Siebte Fassung (Nutzer: „Die Frontalansicht weicht noch ganz schön doll ab“, „wieder mit Modell
-  vergleichen“), Front Bild für Bild gegen die Mod-Screenshots (gerade von vorn, schräg, von unten),
-  Höhen aus dem Commons-Foto bei Sakura:
-  - Neue Schürze (`tools/model/e259/skirt.ts`, ersetzt `plinth.ts`): weiße Puffer neben einer offenen
-    Kupplungsöffnung, schwarzes Band und weiße Lippe über die ganze Breite, unten vorgeneigt; alle Kanten
-    steigen nach außen und um die Ecke an (von vorn die U-Form der Mod), seitlich Keil; dunkle Fuge zum Kasten.
-  - Kupplung größer und dunkelgrau, darunter gestufte Elektrokupplung; Mittelfeld bis 0,98 m mit Kerbe über
-    der Kupplung (echte Öffnung mit dunkler Tasche), kein weißes Band mehr unter dem Mittelfeld.
-  - Obere Ecken der Front weiß wie in der Mod: vom Seitenfenster nur ein schmales „Ohr“ neben dem
-    Scheibenrahmen; der weiße Steg schwingt oben als breite Braue über das Fenster, dessen Unterkante vorn
-    ansteigt (`FACE.ear*`, `sweep*`, `CANOPY.sillSweep`).
-  - Mittelfeld dunkler (`nexPanel`), oben heller Streifen über einem Knick; Wulstkante auf den Wangen;
-    Scheinwerfer etwas größer.
-  Achte Fassung (Nutzer: „Die Kuppel oben (gerade die Seitenfenster) sehen jetzt noch weniger aus wie beim
-  Mod als vorher. Und die Scheinwerfer … irgendwie 2d“), verglichen mit der Fassung vor #53, den
-  Mod-Bildern 74/76/78/79/80 und dem Frontfoto bei Sakura:
-  - Kanzel schmaler als der Kasten (`CANOPY.inset`, ≈ 0,24 m je Seite über der Schulter): außen läuft eine
-    weiße Schulter um sie herum, wie auf Foto und Mod. Das Seitenfenster sitzt auf der Flanke als langes
-    Band ab Schulteroberkante (3,42 m) bis vorn an die Ecke, spitz nach hinten; Fensteroberkante höher,
-    Kuppel darüber flacher; Kanzelecken oben im Grundriss stärker gerundet. Das Hochziehen der
-    Fensterunterkante vorn (`sillSweep`) ist weg; die „Ohren“ auf der Front reichen bis 3,22 m hinunter.
-  - Scheinwerfer jetzt echt dreidimensional (`tools/model/e259/headlight.ts`): fünfeckige Vertiefung
-    (6 cm tief) mit schrägen dunklen Wänden (Kanten scharf, oben und außen breiter), Rückwand schwarz;
-    zwei runde Lampen (unten größer, wie in der Mod) mit Ring, hellem Reflektor und Birne; darunter ein Keil
-    aus roten LED-Punkten (10/8/6/3 je Reihe). Die Front hat dafür ein passendes Loch.
-  - Die Birnen sind das Material `lamp` (leuchtet am führenden Ende), die LED-Punkte `tailLamp`
-    (Schlusslicht). Der abgestellte N'EX zeigt seine Schlusslichter an beiden Enden (PLACEHOLDER).
-  - Gemeinsamer Baustein `tools/model/e259/mesh.ts` (Streifen, Fächer, Spiegeln) für Schürze und Scheinwerfer.
-  Innenraum: Der Nutzer schickt eigene Bilder; bis dahin unverändert.
+- **E259 Narita Express (16.–18.12.2026) – wieder entfernt:** Acht Fassungen nach Wikipedia-Maßen,
+  Commons-Fotos und den Mod-Screenshots des Nutzers (PR #45–#54), zuletzt mit eingezogener Kanzel und
+  3D-Scheinwerfern. Am 18.12.2026 auf Wunsch des Nutzers komplett aus dem Spiel genommen („immer noch nicht
+  so richtig … schwere Form“; er sucht ein neues Zugmodell). Generator `tools/model/e259/`, Maße
+  `docs/E259_DIMENSIONS.md`, `src/sim/e259.ts`, `src/world/parkedTrains.ts` und die Modelle sind in der
+  Git-Historie (bis PR #54) wiederherstellbar. Geblieben: die Durchfahrgleise 本線 mit 留置線 3 und die
+  allgemeinen Bausteine `Parts.buildMerged` (zusammengefasste Modelle, unbeleuchteter Innenraum) und
+  `new Parts(recolor)` für spätere Züge.
 
 ## Ideen für später (Nutzer, 16.12.2026 – nur gemerkt, noch nicht umsetzen)
 
-- **Zugauswahl im Hauptmenü:** Man wählt, welchen Zug man fährt (E235 Yamanote, N'EX, …).
-- **Eigene Strecke für den N'EX:** fährt eine Weile neben der Yamanote auf den Durchfahrgleisen und biegt
+- **Zugauswahl im Hauptmenü:** Man wählt, welchen Zug man fährt (E235 Yamanote, später weitere).
+- **Eigene Strecke für einen Expresszug (gedacht war der N'EX, inzwischen entfernt):** fährt eine Weile neben der Yamanote auf den Durchfahrgleisen und biegt
   dann auf eine eigene Strecke mit eigenen Bahnhöfen ab.
 - **Großer zentraler Bahnhof**, an dem alle Linien halten.
-- **Immer Verkehr:** Während man einen Zug fährt, fahren die anderen (Yamanote, Parallellinie, N'EX …)
+- **Immer Verkehr:** Während man einen Zug fährt, fahren die anderen (Yamanote, Parallellinie, Expresszüge …)
   gesteuert durch die Gegend.
 
 ## Als Nächstes
+
+- **Yamanote-Innenraum fertig machen** (Nutzer, 18.12.2026): Fahrgastraum des E235 vervollständigen
+  (`tools/model/saloon.ts`, `saloonFittings.ts`, `src/sim/e235Interior.ts`, offene Punkte `e235-interior`).
+- **Danach neues Zugmodell:** Der Nutzer sucht ein neues Vorbild/Modell (statt des N'EX).
 
 - **Blaue Züge der Parallellinie:** Vorbild klären (Nutzer meint die blauen Züge wie in Kanda, also
   Keihin-Tōhoku, E233-1000) – als realer Zug nach denselben Regeln wie der E235 (Maße aus Quellen).
