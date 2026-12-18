@@ -101,7 +101,9 @@ function bench(parts: Parts, b: Bench, zRear: number): void {
   const start = (b0 + b1) / 2 - ((n - 1) * STRAP.pitch) / 2;
   const straps: BufferGeometry[] = [];
   for (let i = 0; i < n; i++) straps.push(...strap(sx, sy, start + i * STRAP.pitch));
-  parts.add('strap', straps, 'strap');
+  // Yellow straps over the priority seats (mod).
+  if (b.priority) parts.add('yellow', straps, 'yellow');
+  else parts.add('strap', straps, 'strap');
   // Cross bars over the gangway between both strap bars at the bench ends.
   for (const z of [b0, b1]) if (side > 0) parts.add('pole', rod([STRAP_BAR.x, sy, z], [-STRAP_BAR.x, sy, z], STRAP_BAR.radius, STRAP_BAR.radius, 8), 'pole');
 }
@@ -151,16 +153,16 @@ function floorMarks(parts: Parts, layout: SaloonLayout, zRear: number): void {
     for (const side of [1, -1]) mats.push(boxFromTo(xIn(side, 0), F, zRear + u - half, xIn(side, DOOR_MAT_M), F + 0.004, zRear + u + half));
   }
   parts.add('yellow', mats, 'yellow');
+  // Stripes across the floor in front of the priority seats (mod).
+  const pf = layout.priorityFloor;
+  const stripes: BufferGeometry[] = [];
+  for (let z = zRear + pf.u0 + 0.02; z + 0.1 <= zRear + pf.u1; z += 0.2) stripes.push(boxFromTo(pf.x0, F, z, pf.x1, F + 0.004, z + 0.1));
+  parts.add('pink', stripes, 'pink');
   const fs = layout.freeSpace;
+  if (!fs) return;
   const z0 = zRear + fs.u0;
   const z1 = zRear + fs.u1;
   parts.add('pink', boxFromTo(xIn(fs.side, 0), F, z0, xIn(fs.side, FREE_SPACE.width), F + 0.004, z1 - 0.02), 'pink');
-  // Stripes across the rest of the end area, in front of the priority seats (mod).
-  const stripes: BufferGeometry[] = [];
-  for (let z = z0 + 0.05; z + 0.08 < z1 - 0.1; z += 0.16) {
-    stripes.push(boxFromTo(xIn(fs.side, FREE_SPACE.width), F, z, xIn(-fs.side, SEAT.depth), F + 0.004, z + 0.08));
-  }
-  parts.add('pink', stripes, 'pink');
   // Two handrails along the wall and a leaning cushion on the end wall.
   const rails = FREE_SPACE.rails.map((h) => rod([xIn(fs.side, 0.06), F + h, z0 + 0.15], [xIn(fs.side, 0.06), F + h, z1 - 0.3], POLE_RADIUS_M, POLE_RADIUS_M, 8));
   parts.add('pole', rails, 'pole');
