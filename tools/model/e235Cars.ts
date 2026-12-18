@@ -13,7 +13,10 @@ import { addEnd, addRoof, openingOutline } from './body.ts';
 import { addSaloonShell } from './saloon.ts';
 import { addSaloonFittings } from './saloonFittings.ts';
 import { cabCarSaloon, middleCarSaloon, type SaloonLayout } from '../../src/sim/e235Interior.ts';
-import { addSides, type SideOpenings } from './sideWall.ts';
+import { GLASS_DEPTH_M, addSides, type SideOpenings } from './sideWall.ts';
+import { addCabInterior } from './cabInterior.ts';
+import { buildMasterHandle } from './cabController.ts';
+import { cabFrame } from './cabRoom.ts';
 import { addBogie, addSimpleBogie } from './bogie.ts';
 import { addFront, ledDisplayAnchor } from './front.ts';
 import { addSideDisplays } from './sideDetails.ts';
@@ -116,6 +119,8 @@ export function buildTrailerCar(detail: Detail = 'full'): Group {
 /**
  * Cab car with its cab at +z; the two cab cars differ in their antennas (TF3
  * mod) and in the passenger room, which is `mirrored` in the second one.
+ * Near by, the cab (as in cab.ts, without screens and driver) shows through
+ * the windscreen and the cab side windows.
  */
 function cabCar(antennas: readonly RoofAntenna[], name: string, detail: Detail, mirrored: boolean): Group {
   const parts = new Parts();
@@ -135,9 +140,12 @@ function cabCar(antennas: readonly RoofAntenna[], name: string, detail: Detail, 
   addRoof(parts, s, REAR_END_Z, zCorner);
   addRoofEdgeStrips(parts, s, REAR_END_Z, zCorner);
   addSides(parts, s, REAR_END_Z, zCorner, side);
-  if (detail === 'full') saloon(parts, s, cabCarSaloon(mirrored), side.windows.filter((w) => w !== cabWindow));
+  if (detail === 'full') {
+    saloon(parts, s, cabCarSaloon(mirrored), side.windows.filter((w) => w !== cabWindow));
+    addCabInterior(parts, cabFrame(zFace), s.halfWidth - GLASS_DEPTH_M);
+  }
   addEnd(parts, s, REAR_END_Z, -1, detail === 'far');
-  addFront(parts, s, zCorner, zFace);
+  addFront(parts, s, zCorner, zFace, detail === 'full');
   addCabRoofAntennas(parts, s, zFace, antennas);
   addCrewSteps(parts, s.halfWidth, zFace - CREW_DOOR.u1, zFace - CREW_DOOR.u0);
   runningGear(parts, s, false, AC_CAB_CAR_Z_M, detail);
@@ -151,7 +159,7 @@ function cabCar(antennas: readonly RoofAntenna[], name: string, detail: Detail, 
     return far;
   }
   const car = parts.build(name);
-  car.add(...buildWipers(zFace), ledDisplayAnchor(zFace), ...displays);
+  car.add(...buildWipers(zFace), buildMasterHandle(cabFrame(zFace)), ledDisplayAnchor(zFace), ...displays);
   return car;
 }
 

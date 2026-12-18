@@ -84,6 +84,11 @@ describe('generated models', () => {
     // The lamps sit on the front face, a few millimetres proud of it.
     expect(boxOf(scene, 'lamp').max.z).toBeCloseTo(REAR_END_Z + BODY_LENGTH_CAB_CAR_M, 1);
     expect(scene.getObjectByName('pantograph')).toBeUndefined();
+    // The cab shows through the clear windscreen: room and handle inside the body.
+    expect(boxOf(scene, 'window').max.z).toBeCloseTo(REAR_END_Z + BODY_LENGTH_CAB_CAR_M, 1);
+    expect(boxOf(scene, 'cabFloor').min.y).toBeCloseTo(CAB_FLOOR_M, 4);
+    expect(boxOf(scene, 'cabFloor').max.z).toBeLessThan(REAR_END_Z + BODY_LENGTH_CAB_CAR_M);
+    expect(scene.getObjectByName('masterHandle')).toBeDefined();
   });
 
   it('round-trips the cab: inside the body of the cab car, floor at the car floor, screens on the desk', async () => {

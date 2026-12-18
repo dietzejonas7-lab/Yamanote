@@ -24,7 +24,7 @@ import { addCrewRails, addDoorFrame, addWindowDetails } from './sideDetails.ts';
 import { doorLeafMesh } from '../../src/train/doorNodes.ts';
 
 /** Modelling choices for the recesses (not measured). */
-const GLASS_DEPTH_M = 0.025;
+export const GLASS_DEPTH_M = 0.025;
 const DOOR_DEPTH_M = 0.03;
 const LEAF_GLASS_DEPTH_M = 0.012;
 const CREW_DOOR_DEPTH_M = 0.012;
@@ -39,7 +39,7 @@ export interface SideOpenings {
   crewDoor?: { door: Pt[]; window: Pt[] };
   /** The cab side window (one of `windows`), split near its front. */
   cabWindow?: Pt[];
-  /** Passenger windows and door windows see-through (the car has a room inside). */
+  /** All windows see-through (the car has its rooms inside: passenger room, cab). */
   seeThrough?: boolean;
 }
 
@@ -122,11 +122,11 @@ function door(parts: Parts, s: BodySection, c: Cut, side: Side, clear: boolean):
 }
 
 /** Crew door of the cab: stainless leaf with a window in a black reveal. */
-function crewDoor(parts: Parts, s: BodySection, c: Cut, win: Pt[], side: Side): void {
+function crewDoor(parts: Parts, s: BodySection, c: Cut, win: Pt[], side: Side, clear: boolean): void {
   parts.add('black', reveal(cutOutline(c), side, s.sideX, CREW_DOOR_DEPTH_M), 'black');
   const leaf: Cut = { z0: c.z0 - 0.01, z1: c.z1 + 0.01, bottom: c.bottom - 0.01, top: c.top + 0.01 };
   panel(parts, s, side, leaf, CREW_DOOR_DEPTH_M, [win], 'stainless', 'body');
-  glazing(parts, win, side, s.halfWidth - CREW_DOOR_DEPTH_M, GLASS_DEPTH_M - CREW_DOOR_DEPTH_M);
+  glazing(parts, win, side, s.halfWidth - CREW_DOOR_DEPTH_M, GLASS_DEPTH_M - CREW_DOOR_DEPTH_M, clear);
 }
 
 function bounds(pts: Pt[]): Cut {
@@ -156,9 +156,9 @@ export function addSides(parts: Parts, s: BodySection, z0: number, z1: number, o
     }
     parts.add('stainless', along(full, side, z, z1), 'body');
     const clear = openings.seeThrough === true;
-    for (const win of openings.windows) glazing(parts, win, side, s.halfWidth, GLASS_DEPTH_M, clear && win !== openings.cabWindow);
+    for (const win of openings.windows) glazing(parts, win, side, s.halfWidth, GLASS_DEPTH_M, clear);
     for (const c of doors) door(parts, s, c, side, clear);
-    if (crew && openings.crewDoor) crewDoor(parts, s, crew, openings.crewDoor.window, side);
+    if (crew && openings.crewDoor) crewDoor(parts, s, crew, openings.crewDoor.window, side, clear);
   }
   addWindowDetails(parts, s, openings.windows, openings.cabWindow);
   for (const c of doors) addDoorFrame(parts, s, c.z0, c.z1, t, c.top);

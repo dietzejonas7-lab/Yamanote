@@ -36,12 +36,33 @@ const MASTER_HANDLE_NODE = 'masterHandle';
  */
 const HANDLE_LAG_S = 0.06;
 
+/** Meshes of the cab inside the near model of a cab car (tools/model/cabInterior.ts). */
+const CAB_MESH = /^(cab|mc)[A-Z]/;
+
+/** Lets a mesh glow with CAB_FILL of its colour; `own`: on its own copy of the material. */
+function fill(mesh: Mesh, own: boolean): void {
+  if (!(mesh.material instanceof MeshStandardMaterial)) return;
+  // Lit parts (scale lamps) keep their own glow.
+  if (mesh.material.emissive.getHex() !== 0) return;
+  const material = own ? mesh.material.clone() : mesh.material;
+  material.emissive.copy(material.color).multiplyScalar(CAB_FILL);
+  mesh.material = material;
+}
+
 function addFill(root: Object3D): void {
   root.traverse((o) => {
-    if (!(o instanceof Mesh) || !(o.material instanceof MeshStandardMaterial)) return;
-    // Lit parts (scale lamps) keep their own glow.
-    if (o.material.emissive.getHex() !== 0) return;
-    o.material.emissive.copy(o.material.color).multiplyScalar(CAB_FILL);
+    if (o instanceof Mesh) fill(o, false);
+  });
+}
+
+/**
+ * The cab seen through the windows of a cab car (outside view) glows like
+ * the cab model; its meshes share materials with the car body, so each one
+ * gets its own copy.
+ */
+export function fillCabInCar(root: Object3D): void {
+  root.traverse((o) => {
+    if (o instanceof Mesh && CAB_MESH.test(o.name)) fill(o, true);
   });
 }
 
