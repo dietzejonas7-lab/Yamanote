@@ -2,13 +2,13 @@
  * Line definition → RouteData (the game's track, stations, platforms and
  * side tracks), with checks that the result stays within the design values.
  */
-import type { AlignmentElement, PlatformData, RouteData, StationData } from '../../src/world/routeData.ts';
+import type { AlignmentElement, OtherStationData, PlatformData, RouteData, SideTrack, StationData } from '../../src/world/routeData.ts';
 import { stopPositionS } from '../../src/world/stopPositions.ts';
 import { PLATFORM_EDGE_OFFSET_M } from '../../src/world/trackConstants.ts';
 import { chainLength, resolve, sampleChain, type Element } from '../lib/alignGeom.ts';
-import type { LineDefinition } from './definition.ts';
+import type { LineDefinition, PlatformDefinition } from './definition.ts';
 import { buildSideTracks } from './sideTracksBuild.ts';
-import { trackOffsetsAt } from '../../src/world/sideTracks.ts';
+import { offsetAt, trackOffsetsAt } from '../../src/world/sideTracks.ts';
 import { MIN_RADIUS_M, PASSING_CLEARANCE_M, PLATFORM_LENGTH_M } from './standards.ts';
 
 const STEP_M = 1;
@@ -55,33 +55,13 @@ export function buildLine(def: LineDefinition): { route: RouteData; report: stri
   const E = PLATFORM_EDGE_OFFSET_M;
   const platforms: PlatformData[] = [];
   const stations: StationData[] = [];
+  const toPlatforms = (id: string, s0: number, defs: PlatformDefinition[]) => {
+    const pl = defs.map((p, i): PlatformData => ({ id: `${id}-${i + 1}`, station: id, tracks: p.tracks, s0, s1: s0 + PLATFORM_LENGTH_M, left: p.left, right: p.right }));
+    for (const p of pl) checkPlatform(p, sideTracks, curvatureAt, errors);
+    return pl;
+  };
   for (const st of def.stations) {
-    const pl = st.platforms.map((p, i): PlatformData => ({
-      id: `${st.id}-${i + 1}`,
-      station: st.id,
-      tracks: p.tracks,
-      s0: st.s0,
-      s1: st.s0 + PLATFORM_LENGTH_M,
-      left: p.left,
-      right: p.right,
-    }));
-    for (const p of pl) {
-      for (let s = Math.floor(p.s0); s <= Math.ceil(p.s1); s++) {
-        if (Math.abs(curvatureAt(s)) > EPS) {
-          errors.push(`${p.id}: not on a straight at s=${s}`);
-          break;
-        }
-        for (const o of trackOffsetsAt(sideTracks, s)) {
-          const atEdge = Math.abs(o - (p.left + E)) < 1e-3 || Math.abs(o - (p.right - E)) < 1e-3;
-          const clear = o > p.left + PASSING_CLEARANCE_M - 1e-3 || o < p.right - PASSING_CLEARANCE_M + 1e-3;
-          if (!atEdge && !clear) {
-            errors.push(`${p.id}: track at offset ${o} runs into the platform at s=${s}`);
-            s = Infinity;
-            break;
-          }
-        }
-      }
-    }
+    const pl = toPlatforms(st.id, st.s0, st.platforms);
     const ours = pl[st.ours]!;
     if (Math.abs(ours.right - E) > 1e-3 && Math.abs(ours.left + E) > 1e-3) errors.push(`${st.id}: platform ${ours.id} is not at our track`);
     platforms.push(...pl);
@@ -101,10 +81,24 @@ export function buildLine(def: LineDefinition): { route: RouteData; report: stri
         `ours on the ${ours.right >= 0 ? 'left' : 'right'}, stop s=${station.stopS}`,
     );
   }
+  const otherStations: OtherStationData[] = (def.otherStations ?? []).map((st) => {
+    const pl = toPlatforms(st.id, st.s0, st.platforms);
+    // Every platform has a track of the station's line along one of its edges.
+    for (const p of pl) {
+      const served = sideTracks.some((t) => {
+        const o = t.line === st.line ? offsetAt(t, (p.s0 + p.s1) / 2) : undefined;
+        return o !== undefined && (Math.abs(o - (p.left + E)) < 1e-3 || Math.abs(o - (p.right - E)) < 1e-3);
+      });
+      if (!served) errors.push(`${p.id}: no ${st.line} track along its edges`);
+    }
+    report.push(`${st.id} ${st.nameJa} (${st.nameEn}), ${st.line} line: platforms s ${st.s0}–${st.s0 + PLATFORM_LENGTH_M}, ${pl.length} platform(s)`);
+    const { s0: _s0, platforms: _p, ...rest } = st;
+    return { ...rest, platforms: pl };
+  });
   if (errors.length) throw new Error(`line definition invalid:\n  ${errors.join('\n  ')}`);
 
   const route: RouteData = {
-    version: 5,
+    version: 6,
     id: def.id,
     line: def.line,
     stepM: STEP_M,
@@ -114,9 +108,29 @@ export function buildLine(def: LineDefinition): { route: RouteData; report: stri
     alignment,
     stations,
     platforms,
+    otherStations,
     sideTracks,
     ...(def.parallelLine ? { parallelLine: def.parallelLine } : {}),
     ...(def.beyond ? { beyond: def.beyond } : {}),
   };
   return { route, report };
+}
+
+/** A platform lies on a straight of ours, and every track either runs along one of its edges or keeps clear of it. */
+function checkPlatform(p: PlatformData, sideTracks: SideTrack[], curvatureAt: (s: number) => number, errors: string[]): void {
+  const E = PLATFORM_EDGE_OFFSET_M;
+  for (let s = Math.floor(p.s0); s <= Math.ceil(p.s1); s++) {
+    if (Math.abs(curvatureAt(s)) > EPS) {
+      errors.push(`${p.id}: not on a straight at s=${s}`);
+      return;
+    }
+    for (const o of trackOffsetsAt(sideTracks, s)) {
+      const atEdge = Math.abs(o - (p.left + E)) < 1e-3 || Math.abs(o - (p.right - E)) < 1e-3;
+      const clear = o > p.left + PASSING_CLEARANCE_M - 1e-3 || o < p.right - PASSING_CLEARANCE_M + 1e-3;
+      if (!atEdge && !clear) {
+        errors.push(`${p.id}: track at offset ${o} runs into the platform at s=${s}`);
+        return;
+      }
+    }
+  }
 }

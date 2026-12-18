@@ -8,7 +8,7 @@
  */
 
 export interface RouteData {
-  version: 5;
+  version: 6;
   id: string;
   /** Line name as the train's displays show it. */
   line: { nameJa: string; nameEn: string };
@@ -21,9 +21,11 @@ export interface RouteData {
   z: number[];
   /** Our track as straights, transition curves and arcs. */
   alignment: AlignmentElement[];
-  /** Stations of the line in travel order. */
+  /** Stations of the line in travel order (our train stops at each). */
   stations: StationData[];
   platforms: PlatformData[];
+  /** Stations of the other lines beside ours (our train passes them), with their own platforms. */
+  otherStations: OtherStationData[];
   /** The other tracks beside ours. */
   sideTracks: SideTrack[];
   /** The parallel line (other trains beside ours), for the platform signs. */
@@ -80,6 +82,18 @@ export interface StationData extends StationName {
   stopS: number;
   /** PlatformData.id of the platform at our track. */
   platform: string;
+}
+
+/**
+ * A station of another line (e.g. the main-line pair): not served by our
+ * train, built with its own station kit.
+ */
+export interface OtherStationData extends StationName {
+  line: TrackLine;
+  /** Station kit: 'small' = two side platforms (相対式) with an underpass and entrances outside. */
+  kit: 'small';
+  /** Its platforms, in the same form as ours (PlatformData.station = id). */
+  platforms: PlatformData[];
 }
 
 /** A platform on the straight station section, between two lateral offsets from our centreline. */

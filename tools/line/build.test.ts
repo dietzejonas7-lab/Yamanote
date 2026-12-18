@@ -12,6 +12,20 @@ describe('line builder', () => {
     expect(route.sideTracks.length).toBeGreaterThan(3);
   });
 
+  it('builds the small main-line station with a main track along each platform', () => {
+    const { route } = buildLine(LINE);
+    const [st] = route.otherStations;
+    expect(st?.nameEn).toBe('Haginohara');
+    expect(st?.platforms).toHaveLength(2);
+  });
+
+  it('refuses an other-line platform that no track of its line runs along', () => {
+    const [st] = LINE.otherStations!;
+    const shifted = st!.platforms.map((p) => ({ ...p, left: p.left + 1, right: p.right + 1 }));
+    const bad = { ...LINE, otherStations: [{ ...st!, platforms: shifted }] };
+    expect(() => buildLine(bad)).toThrow(/no main track along its edges|closer than|through/);
+  });
+
   it('refuses a partial track that runs beside another closer than the track spacing', () => {
     const bad = { ...LINE, tracks: [...LINE.tracks, { name: 'x', line: 'yamanote' as const, forward: true, from: 2000, to: 2100, keys: [{ s: 2000, offset: 2 }] }] };
     expect(() => buildLine(bad)).toThrow(/closer than/);

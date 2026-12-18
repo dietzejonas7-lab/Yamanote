@@ -324,6 +324,17 @@ Calls und 65–78 k Dreiecke je Bild.
   W A S D / Pfeile, Q E, Umschalt = schnell, Mausrad = vor. Startet dort, wo die Kamera gerade ist; Fahrhebel
   und Tacho sind solange ausgeblendet. Die Strecke wird um die Kamera nachgeladen (`src/world/nearestS.ts`).
   Für Werkzeuge: `?free=<s>,<seitlich>,<Höhe>,<Gier°>,<Neigung°>` (`src/render/freeCamera.ts`, `src/ui/freeCamPad.ts`).
+- **Kleiner Bahnhof 萩野原 an den Durchfahrgleisen, Teil A (18.12.2026, nach Mod-Bildern des Nutzers):**
+  Hinter JY03 schwenkt das 本線-Paar (s 2950–3250, Sinus-Rampe, R ≈ 480 m) auf 50/54 m rechts aus; die
+  Strecke ist dafür bis 4100 m verlängert. Dort liegt M01 萩野原 (Haginohara, erfunden) mit zwei
+  gegenüberliegenden Seitenbahnsteigen (6 m breit, s 3350–3580), die beiden Gleise dazwischen
+  (`RouteData.otherStations`, Datenversion 6; der Generator prüft, dass an jedem Bahnsteig ein 本線-Gleis
+  entlangläuft). Baukasten `src/world/smallStation/`: Kragplatte über Nische mit Pfeilern alle 4 m,
+  Kantensteine, Blindenleitstreifen, Betonband, Asphalt (prozedurale Texturen), Bordstein; grüner
+  Maschendrahtzaun hinten und an den Enden; altes Stahldach mit Doppelstützen (schwarzer Fuß und Ring),
+  Zugbalken mit Bogen, geschwungenen Kopfbändern, Wellblech-Satteldach auf Pfetten, Rinnen,
+  Leuchtstofflampen. Maße nach Augenmaß (`small-station`, `main-station`). Teil B (Treppen, Unterführung,
+  Vorplatz, Eingänge) und Teil C (Schilder, Uhr, Bänke, Notruf, Spiegel) folgen.
 - Phase 3 begonnen, Kanda zuerst (14.12.2026, ohne Fotos des Nutzers): **Gleislayout und alle Bahnsteige.**
   Die Pipeline übernimmt jetzt die Nachbargleise aus OSM (`tools/lib/sideTracks.ts`): alle Gleise auf
   derselben OSM-Ebene wie unser Gleis bis 45 m seitlich, als seitlicher Abstand je Meter s
@@ -438,8 +449,10 @@ Calls und 65–78 k Dreiecke je Bild.
 - **Yamanote-Innenraum:** alle Wagen haben jetzt einen Fahrgastraum (18.12.2026). Offen, nur auf Wunsch:
   Inhalte der Türbildschirme, Aufkleber (Rollstuhl, SOS), offene Übergangstür wie im Mod
   (offene Punkte `e235-interior`).
-- **209-500:** Rückmeldung des Nutzers abwarten (Front, Seite). Danach Detailbilder eines kleineren Bahnhofs
-  (außerhalb der Yamanote-Hauptbahnhöfe), die der Nutzer schickt.
+- **Kleiner Bahnhof 萩野原:** Teil B (Treppen in eine Unterführung, Vorplatz mit zwei Eingängen,
+  Eingangsschild, IC-Leser, Getränkeautomat ohne Marken) und Teil C (駅名標, Gleisnummern, 出口-Schild,
+  Uhr, Bänke, Notrufknopf, Spiegel, Lautsprecher) nach den Mod-Bildern.
+- **209-500:** Nutzer: „schon gut aber nicht perfekt“ – Feinschliff nur auf Wunsch.
 
 - **Blaue Züge der Parallellinie:** Vorbild klären (Nutzer meint die blauen Züge wie in Kanda, also
   Keihin-Tōhoku, E233-1000) – als realer Zug nach denselben Regeln wie der E235 (Maße aus Quellen).
