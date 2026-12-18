@@ -4,14 +4,14 @@
  * knee braces out to the rafters; corrugated gable roof on purlins, gutters at
  * both eaves, fluorescent lights between the frames.
  */
-import { Group, Mesh, type Matrix4 } from 'three';
+import { Group, Mesh, type BufferGeometry, type Matrix4 } from 'three';
 import { boxAt, instancedBoxes } from '../kitBoxes.ts';
 import { ribbon } from '../ribbon.ts';
 import { sweepProfile, type SweepGeometry } from '../sweep.ts';
 import { toGeometry } from '../trackChunk.ts';
 import { PLATFORM_HEIGHT_M } from '../trackConstants.ts';
 import type { TrackPath } from '../trackPath.ts';
-import { bezier, boxU, member, ORIGIN, upward, type UPoint } from './geom.ts';
+import { bezier, boxU, member, mergedMesh, ORIGIN, upward, type UPoint } from './geom.ts';
 import { COLUMN_HALF_GAP_M, EAVE_HEIGHT_M, EAVE_OVERHANG_M, lateralAt, RIDGE_HEIGHT_M, smallCanopy, type SmallPlatform } from './layout.ts';
 import type { SmallStationMaterials } from './materials.ts';
 import { ROOF_TILE_M } from './textures.ts';
@@ -35,6 +35,7 @@ export function createSmallPlatformCanopies(path: TrackPath, platforms: readonly
   const housings: Matrix4[] = [];
   const purlins: SweepGeometry[] = [];
   const gutters: SweepGeometry[] = [];
+  const roofs: BufferGeometry[] = [];
   for (const sp of platforms) {
     const c = sp.width / 2;
     const run = c + EAVE_OVERHANG_M;
@@ -73,7 +74,7 @@ export function createSmallPlatformCanopies(path: TrackPath, platforms: readonly
     const { s0, s1 } = canopy;
     for (const e of eaves) {
       const [a, b] = upward(sp, [e, roofY(e)], [c, roofY(c)]);
-      group.add(new Mesh(ribbon(path, s0, s1, 5, a, b, ROOF_TILE_M), m.roof));
+      roofs.push(ribbon(path, s0, s1, 5, a, b, ROOF_TILE_M));
       gutters.push(sweepProfile(path, s0, s1, 5, boxU(sp, e - 0.08, e + 0.08, roofY(e) - 0.14, roofY(e) + 0.03), ORIGIN));
     }
     gutters.push(sweepProfile(path, s0, s1, 5, boxU(sp, c - 0.1, c + 0.1, roofY(c) - 0.02, roofY(c) + 0.07), ORIGIN));
@@ -83,6 +84,6 @@ export function createSmallPlatformCanopies(path: TrackPath, platforms: readonly
     }
   }
   group.add(instancedBoxes(frame, m.frame), instancedBoxes(black, m.black), instancedBoxes(housings, m.gutter), instancedBoxes(lamps, m.lamp));
-  group.add(new Mesh(toGeometry(purlins), m.frame), new Mesh(toGeometry(gutters), m.gutter));
+  group.add(new Mesh(toGeometry(purlins), m.frame), new Mesh(toGeometry(gutters), m.gutter), mergedMesh(roofs, m.roof));
   return group;
 }

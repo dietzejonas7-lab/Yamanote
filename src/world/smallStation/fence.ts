@@ -2,7 +2,7 @@
  * Small station kit: green chain-link fence along the back of each platform
  * (on the kerb) and across both platform ends.
  */
-import { Group, Mesh, PlaneGeometry, type Matrix4 } from 'three';
+import { Group, Mesh, PlaneGeometry, type BufferGeometry, type Matrix4 } from 'three';
 import { boxAt, instancedBoxes } from '../kitBoxes.ts';
 import { ribbon } from '../ribbon.ts';
 import { sweepProfile, type SweepGeometry } from '../sweep.ts';
@@ -10,7 +10,7 @@ import { toGeometry } from '../trackChunk.ts';
 import { PLATFORM_HEIGHT_M } from '../trackConstants.ts';
 import type { TrackPath } from '../trackPath.ts';
 import { KERB_RISE_M } from './body.ts';
-import { boxU, ORIGIN } from './geom.ts';
+import { boxU, mergedMesh, ORIGIN } from './geom.ts';
 import { BAND_M, COPING_M, FENCE_HEIGHT_M, FENCE_POST_SPACING_M, KERB_M, lateralAt, spaced, TACTILE_M, type SmallPlatform } from './layout.ts';
 import type { SmallStationMaterials } from './materials.ts';
 import { MESH_TILE_M } from './textures.ts';
@@ -25,6 +25,7 @@ export function createSmallPlatformFences(path: TrackPath, platforms: readonly S
   group.name = 'small-platform-fences';
   const posts: Matrix4[] = [];
   const rails: SweepGeometry[] = [];
+  const wire: BufferGeometry[] = [];
   const top = PLATFORM_HEIGHT_M;
   for (const sp of platforms) {
     const back = sp.width - KERB_M / 2;
@@ -38,9 +39,7 @@ export function createSmallPlatformFences(path: TrackPath, platforms: readonly S
       rails.push(sweepProfile(path, a, b, 5, boxU(sp, back - RAIL_M / 2, back + RAIL_M / 2, y - RAIL_M / 2, y + RAIL_M / 2), ORIGIN));
     }
     const l = lateralAt(sp, back);
-    const mesh = new Mesh(ribbon(path, a, b, 5, [l, base + 0.06], [l, base + FENCE_HEIGHT_M - 0.02], MESH_TILE_M), m.fenceMesh);
-    mesh.customDepthMaterial = m.fenceMeshDepth;
-    group.add(mesh);
+    wire.push(ribbon(path, a, b, 5, [l, base + 0.06], [l, base + FENCE_HEIGHT_M - 0.02], MESH_TILE_M));
     // Across the ends: posts at both sides and between, two rails, the mesh.
     const across = back - END_FENCE_FROM_U;
     const mid = lateralAt(sp, (back + END_FENCE_FROM_U) / 2);
@@ -52,13 +51,11 @@ export function createSmallPlatformFences(path: TrackPath, platforms: readonly S
       const plane = new PlaneGeometry(1, 1);
       const uv = plane.getAttribute('uv');
       for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) * across) / MESH_TILE_M, (uv.getY(i) * FENCE_HEIGHT_M) / MESH_TILE_M);
-      const end = new Mesh(plane, m.fenceMesh);
-      end.customDepthMaterial = m.fenceMeshDepth;
-      end.matrixAutoUpdate = false;
-      end.matrix.copy(boxAt(path, s, mid, top + FENCE_HEIGHT_M / 2, [across, FENCE_HEIGHT_M - 0.06, 1]));
-      group.add(end);
+      wire.push(plane.applyMatrix4(boxAt(path, s, mid, top + FENCE_HEIGHT_M / 2, [across, FENCE_HEIGHT_M - 0.06, 1])));
     }
   }
-  group.add(instancedBoxes(posts, m.fence), new Mesh(toGeometry(rails), m.fence));
+  const mesh = mergedMesh(wire, m.fenceMesh);
+  mesh.customDepthMaterial = m.fenceMeshDepth;
+  group.add(instancedBoxes(posts, m.fence), new Mesh(toGeometry(rails), m.fence), mesh);
   return group;
 }

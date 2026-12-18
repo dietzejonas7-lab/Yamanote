@@ -3,8 +3,8 @@
  * stones, tactile strip, asphalt) lie flat on the body and win the depth test
  * by polygon offset.
  */
-import { DoubleSide, MeshDepthMaterial, MeshStandardMaterial, RGBADepthPacking, type Texture } from 'three';
-import { asphaltTexture, copingTexture, meshTexture, roofTexture, tactileTexture } from './textures.ts';
+import { DoubleSide, MeshDepthMaterial, MeshPhysicalMaterial, MeshStandardMaterial, RGBADepthPacking, type Texture } from 'three';
+import { asphaltTexture, copingTexture, graniteTexture, meshTexture, pavingTexture, roofTexture, tactileTexture } from './textures.ts';
 
 export interface SmallStationMaterials {
   body: MeshStandardMaterial;
@@ -22,6 +22,16 @@ export interface SmallStationMaterials {
   roof: MeshStandardMaterial;
   gutter: MeshStandardMaterial;
   lamp: MeshStandardMaterial;
+  /** Stair shafts, underpass and plaza. */
+  shaft: MeshStandardMaterial;
+  granite: MeshStandardMaterial;
+  step: MeshStandardMaterial;
+  handrail: MeshStandardMaterial;
+  tileWall: MeshStandardMaterial;
+  tileFloor: MeshStandardMaterial;
+  paving: MeshStandardMaterial;
+  post: MeshStandardMaterial;
+  glass: MeshPhysicalMaterial;
 }
 
 function layer(colour: number, map?: Texture): MeshStandardMaterial {
@@ -45,5 +55,14 @@ export function createSmallStationMaterials(): SmallStationMaterials {
     roof: new MeshStandardMaterial({ color: 0xffffff, map: roofTexture(), roughness: 0.7, side: DoubleSide }),
     gutter: new MeshStandardMaterial({ color: 0x7a7d7f, roughness: 0.6 }),
     lamp: new MeshStandardMaterial({ color: 0xfff6e0, emissive: 0xfff1d0, emissiveIntensity: 0.9 }),
+    shaft: new MeshStandardMaterial({ color: 0xd3cfc6, roughness: 0.9 }),
+    granite: new MeshStandardMaterial({ map: graniteTexture(), roughness: 0.6 }),
+    step: new MeshStandardMaterial({ color: 0xd8cfb8, roughness: 0.85 }),
+    handrail: new MeshStandardMaterial({ color: 0x8a6f5c, roughness: 0.5 }),
+    tileWall: new MeshStandardMaterial({ color: 0xe6e4dd, roughness: 0.5, emissive: 0x6c6b67 }),
+    tileFloor: new MeshStandardMaterial({ color: 0xa9a6a0, roughness: 0.8, emissive: 0x3d3c39 }),
+    paving: layer(0xffffff, pavingTexture()),
+    post: new MeshStandardMaterial({ color: 0x8a6f5c, roughness: 0.5 }),
+    glass: new MeshPhysicalMaterial({ color: 0xcfe0e4, roughness: 0.05, transparent: true, opacity: 0.22, side: DoubleSide, depthWrite: false }),
   };
 }
