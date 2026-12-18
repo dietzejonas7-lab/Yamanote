@@ -324,6 +324,15 @@ Calls und 65–78 k Dreiecke je Bild.
   W A S D / Pfeile, Q E, Umschalt = schnell, Mausrad = vor. Startet dort, wo die Kamera gerade ist; Fahrhebel
   und Tacho sind solange ausgeblendet. Die Strecke wird um die Kamera nachgeladen (`src/world/nearestS.ts`).
   Für Werkzeuge: `?free=<s>,<seitlich>,<Höhe>,<Gier°>,<Neigung°>` (`src/render/freeCamera.ts`, `src/ui/freeCamPad.ts`).
+- **Kleiner Bahnhof 萩野原, Teil B (18.12.2026):** Unterführung quer unter den Gleisen (Boden 4,1 m unter
+  SO, 3 m breit, Leuchten an der Decke), Treppe aus der Mitte jedes Bahnsteigs hinunter (Brüstung,
+  Sturz über der Öffnung, Handläufe), gefliester Vorplatz hinter Bahnsteig 1 (7 × 50 m) mit zwei
+  verglasten Treppeneingängen (Granitwände, Pfosten, Flachdach), Eingangsschild mit unserem Namen
+  („萩野原駅 / Haginohara Station / 駅入口“, keine Logos), IC-Leser „入場“, Getränkeautomat ohne Marken,
+  Leitplatten vor allen Treppen. Bahnsteig, Vorplatz und Boden haben Aussparungen für die Schächte
+  (`src/world/smallStation/access.ts`, `underpass.ts`, `plaza.ts`, `plazaFurniture.ts`). Gleiche Flächen
+  sind je zu einem Netz zusammengefasst: an der Station so viele Draw Calls wie vorher ohne sie.
+  Maße `small-station-access`.
 - **Kleiner Bahnhof 萩野原 an den Durchfahrgleisen, Teil A (18.12.2026, nach Mod-Bildern des Nutzers):**
   Hinter JY03 schwenkt das 本線-Paar (s 2950–3250, Sinus-Rampe, R ≈ 480 m) auf 50/54 m rechts aus; die
   Strecke ist dafür bis 4100 m verlängert. Dort liegt M01 萩野原 (Haginohara, erfunden) mit zwei
@@ -449,9 +458,8 @@ Calls und 65–78 k Dreiecke je Bild.
 - **Yamanote-Innenraum:** alle Wagen haben jetzt einen Fahrgastraum (18.12.2026). Offen, nur auf Wunsch:
   Inhalte der Türbildschirme, Aufkleber (Rollstuhl, SOS), offene Übergangstür wie im Mod
   (offene Punkte `e235-interior`).
-- **Kleiner Bahnhof 萩野原:** Teil B (Treppen in eine Unterführung, Vorplatz mit zwei Eingängen,
-  Eingangsschild, IC-Leser, Getränkeautomat ohne Marken) und Teil C (駅名標, Gleisnummern, 出口-Schild,
-  Uhr, Bänke, Notrufknopf, Spiegel, Lautsprecher) nach den Mod-Bildern.
+- **Kleiner Bahnhof 萩野原:** Teil C (駅名標, Gleisnummern, 出口-Schild, Uhr, Bänke, Notrufknopf,
+  Spiegel, Lautsprecher) nach den Mod-Bildern.
 - **209-500:** Nutzer: „schon gut aber nicht perfekt“ – Feinschliff nur auf Wunsch.
 
 - **Blaue Züge der Parallellinie:** Vorbild klären (Nutzer meint die blauen Züge wie in Kanda, also

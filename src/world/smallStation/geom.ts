@@ -3,7 +3,8 @@
  * from the track edge, y above our rail level), on top of the sweep and box
  * helpers of the station kit.
  */
-import type { Matrix4 } from 'three';
+import { Mesh, type BufferGeometry, type Material, type Matrix4 } from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { boxAt } from '../kitBoxes.ts';
 import type { Profile } from '../sweep.ts';
 import type { TrackPath } from '../trackPath.ts';
@@ -52,4 +53,11 @@ export function bezier(a: UPoint, c: UPoint, b: UPoint, segments: number): UPoin
     const k = 1 - t;
     return [k * k * a[0] + 2 * k * t * c[0] + t * t * b[0], k * k * a[1] + 2 * k * t * c[1] + t * t * b[1]] as const;
   });
+}
+
+/** One mesh from several geometries with the same attributes (fewer draw calls). */
+export function mergedMesh(geometries: BufferGeometry[], material: Material): Mesh {
+  const mesh = new Mesh(geometries.length === 1 ? geometries[0]! : mergeGeometries(geometries), material);
+  if (geometries.length > 1) for (const g of geometries) g.dispose();
+  return mesh;
 }

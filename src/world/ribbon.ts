@@ -1,7 +1,8 @@
 /**
  * A flat ribbon swept along the track between two profile points, with
- * texture coordinates in metres / tile (u along s, v along the ribbon): for
- * textured surfaces such as asphalt or a fence mesh. Same conventions as
+ * texture coordinates in metres / tile (u = s, v = distance along the
+ * ribbon's line from its foot nearest (0, 0)), so ribbons cut into pieces
+ * keep one texture grid: for textured surfaces such as asphalt or a fence mesh. Same conventions as
  * src/world/sweep.ts: (lateral, up), positive lateral = left; the face looks
  * to the left of the way from `a` to `b` (seen looking along +s).
  */
@@ -26,6 +27,7 @@ export function ribbon(
   const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
   const nl = (b[1] - a[1]) / len;
   const nh = -(b[0] - a[0]) / len;
+  const v0 = (a[0] * (b[0] - a[0]) + a[1] * (b[1] - a[1])) / len;
   const q: TrackSample = { x: 0, y: 0, z: 0, dx: 0, dz: -1 };
   ss.forEach((s, j) => {
     path.sample(s, q);
@@ -35,7 +37,7 @@ export function ribbon(
       const v = j * 2 + k;
       positions.set([q.x + lx * l, q.y + h, q.z + lz * l], v * 3);
       normals.set([lx * nl, nh, lz * nl], v * 3);
-      uvs.set([(s - s0) / tile, (k * len) / tile], v * 2);
+      uvs.set([s / tile, (v0 + k * len) / tile], v * 2);
     });
   });
   const indices = new Uint32Array((n - 1) * 6);

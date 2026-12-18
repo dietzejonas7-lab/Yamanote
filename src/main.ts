@@ -26,7 +26,7 @@ import { createChunkManager } from './world/chunkManager.ts';
 import { createGround } from './world/ground.ts';
 import { stairwellOpenings } from './world/platformStairs.ts';
 import { createPlatforms } from './world/platforms.ts';
-import { createSmallStations } from './world/smallStation/index.ts';
+import { createSmallStations, smallStationOpenings } from './world/smallStation/index.ts';
 import { isLeftOfUs } from './world/platformOutline.ts';
 import { doorOpenness } from './sim/doorMotion.ts';
 import { createDoorCueCursor, pollDoorCues } from './sim/doorCues.ts';
@@ -87,7 +87,7 @@ async function main(): Promise<void> {
   const daylight = addDaylight(scene);
   const camera = createCabCamera();
   const mid = path.sample(route.length / 2);
-  const ground = createGround(mid.x, mid.z, stairwellOpenings(route.platforms, path));
+  const ground = createGround(mid.x, mid.z, [...stairwellOpenings(route.platforms, path), ...smallStationOpenings(route, path)]);
   enableShadows(ground, false);
   scene.add(ground);
   const chunks = createChunkManager(scene, path, route.sideTracks);

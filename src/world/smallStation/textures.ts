@@ -11,6 +11,7 @@ export const MESH_TILE_M = 0.3;
 export const TACTILE_TILE_M = 0.3;
 export const COPING_TILE_M = 1;
 export const ROOF_TILE_M = 0.2;
+export const PLAZA_TILE_M = 0.9;
 
 function draw(n: number, paint: (ctx: CanvasRenderingContext2D, rand: () => number) => void): CanvasTexture {
   const c = document.createElement('canvas');
@@ -116,6 +117,39 @@ export function roofTexture(): CanvasTexture {
       const k = 0.78 + 0.22 * Math.cos((x / 32) * Math.PI * 2);
       ctx.fillStyle = `rgb(${190 * k},${193 * k},${195 * k})`;
       ctx.fillRect(x, 0, 1, 32);
+    }
+  });
+}
+
+/** Plaza paving: 2 × 2 light grey tiles with joints, each a little different. */
+export function pavingTexture(): CanvasTexture {
+  return draw(128, (ctx, rand) => {
+    for (const [x, y] of [[0, 0], [64, 0], [0, 64], [64, 64]]) {
+      const k = 0.94 + 0.08 * rand();
+      ctx.fillStyle = `rgb(${196 * k},${197 * k},${195 * k})`;
+      ctx.fillRect(x!, y!, 64, 64);
+      for (let i = 0; i < 160; i++) {
+        ctx.fillStyle = rand() < 0.5 ? 'rgba(90,90,90,0.12)' : 'rgba(255,255,255,0.15)';
+        ctx.fillRect(x! + rand() * 64, y! + rand() * 64, 1.5, 1.5);
+      }
+    }
+    ctx.fillStyle = '#8d8d8a';
+    for (const v of [0, 64]) {
+      ctx.fillRect(v, 0, 2, 128);
+      ctx.fillRect(0, v, 128, 2);
+    }
+  });
+}
+
+/** Speckled grey granite (stair walls at the plaza), fine and low in contrast: boxes stretch it. */
+export function graniteTexture(): CanvasTexture {
+  return draw(256, (ctx, rand) => {
+    ctx.fillStyle = '#a9a7a2';
+    ctx.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 9000; i++) {
+      const v = rand();
+      ctx.fillStyle = v < 0.45 ? 'rgba(80,78,74,0.35)' : v < 0.9 ? 'rgba(220,218,212,0.4)' : 'rgba(40,38,36,0.4)';
+      ctx.fillRect(rand() * 256, rand() * 256, 1, 1);
     }
   });
 }
