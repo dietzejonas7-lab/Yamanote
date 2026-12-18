@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import type { SideTrack } from './routeData.ts';
-import { deckEdges } from './sideTracks.ts';
 import { SHARED_SLEEPER_GAP_M, sleeperLayout, sleeperStations } from './sleepers.ts';
 import { SLEEPER_LENGTH_M, SLEEPER_SPACING_M } from './trackConstants.ts';
 
@@ -23,17 +22,5 @@ describe('sleepers', () => {
     expect(far).toHaveLength(2);
     expect(far.every((p) => p.length === SLEEPER_LENGTH_M)).toBe(true);
     expect(far[1]!.slope).toBeCloseTo(0.1, 6);
-  });
-});
-
-describe('deck edges', () => {
-  it('narrows gradually where a track ends instead of in a step', () => {
-    const side: SideTrack = { name: 's', line: 'parallel', forward: true, s0: 0, offsets: Array(101).fill(-20) };
-    const { left, right } = deckEdges([side], 90, 140, 2, 0.5);
-    expect(left.every((v) => v === 2)).toBe(true);
-    expect(right[0]).toBe(-22); // s = 90, beside the track
-    expect(right[20]).toBe(-17); // s = 110: 10 m past its end
-    expect(right[50]).toBe(-2); // s = 140: back to our track
-    for (let i = 1; i < right.length; i++) expect(right[i]! - right[i - 1]!).toBeLessThanOrEqual(0.5 + 1e-9);
   });
 });

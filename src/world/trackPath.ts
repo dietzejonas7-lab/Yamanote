@@ -49,7 +49,7 @@ export function createTrackPath(route: Pick<RouteData, 'x' | 'z' | 'stepM' | 'le
       const u = s1 > s0 ? (sc - s0) / (s1 - s0) : 0;
       out.x = x[i]! + (x[i + 1]! - x[i]!) * u;
       out.z = z[i]! + (z[i + 1]! - z[i]!) * u;
-      // PLACEHOLDER(viaduct-height): no height profile yet, top of rail is level.
+      // PLACEHOLDER(track-height): no height profile yet, top of rail is level (ground-level line).
       out.y = 0;
       const hx = tx[i]! + (tx[i + 1]! - tx[i]!) * u;
       const hz = tz[i]! + (tz[i + 1]! - tz[i]!) * u;

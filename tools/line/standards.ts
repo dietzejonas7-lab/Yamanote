@@ -1,6 +1,6 @@
 /**
- * Design values for the invented line: what a Japanese commuter line on a
- * viaduct typically has. Typical values, not one real place; each is marked
+ * Design values for the invented line: what a Japanese commuter line
+ * typically has. Typical values, not one real place; each is marked
  * "(prüfen)" in docs/OPEN_QUESTIONS.md (line-standards) until a source for
  * the JR design rules is found.
  */

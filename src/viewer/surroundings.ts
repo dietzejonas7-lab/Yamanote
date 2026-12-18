@@ -4,6 +4,7 @@
  */
 import { BoxGeometry, Group, Mesh, MeshStandardMaterial } from 'three';
 import {
+  GROUND_BELOW_RAIL_M,
   PLATFORM_EDGE_OFFSET_M,
   PLATFORM_HEIGHT_M,
   RAIL_CENTRE_OFFSET_M,
@@ -14,7 +15,6 @@ import {
 /** Viewer choices (no real-world values): stretch of track and platform shown. */
 const LENGTH_M = 50;
 const PLATFORM_DEPTH_M = 4;
-const GROUND_BELOW_RAIL_M = 0.6;
 
 function box(w: number, h: number, l: number, x: number, yTop: number, material: MeshStandardMaterial): Mesh {
   const mesh = new Mesh(new BoxGeometry(w, h, l), material);

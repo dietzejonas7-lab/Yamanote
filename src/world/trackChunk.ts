@@ -1,4 +1,4 @@
-/** Builds the meshes of one world chunk: rails, sleepers, graybox viaduct deck (all tracks of our level). */
+/** Builds the meshes of one world chunk: rails, sleepers and the ballast bed of every track. */
 import {
   BufferAttribute,
   BufferGeometry,
@@ -10,10 +10,10 @@ import {
   Object3D,
 } from 'three';
 import {
-  DECK_TAPER,
-  DECK_THICKNESS_M,
-  DECK_TOP_BELOW_RAIL_M,
-  DECK_WIDTH_M,
+  BALLAST_HALF_WIDTH_M,
+  BALLAST_SLOPE,
+  BALLAST_TOP_BELOW_RAIL_M,
+  GROUND_BELOW_RAIL_M,
   RAIL_CENTRE_OFFSET_M,
   RAIL_HEAD_WIDTH_M,
   RAIL_HEIGHT_M,
@@ -21,10 +21,10 @@ import {
   SLEEPER_LENGTH_M,
   SLEEPER_WIDTH_M,
 } from './trackConstants.ts';
-import { boxProfile, sweepProfile, type SweepGeometry } from './sweep.ts';
+import { bedProfile, boxProfile, capProfile, sweepProfile, type SweepGeometry } from './sweep.ts';
 import type { TrackPath } from './trackPath.ts';
 import type { SideTrack } from './routeData.ts';
-import { deckEdges, sideTrackPath, sideTracksIn } from './sideTracks.ts';
+import { sideTrackEnd, sideTrackPath, sideTracksIn } from './sideTracks.ts';
 import { sleeperLayout } from './sleepers.ts';
 
 /** Sweep resolution along s (the centreline is sampled every metre). */
@@ -33,14 +33,15 @@ const SWEEP_STEP_M = 1;
 export interface TrackMaterials {
   rail: MeshStandardMaterial;
   sleeper: MeshStandardMaterial;
-  deck: MeshStandardMaterial;
+  ballast: MeshStandardMaterial;
 }
 
 export function createTrackMaterials(): TrackMaterials {
   return {
     rail: new MeshStandardMaterial({ color: 0x8f8c86, metalness: 0.3, roughness: 0.5 }),
     sleeper: new MeshStandardMaterial({ color: 0x8c8a84, roughness: 0.95 }),
-    deck: new MeshStandardMaterial({ color: 0x77756f, roughness: 1 }),
+    // PLACEHOLDER(ballast-bed): colour of weathered ballast.
+    ballast: new MeshStandardMaterial({ color: 0x6e6961, roughness: 1 }),
   };
 }
 
@@ -67,9 +68,12 @@ export function toGeometry(parts: SweepGeometry[]): BufferGeometry {
   return g;
 }
 
+/** The bed reaches a little below the ground so no gap shows where they meet. */
+const BED = bedProfile(BALLAST_HALF_WIDTH_M, -BALLAST_TOP_BELOW_RAIL_M, -GROUND_BELOW_RAIL_M - 0.05, BALLAST_SLOPE);
+
 /**
- * Rails, sleepers and the graybox deck of [s0, s1]: our track and the side
- * tracks beside it; the deck reaches across all of them.
+ * Rails, sleepers and ballast of [s0, s1]: our track and the side tracks
+ * beside it, each on its own bed (beds of tracks 4 m apart meet).
  */
 export function buildTrackChunk(path: TrackPath, s0: number, s1: number, mats: TrackMaterials, sideTracks: readonly SideTrack[] = []): Group {
   const group = new Group();
@@ -77,9 +81,16 @@ export function buildTrackChunk(path: TrackPath, s0: number, s1: number, mats: T
   const origin = { x: o.x, y: o.y, z: o.z };
   group.position.set(origin.x, origin.y, origin.z);
 
-  const runs: { path: TrackPath; s0: number; s1: number }[] = [
-    { path, s0, s1 },
-    ...sideTracksIn(sideTracks, s0, s1).map((r) => ({ path: sideTrackPath(path, r.track), s0: r.s0, s1: r.s1 })),
+  const eps = 1e-6;
+  const runs: { path: TrackPath; s0: number; s1: number; start: boolean; end: boolean }[] = [
+    { path, s0, s1, start: s0 <= eps, end: s1 >= path.length - eps },
+    ...sideTracksIn(sideTracks, s0, s1).map((r) => ({
+      path: sideTrackPath(path, r.track),
+      s0: r.s0,
+      s1: r.s1,
+      start: r.s0 <= r.track.s0 + eps,
+      end: r.s1 >= sideTrackEnd(r.track) - eps,
+    })),
   ];
   const rails = runs.flatMap((r) =>
     [-1, 1].map((side) =>
@@ -88,20 +99,12 @@ export function buildTrackChunk(path: TrackPath, s0: number, s1: number, mats: T
   );
   group.add(new Mesh(toGeometry(rails), mats.rail));
 
-  const deckTop = -DECK_TOP_BELOW_RAIL_M;
-  const edges = deckEdges(sideTracks, s0, s1, DECK_WIDTH_M / 2, DECK_TAPER);
-  const edgeAt = (e: number[], s: number) => {
-    const u = s - Math.floor(s0);
-    const i = Math.min(Math.max(Math.floor(u), 0), e.length - 2);
-    return e[i]! + (e[i + 1]! - e[i]!) * (u - i);
-  };
-  const deckProfile = (s: number) => {
-    const left = edgeAt(edges.left, s);
-    const right = edgeAt(edges.right, s);
-    return boxProfile((left + right) / 2, left - right, deckTop, deckTop - DECK_THICKNESS_M);
-  };
-  const deck = sweepProfile(path, s0, s1, SWEEP_STEP_M, deckProfile, origin);
-  group.add(new Mesh(toGeometry([deck]), mats.deck));
+  const beds = runs.flatMap((r) => [
+    sweepProfile(r.path, r.s0, r.s1, SWEEP_STEP_M, BED, origin),
+    ...(r.start ? [capProfile(r.path, r.s0, BED, -1, origin)] : []),
+    ...(r.end ? [capProfile(r.path, r.s1, BED, 1, origin)] : []),
+  ]);
+  group.add(new Mesh(toGeometry(beds), mats.ballast));
 
   const places = sleeperLayout(sideTracks, s0, s1);
   const sleepers = new InstancedMesh(new BoxGeometry(SLEEPER_LENGTH_M, SLEEPER_HEIGHT_M, SLEEPER_WIDTH_M), mats.sleeper, places.length);

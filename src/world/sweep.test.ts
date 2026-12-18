@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { boxProfile, stations, sweepProfile } from './sweep.ts';
+import { bedProfile, boxProfile, capProfile, stations, sweepProfile } from './sweep.ts';
 import { createTrackPath } from './trackPath.ts';
 
 // Northbound straight: left = west (-x), up = +y.
@@ -44,5 +44,33 @@ describe('sweepProfile', () => {
     // Strip 2 (top) of boxProfile: normals point up.
     const firstTopVertex = 2 * 5 * 2;
     expect(g.normals[firstTopVertex * 3 + 1]).toBeCloseTo(1, 9);
+  });
+});
+
+describe('bed profile and caps', () => {
+  const bed = bedProfile(2, -0.25, -0.65, 1.5);
+
+  it('has a flat top and shoulders falling outwards at the given slope', () => {
+    expect(bed).toEqual([
+      [2.6, -0.65],
+      [2, -0.25],
+      [-2, -0.25],
+      [-2.6, -0.65],
+    ]);
+  });
+
+  it('closes the end with triangles facing along the track', () => {
+    for (const facing of [1, -1] as const) {
+      const g = capProfile(path, facing === 1 ? 4 : 0, bed, facing, { x: 0, y: 0, z: 0 });
+      expect(g.indices.length).toBe(2 * 3);
+      const p = (i: number) => [g.positions[i * 3]!, g.positions[i * 3 + 1]!, g.positions[i * 3 + 2]!];
+      const [a, b, c] = [p(g.indices[0]!), p(g.indices[1]!), p(g.indices[2]!)];
+      const u = [b[0]! - a[0]!, b[1]! - a[1]!, b[2]! - a[2]!];
+      const v = [c[0]! - a[0]!, c[1]! - a[1]!, c[2]! - a[2]!];
+      const nz = u[0]! * v[1]! - u[1]! * v[0]!;
+      // Northbound: ahead is −z, so the end cap (facing +1) looks to −z, the start cap to +z.
+      expect(Math.sign(nz)).toBe(-facing);
+      expect(g.normals[2]).toBeCloseTo(-facing, 6);
+    }
   });
 });

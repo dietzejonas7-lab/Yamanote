@@ -93,3 +93,57 @@ export function boxProfile(centreLateral: number, width: number, top: number, bo
     [r, bottom],
   ];
 }
+
+/**
+ * Bed profile (ballast): flat top, sloped shoulders down to `bottom`, no
+ * bottom face (it lies on the ground). `slope` is the run per metre of fall.
+ */
+export function bedProfile(halfTop: number, top: number, bottom: number, slope: number): Profile {
+  const run = (top - bottom) * slope;
+  return [
+    [halfTop + run, bottom],
+    [halfTop, top],
+    [-halfTop, top],
+    [-halfTop - run, bottom],
+  ];
+}
+
+/**
+ * Flat cap closing a convex profile at s where a swept body ends: facing −1
+ * looks back along the track (start), +1 ahead (end).
+ */
+export function capProfile(
+  path: TrackPath,
+  s: number,
+  profile: Profile,
+  facing: 1 | -1,
+  origin: { x: number; y: number; z: number },
+): SweepGeometry {
+  const pts = profile.slice();
+  const first = pts[0]!;
+  const last = pts[pts.length - 1]!;
+  if (pts.length > 1 && first[0] === last[0] && first[1] === last[1]) pts.pop();
+  const smp: TrackSample = { x: 0, y: 0, z: 0, dx: 0, dz: -1 };
+  path.sample(s, smp);
+  const lx = smp.dz;
+  const lz = -smp.dx;
+  const positions = new Float32Array(pts.length * 3);
+  const normals = new Float32Array(pts.length * 3);
+  pts.forEach(([l, h], i) => {
+    positions.set([smp.x + lx * l - origin.x, smp.y + h - origin.y, smp.z + lz * l - origin.z], i * 3);
+    normals.set([facing * smp.dx, 0, facing * smp.dz], i * 3);
+  });
+  // Fan from the first point; wound so the face looks along the cap normal.
+  const p = (i: number) => [positions[i * 3]!, positions[i * 3 + 1]!, positions[i * 3 + 2]!] as const;
+  const [ax, ay, az] = p(0);
+  const [bx, by, bz] = p(1);
+  const [cx, cy, cz] = p(2);
+  const ux = bx - ax, uy = by - ay, uz = bz - az;
+  const vx = cx - ax, vy = cy - ay, vz = cz - az;
+  const nx = uy * vz - uz * vy;
+  const nz = ux * vy - uy * vx;
+  const flip = nx * facing * smp.dx + nz * facing * smp.dz < 0;
+  const indices = new Uint32Array((pts.length - 2) * 3);
+  for (let i = 1; i + 1 < pts.length; i++) indices.set(flip ? [0, i + 1, i] : [0, i, i + 1], (i - 1) * 3);
+  return { positions, normals, indices };
+}

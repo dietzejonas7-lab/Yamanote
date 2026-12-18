@@ -1,12 +1,12 @@
 /**
  * Station kit, layout of what stands on an island platform: stairwells with a
- * stair and an escalator down to the concourse, benches, and the hanging
+ * stair and an escalator down to the underpass, benches, and the hanging
  * track signs (番線表示) in front of each stairwell. Engine-free.
  */
 import type { PlatformData } from './routeData.ts';
 
 // PLACEHOLDER(platform-stairs): stairwell size and place, drop to the
-// concourse below the viaduct (not built yet).
+// underpass below the tracks (not built yet).
 export const STAIR_OPENING_M = 11;
 export const STAIR_WELL_WIDTH_M = 4.0;
 export const STAIR_DROP_M = 5.0;

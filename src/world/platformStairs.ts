@@ -1,7 +1,8 @@
 /**
  * Station kit, stairwell: an opening in the island platform with a stair and
- * an escalator down to the concourse (the concourse itself is not built yet:
- * the well ends in a closed shaft), walled in by a parapet with a handrail.
+ * an escalator down to an underpass below the tracks (the underpass itself is
+ * not built yet: the well ends in a closed shaft), walled in by a parapet
+ * with a handrail.
  */
 import { Group, MeshStandardMaterial, type Matrix4 } from 'three';
 import { boxAt, instancedBoxes } from './kitBoxes.ts';
@@ -29,6 +30,18 @@ export function stairwellHoles(p: PlatformData): [number, number][][] {
     [w.centre - w.width / 2, w.s1],
     [w.centre - w.width / 2, w.s0],
   ]);
+}
+
+/** Openings of the platforms' stairwells in world (x, z): holes in the platform and the ground. */
+export function stairwellOpenings(platforms: readonly PlatformData[], path: TrackPath): [number, number][][] {
+  return platforms.flatMap((p) =>
+    stairwellHoles(p).map((h) =>
+      h.map(([o, s]): [number, number] => {
+        const q = path.sample(s);
+        return [q.x + q.dz * o, q.z - q.dx * o];
+      }),
+    ),
+  );
 }
 
 interface Parts {
