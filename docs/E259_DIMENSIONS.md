@@ -73,8 +73,10 @@ eine längere Nase, die Türen sitzen dort ≈ 1 m weiter vorn). Übernommen:
 - Kanzel: dunkle Kuppel mit runder Hinterkante im roten Dach; schmale weiße Braue; darunter das
   Seitenfenster, nach hinten spitz auslaufend, eine Teilung. Von vorn (Dezember 2026, 2. Vergleich): die
   oberen Ecken sind weiß; vom Seitenfenster sieht man nur ein schmales dunkles „Ohr“ direkt neben dem
-  Scheibenrahmen (≈ 3,34–3,74 m). Der schmale weiße Steg neben der Frontscheibe schwingt oben nach außen
-  und wird zur breiten Braue über dem Seitenfenster; dessen Unterkante steigt vorn zur Gesichtskante an.
+  Scheibenrahmen, unten spitz (≈ 3,2 m). Der schmale weiße Steg neben der Frontscheibe schwingt oben nach
+  außen und wird zur Braue über dem Seitenfenster. 3. Vergleich (mit dem Frontfoto bei Sakura): die Kanzel
+  ist schmaler als der Kasten, eine weiße Schulter läuft um sie herum; das Seitenfenster ist ein langes Band
+  auf der Kanzelflanke, von der Ecke vorn (unten spitz) bis fast ans Ende der Kuppel.
 - Schulter über den Führerstandstüren hellgrau (≈ #C9C8C0), von der Kanzel bis zum Beginn des
   Fensterbands; das Dach bleibt rot.
 - Schwarzes Band von der Fensterunterkante (2,0 m) bis zur roten Schulter (≈ 3,17 m), Glas unten im Band;
@@ -82,8 +84,11 @@ eine längere Nase, die Türen sitzen dort ≈ 1 m weiter vorn). Übernommen:
   Bandbereich hellgrau, darin „SERIES E259“ (クロ) bzw. „E259“; „JR“ unter dem Band am Feldanfang,
   Wagennummer klein weiter zur Wagenmitte; auf der Front „SERIES“ über großem „E259“, unten rechts „JR“ und
   die Garniturnummer. Alles selbst als Formen gezeichnet (`tools/model/e259/lettering.ts`).
-- Scheinwerfer: fünfeckiges Gehäuse mit Fase, innere Kante lang und senkrecht, Unterkante zur Mitte
-  fallend; zwei gleich große runde Lampen übereinander, unten ein roter LED-Streifen.
+- Scheinwerfer (Nahaufnahmen 78/79): fünfeckige Vertiefung mit schrägen dunklen Wänden, oben und außen
+  breiter; innere Kante lang und senkrecht, äußere neigt sich nach unten leicht nach außen, Unterkante fällt
+  zur Mitte (≈ 0,2 m). Zwei runde Lampen übereinander (die untere größer, Mitten bei ≈ 27 % und 56 % der
+  Höhe von oben), je dunkler Ring, verchromter Reflektor, Birne in der Mitte. Darunter ein Keil aus roten
+  LED-Punkten: Reihen innen bündig, nach unten kürzer, die Schräge parallel zur Unterkante.
 - Mittelfeld (Übergangstür) dunkler als der Edelstahl, oben ein heller Streifen über einem Knick, unten
   in der Mitte eine Kerbe über der Kupplung; auf den weißen Wangen die Oberkante eines Stoßfänger-Wulsts.
 - Unter der Front (Formen aus der Mod, Höhen aus dem Foto bei Sakura,

@@ -1,7 +1,7 @@
 /**
  * The face of the E259 cab cars (2023 colours): silver centre panel
- * (gangway door) between white cheeks, upright pentagonal headlight
- * housings with two round lamps and a red LED strip, the windscreen under
+ * (gangway door) between white cheeks with the headlight recesses
+ * (headlight.ts), the windscreen under
  * the dark canopy, white pillars beside it that run out over the face edge
  * into the brow of the canopy, the cab side windows wrapping round the
  * corners below them. After photos of Ne003/Ne007/Ne010 (Wikimedia Commons)
@@ -11,7 +11,8 @@
 import type { MaterialName } from '../materials.ts';
 import type { Parts } from '../parts.ts';
 import type { Pt } from '../profile.ts';
-import { at, type FaceZ, facePatch, rows } from './facePatch.ts';
+import { at, type FaceZ, facePatch, rows, spanOf } from './facePatch.ts';
+import { addHeadlights, headlightHole } from './headlight.ts';
 import { decal, LIFT_M } from './sides.ts';
 
 export const FACE = {
@@ -37,10 +38,10 @@ export const FACE = {
    * pillar (earWidth, rounded bottom at earFoot); from earTop it widens to
    * the face edge, which it reaches at sillEdge, the window sill there.
    */
-  earFoot: 3.34,
+  earFoot: 3.22,
   earWidth: 0.12,
-  earTop: 3.6,
-  sillEdge: 3.72,
+  earTop: 3.3,
+  sillEdge: 3.42,
   /** Rows of the face corners start here (white cheeks below the side window). */
   sill: 3.15,
 };
@@ -58,9 +59,6 @@ const BUMPER_EDGE_M: [number, number] = [1.2, 1.27];
 const PANEL_FOLD_M = 3.17;
 /** Notch in the bottom of the centre panel over the coupler (half-width, top, depth of the pocket behind). */
 export const NOTCH = { half: 0.4, top: 1.12, depth: 0.3 };
-/** Headlight housing: centre and half size; the bottom edge falls towards the panel. */
-const HEADLIGHT = { x: 1.0, y: 2.47, halfW: 0.12, halfH: 0.36, slant: 0.13 };
-
 export function smoothstep(a: number, b: number, v: number): number {
   const t = Math.min(1, Math.max(0, (v - a) / (b - a)));
   return t * t * (3 - 2 * t);
@@ -118,74 +116,11 @@ export function onFace(parts: Parts, material: MaterialName, ys: number[], x0: (
   parts.add(material, facePatch(ys, x0, x1, cols, zOf, LIFT_M * layer), decal(material, layer));
 }
 
-/** Left and right edge of a convex polygon (x, y) at height y. */
-function spanOf(poly: Pt[]): (y: number) => [number, number] {
-  const ys = poly.map(([, y]) => y);
-  const [lo, hi] = [Math.min(...ys), Math.max(...ys)];
-  return (yIn) => {
-    const y = Math.min(hi - 1e-6, Math.max(lo + 1e-6, yIn));
-    const xs: number[] = [];
-    poly.forEach(([xa, ya], i) => {
-      const [xb, yb] = poly[(i + 1) % poly.length]!;
-      if ((y - ya) * (y - yb) <= 0 && ya !== yb) xs.push(xa + ((xb - xa) * (y - ya)) / (yb - ya));
-    });
-    return [Math.min(...xs), Math.max(...xs)];
-  };
-}
-
-/** Fills a convex polygon on the face; with `hole` (inside it) only the ring between them. */
-export function facePolygon(parts: Parts, material: MaterialName, poly: Pt[], zOf: FaceZ, layer: 1 | 2, hole?: Pt[], cols = 6, step = 0.02): void {
+/** Fills a convex polygon on the face. */
+export function facePolygon(parts: Parts, material: MaterialName, poly: Pt[], zOf: FaceZ, layer: 1 | 2, cols = 6, step = 0.02): void {
   const out = spanOf(poly);
   const ys = poly.map(([, y]) => y);
-  const [lo, hi] = [Math.min(...ys), Math.max(...ys)];
-  const extra = [...ys, ...(hole ?? []).map(([, y]) => y)];
-  if (!hole) {
-    onFace(parts, material, rows(lo, hi, step, extra), (y) => out(y)[0], (y) => out(y)[1], cols, zOf, layer);
-    return;
-  }
-  const inn = spanOf(hole);
-  const hy = hole.map(([, y]) => y);
-  const [hlo, hhi] = [Math.min(...hy), Math.max(...hy)];
-  onFace(parts, material, rows(lo, hlo, 0.02, extra), (y) => out(y)[0], (y) => out(y)[1], 6, zOf, layer);
-  onFace(parts, material, rows(hhi, hi, 0.02, extra), (y) => out(y)[0], (y) => out(y)[1], 6, zOf, layer);
-  const mid = rows(hlo, hhi, 0.02, extra);
-  onFace(parts, material, mid, (y) => out(y)[0], (y) => inn(y)[0], 2, zOf, layer);
-  onFace(parts, material, mid, (y) => inn(y)[1], (y) => out(y)[1], 2, zOf, layer);
-}
-
-/** Headlight at side ±1: bevelled housing, two lamps, red LED strip along the slanted bottom. */
-function addHeadlight(parts: Parts, side: 1 | -1, zOf: FaceZ): void {
-  const h = HEADLIGHT;
-  const outline = (grow: number): Pt[] => {
-    const [w, t, b] = [h.halfW + grow, h.halfH + grow, h.halfH + grow];
-    // Inner edge (towards the panel) long and upright, outer edge shorter, bottom falling inwards.
-    const pts: Pt[] = [
-      [-w, t + 0.015],
-      [w, t - 0.015],
-      [w, -b + h.slant],
-      [-w + 0.05, -b],
-      [-w, -b + 0.03],
-    ];
-    return pts.map(([x, y]): Pt => [side * (h.x + x), h.y + y]);
-  };
-  facePolygon(parts, 'bogie', outline(0.025), zOf, 1, outline(0));
-  facePolygon(parts, 'black', outline(0), zOf, 1);
-  for (const dy of [0.14, -0.06]) {
-    const r = 0.08;
-    const xc = side * (h.x - 0.005);
-    const yc = h.y + dy;
-    const half = (y: number) => r * Math.sqrt(Math.max(0, 1 - ((y - yc) / r) ** 2));
-    onFace(parts, 'lamp', rows(yc - r, yc + r, 0.012), (y) => xc - half(y), (y) => xc + half(y), 8, zOf, 2);
-  }
-  // LED strip parallel to the bottom edge.
-  const yAt = (x: number) => h.y - h.halfH + 0.05 + ((h.slant - 0.03) * (x + h.halfW)) / (2 * h.halfW);
-  const strip: Pt[] = [
-    [-h.halfW + 0.03, yAt(-h.halfW + 0.03)],
-    [h.halfW - 0.03, yAt(h.halfW - 0.03)],
-    [h.halfW - 0.03, yAt(h.halfW - 0.03) + 0.04],
-    [-h.halfW + 0.03, yAt(-h.halfW + 0.03) + 0.04],
-  ];
-  facePolygon(parts, 'red', strip.map(([x, y]): Pt => [side * (h.x + x), y]), zOf, 2);
+  onFace(parts, material, rows(Math.min(...ys), Math.max(...ys), step, ys), (y) => out(y)[0], (y) => out(y)[1], cols, zOf, layer);
 }
 
 /**
@@ -198,8 +133,14 @@ export function addFace(parts: Parts, hw: (y: number) => number, ringYs: number[
   const yTop = Math.max(...ringYs);
   // The face is upright below the sill (rows only where its outline bends), curved above it.
   // The coupler notch (NOTCH) leaves a hole in the bottom of the face.
-  const lower = rows(NOTCH.top, f.sill, 0.3, ringYs);
-  parts.add('nexWhite', facePatch(lower, (y) => -hw(y), hw, 48, zOf));
+  // The headlight housings (headlight.ts) leave holes: three pieces per row, the holes closing to a point above and below.
+  const hole = headlightHole();
+  const span = spanOf(hole.poly);
+  const [hIn, hOut] = [(y: number) => span(y)[0], (y: number) => span(y)[1]];
+  const lower = rows(NOTCH.top, f.sill, 0.3, [...ringYs, ...hole.rows]);
+  parts.add('nexWhite', facePatch(lower, (y) => -hw(y), (y) => -hOut(y), 8, zOf));
+  parts.add('nexWhite', facePatch(lower, (y) => -hIn(y), hIn, 30, zOf));
+  parts.add('nexWhite', facePatch(lower, hOut, hw, 8, zOf));
   const base = rows(yBottom, NOTCH.top, 0.3, ringYs);
   parts.add('nexWhite', facePatch(base, (y) => -hw(y), at(-NOTCH.half), 20, zOf));
   parts.add('nexWhite', facePatch(base, at(NOTCH.half), hw, 20, zOf));
@@ -271,8 +212,8 @@ export function addFace(parts: Parts, hw: (y: number) => number, ringYs: number[
   ] as const) {
     onFace(parts, 'black', rows(a, b, 0.2), at(-0.006), at(0.006), 1, zOf, 2);
   }
+  addHeadlights(parts, zOf);
   for (const side of [1, -1] as const) {
-    addHeadlight(parts, side, zOf);
     // Top edge of the bumper bulge on the cheeks, rising a little outwards (mod screenshots, photos).
     const [x0, x1] = [p + 0.03, hw(BUMPER_EDGE_M[1]) - 0.01];
     const [y0, y1] = BUMPER_EDGE_M;
@@ -282,6 +223,6 @@ export function addFace(parts: Parts, hw: (y: number) => number, ringYs: number[
       [x1, y1 + 0.014],
       [x0, y0 + 0.014],
     ];
-    facePolygon(parts, 'nexGrey', crease.map(([x, y]): Pt => [side * x, y]), zOf, 1, undefined, 16);
+    facePolygon(parts, 'nexGrey', crease.map(([x, y]): Pt => [side * x, y]), zOf, 1, 16);
   }
 }

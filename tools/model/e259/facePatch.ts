@@ -2,6 +2,7 @@
 import { BufferGeometry, Float32BufferAttribute } from 'three';
 import type { MaterialName } from '../materials.ts';
 import type { Parts } from '../parts.ts';
+import type { Pt } from '../profile.ts';
 
 export type FaceZ = (x: number, y: number) => number;
 
@@ -40,4 +41,19 @@ export const at = (x: number) => (): number => x;
 export function blob(parts: Parts, material: MaterialName, xc: number, yc: number, a: number, b: number, zOf: FaceZ, lift: number, n = 2): void {
   const half = (y: number) => a * Math.max(0, 1 - Math.abs((y - yc) / b) ** n) ** (1 / n);
   parts.add(material, facePatch(rows(yc - b, yc + b, 0.02), (y) => xc - half(y), (y) => xc + half(y), 8, zOf, lift));
+}
+
+/** Left and right edge of a convex polygon (x, y) at height y. */
+export function spanOf(poly: Pt[]): (y: number) => [number, number] {
+  const ys = poly.map(([, y]) => y);
+  const [lo, hi] = [Math.min(...ys), Math.max(...ys)];
+  return (yIn) => {
+    const y = Math.min(hi - 1e-6, Math.max(lo + 1e-6, yIn));
+    const xs: number[] = [];
+    poly.forEach(([xa, ya], i) => {
+      const [xb, yb] = poly[(i + 1) % poly.length]!;
+      if ((y - ya) * (y - yb) <= 0 && ya !== yb) xs.push(xa + ((xb - xa) * (y - ya)) / (yb - ya));
+    });
+    return [Math.min(...xs), Math.max(...xs)];
+  };
 }
