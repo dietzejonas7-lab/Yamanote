@@ -286,6 +286,13 @@ Calls und 65–78 k Dreiecke je Bild.
   am Übergangsende 3 Vorrangsitze (rot) und gegenüber die Freifläche (pink, zwei Handläufe, Polster).
   Daten in `src/sim/e235Interior.ts` (getestet), Geometrie `tools/model/saloon.ts`,
   `tools/model/saloonFittings.ts`. Steuerwagen nah jetzt 32 k Dreiecke, 46 Meshes (vorher 21 k, 26).
+- **Innenraum der Mittelwagen (18.12.2026, TF3-Bilder 93–102 des Nutzers, alle Mittelwagen gleich):**
+  `middleCarSaloon()`: 7er-Bänke zwischen den Türen, 3er-Bänke an beiden Enden, beidseitig. Am hinteren
+  Ende (Wagenmodell −z) sind beide 3er Vorrangsitze, dazwischen der pink gestreifte Boden; keine Freifläche
+  (wie im Mod). Übergangswand mit Tür und 21,5-Zoll-Bildschirm an beiden Enden, Fenster durchsichtig
+  (Nahfassung). Gelbe Haltegriffe über allen Vorrangsitzen (auch im Steuerwagen). Der zweite Steuerwagen
+  クハE234 ist gespiegelt (`cabCarSaloon(true)`: Vorrangsitze rechts, Freifläche links). Mittelwagen nah
+  jetzt 31–33 k Dreiecke, .glb 1,2–1,3 MB (vorher 0,57–0,68 MB).
 - Phase 3 begonnen, Kanda zuerst (14.12.2026, ohne Fotos des Nutzers): **Gleislayout und alle Bahnsteige.**
   Die Pipeline übernimmt jetzt die Nachbargleise aus OSM (`tools/lib/sideTracks.ts`): alle Gleise auf
   derselben OSM-Ebene wie unser Gleis bis 45 m seitlich, als seitlicher Abstand je Meter s
@@ -397,8 +404,9 @@ Calls und 65–78 k Dreiecke je Bild.
 
 ## Als Nächstes
 
-- **Yamanote-Innenraum fertig machen** (Nutzer, 18.12.2026): Fahrgastraum des E235 vervollständigen
-  (`tools/model/saloon.ts`, `saloonFittings.ts`, `src/sim/e235Interior.ts`, offene Punkte `e235-interior`).
+- **Yamanote-Innenraum:** alle Wagen haben jetzt einen Fahrgastraum (18.12.2026). Offen, nur auf Wunsch:
+  Inhalte der Türbildschirme, Aufkleber (Rollstuhl, SOS), offene Übergangstür wie im Mod
+  (offene Punkte `e235-interior`).
 - **Danach neues Zugmodell:** Der Nutzer sucht ein neues Vorbild/Modell (statt des N'EX).
 
 - **Blaue Züge der Parallellinie:** Vorbild klären (Nutzer meint die blauen Züge wie in Kanda, also

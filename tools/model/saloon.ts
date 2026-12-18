@@ -116,20 +116,24 @@ function ceiling(parts: Parts, z0: number, z1: number): void {
   }
 }
 
-/** End wall at the gangway: closed door with a window, a 21.5-inch screen above it. */
-function gangwayEnd(parts: Parts, z: number): void {
+/**
+ * End wall at the gangway, the room on its `facing` side (+z at the rear
+ * end): closed door with a window, a 21.5-inch screen above it.
+ */
+function gangwayEnd(parts: Parts, z: number, facing: 1 | -1): void {
   const g = GANGWAY_DOOR_M;
   const top = F + g.height;
-  parts.add('saloonEnd', planeZ(z, 1, section({ half: g.half, top })), 'saloonEnd');
-  parts.add('stainless', revealZ(rect(-g.half, F, g.half, top), z - GANGWAY_LEAF_M, z), 'saloonTrim');
+  const zLeaf = z - facing * GANGWAY_LEAF_M;
+  parts.add('saloonEnd', planeZ(z, facing, section({ half: g.half, top })), 'saloonEnd');
+  parts.add('stainless', revealZ(rect(-g.half, F, g.half, top), zLeaf, z), 'saloonTrim');
   const [a0, b0, a1, b1] = GANGWAY_WINDOW;
   const win = rect(a0, F + b0, a1, F + b1);
-  parts.add('saloonEnd', planeZ(z - GANGWAY_LEAF_M, 1, rect(-g.half, F, g.half, top), [win]), 'saloonEnd');
-  parts.add('glass', planeZ(z - GANGWAY_LEAF_M - 0.005, 1, win), 'glass');
+  parts.add('saloonEnd', planeZ(zLeaf, facing, rect(-g.half, F, g.half, top), [win]), 'saloonEnd');
+  parts.add('glass', planeZ(zLeaf - facing * 0.005, facing, win), 'glass');
   const sw = SCREEN_21_M;
   const sy = top + 0.06;
-  parts.add('interiorDark', boxFromTo(-sw.width / 2 - 0.02, sy - 0.02, z, sw.width / 2 + 0.02, sy + sw.height + 0.02, z + 0.04), 'interiorDark');
-  parts.add('screen', planeZ(z + 0.041, 1, rect(-sw.width / 2, sy, sw.width / 2, sy + sw.height)), 'screen');
+  parts.add('interiorDark', boxFromTo(-sw.width / 2 - 0.02, sy - 0.02, z, sw.width / 2 + 0.02, sy + sw.height + 0.02, z + facing * 0.04), 'interiorDark');
+  parts.add('screen', planeZ(z + facing * 0.041, facing, rect(-sw.width / 2, sy, sw.width / 2, sy + sw.height)), 'screen');
 }
 
 /** Wall to the cab: door in the middle, a window on each side (as in cabRoom.ts). */
@@ -158,6 +162,7 @@ export function addSaloonShell(parts: Parts, _s: BodySection, layout: SaloonLayo
   parts.add('saloonFloor', planeY(F, 1, rect(-W, z0, W, z1)), 'saloonFloor');
   sideWalls(parts, z0, z1, doors, windows);
   ceiling(parts, z0, z1);
-  gangwayEnd(parts, z0);
-  cabEnd(parts, z1);
+  gangwayEnd(parts, z0, 1);
+  if (layout.front === 'cab') cabEnd(parts, z1);
+  else gangwayEnd(parts, z1, -1);
 }

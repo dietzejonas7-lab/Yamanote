@@ -12,7 +12,7 @@ import type { Group } from 'three';
 import { addEnd, addRoof, openingOutline } from './body.ts';
 import { addSaloonShell } from './saloon.ts';
 import { addSaloonFittings } from './saloonFittings.ts';
-import { cabCarSaloon } from '../../src/sim/e235Interior.ts';
+import { cabCarSaloon, middleCarSaloon, type SaloonLayout } from '../../src/sim/e235Interior.ts';
 import { addSides, type SideOpenings } from './sideWall.ts';
 import { addBogie, addSimpleBogie } from './bogie.ts';
 import { addFront, ledDisplayAnchor } from './front.ts';
@@ -21,7 +21,7 @@ import { buildWipers, wiperGeoms } from './wiper.ts';
 import { WIPERS } from '../../src/sim/e235Front.ts';
 import { Parts } from './parts.ts';
 import type { MaterialName } from './materials.ts';
-import { bodySection, type BodySection } from './profile.ts';
+import { bodySection, type BodySection, type Pt } from './profile.ts';
 import { addAirConditioner } from './airConditioner.ts';
 import { addCabRoofAntennas } from './antennas.ts';
 import { addPantograph } from './pantograph.ts';
@@ -64,12 +64,21 @@ function runningGear(parts: Parts, s: BodySection, motor: boolean, acZ: number, 
   addAirConditioner(parts, s, acZ);
 }
 
+/** Passenger room (near view only) seen through the side windows `windows`. */
+function saloon(parts: Parts, s: BodySection, layout: SaloonLayout, windows: Pt[][]): void {
+  addSaloonShell(parts, s, layout, REAR_END_Z, windows);
+  addSaloonFittings(parts, layout, REAR_END_Z);
+}
+
 /** Body shell of a middle car from REAR_END_Z to its front end, which it returns. */
 function middleCarBody(parts: Parts, s: BodySection, detail: Detail): number {
   const zFront = -REAR_END_Z;
+  const side = openings(middleCarSide(), REAR_END_Z);
+  side.seeThrough = detail === 'full';
   addRoof(parts, s, REAR_END_Z, zFront);
   addRoofEdgeStrips(parts, s, REAR_END_Z, zFront);
-  addSides(parts, s, REAR_END_Z, zFront, openings(middleCarSide(), REAR_END_Z));
+  addSides(parts, s, REAR_END_Z, zFront, side);
+  if (detail === 'full') saloon(parts, s, middleCarSaloon(), side.windows);
   addEnd(parts, s, REAR_END_Z, -1, detail === 'far');
   addEnd(parts, s, zFront, 1, detail === 'far');
   addCoupler(parts, REAR_END_Z, -CAR_LENGTH_M / 2);
@@ -104,8 +113,11 @@ export function buildTrailerCar(detail: Detail = 'full'): Group {
   return finish(parts, 'E235-saha-E235', detail);
 }
 
-/** Cab car with its cab at +z; the two cab cars differ only in their antennas (TF3 mod). */
-function cabCar(antennas: readonly RoofAntenna[], name: string, detail: Detail): Group {
+/**
+ * Cab car with its cab at +z; the two cab cars differ in their antennas (TF3
+ * mod) and in the passenger room, which is `mirrored` in the second one.
+ */
+function cabCar(antennas: readonly RoofAntenna[], name: string, detail: Detail, mirrored: boolean): Group {
   const parts = new Parts();
   const s = bodySection();
   const zFace = CAB_CAR_FACE_Z;
@@ -123,11 +135,7 @@ function cabCar(antennas: readonly RoofAntenna[], name: string, detail: Detail):
   addRoof(parts, s, REAR_END_Z, zCorner);
   addRoofEdgeStrips(parts, s, REAR_END_Z, zCorner);
   addSides(parts, s, REAR_END_Z, zCorner, side);
-  if (detail === 'full') {
-    const saloon = cabCarSaloon();
-    addSaloonShell(parts, s, saloon, REAR_END_Z, side.windows.filter((w) => w !== cabWindow));
-    addSaloonFittings(parts, saloon, REAR_END_Z);
-  }
+  if (detail === 'full') saloon(parts, s, cabCarSaloon(mirrored), side.windows.filter((w) => w !== cabWindow));
   addEnd(parts, s, REAR_END_Z, -1, detail === 'far');
   addFront(parts, s, zCorner, zFace);
   addCabRoofAntennas(parts, s, zFace, antennas);
@@ -149,13 +157,14 @@ function cabCar(antennas: readonly RoofAntenna[], name: string, detail: Detail):
 
 /** クハE235: cab car leading the inner loop (car 11), cab at +z. */
 export function buildCabCar(detail: Detail = 'full'): Group {
-  return cabCar(CAB_ROOF_ANTENNAS, 'E235-kuha-E235', detail);
+  return cabCar(CAB_ROOF_ANTENNAS, 'E235-kuha-E235', detail, false);
 }
 
 /**
  * クハE234: cab car at the other end (car 1), modelled like car 11 with the
- * cab at +z; the train turns it round.
+ * cab at +z; the train turns it round. Its passenger room is the mirror
+ * image of car 11's (wish of the user, 18.12.2026).
  */
 export function buildCabCarE234(detail: Detail = 'full'): Group {
-  return cabCar(CAB_E234_ROOF_ANTENNAS, 'E235-kuha-E234', detail);
+  return cabCar(CAB_E234_ROOF_ANTENNAS, 'E235-kuha-E234', detail, true);
 }

@@ -9,10 +9,11 @@
  * the strap bars and stanchions as one curved "roll bar"; two 17-inch screens
  * above each door, one 21.5-inch screen above each end wall (same sources).
  * PLACEHOLDER(e235-interior): everything else after the TF3 mod screenshots
- * of the user (14.12.2026, car 1), proportions after the real car.
+ * of the user (14.12.2026 car 1, 18.12.2026 middle cars), proportions after
+ * the real car.
  */
 import { DOOR_LEAVES_WIDTH_M } from './e235Body.ts';
-import { cabCarSide } from './e235Side.ts';
+import { cabCarSide, middleCarSide } from './e235Side.ts';
 import { CAB_BACK_FROM_FACE_M } from './e235Cab.ts';
 
 export const SEAT_WIDTH_M = 0.46;
@@ -20,6 +21,8 @@ export const SEAT_WIDTH_M = 0.46;
 export const BENCH_MAX_SEATS = 7;
 /** Priority seats at the gangway end of the cab car (mod: three). */
 export const PRIORITY_SEATS = 3;
+/** Least room between a bench at the car end and the end wall. */
+export const END_BENCH_GAP_M = 0.03;
 
 /** Inner face of the side walls (|x|); the body narrows to 1.389 m at floor level. */
 export const WALL_X_M = 1.38;
@@ -88,26 +91,21 @@ export interface SaloonLayout {
   /** Passenger room along the car. */
   u0: number;
   u1: number;
+  /** What closes the room at its front end (the rear end is always the gangway). */
+  front: 'cab' | 'gangway';
   /** Door centres. */
   doors: number[];
   benches: Bench[];
-  /** Free space at the rear end on this side. */
-  freeSpace: { side: InteriorSide; u0: number; u1: number };
+  /** Free space at the rear end on this side (cab car only, as in the mod). */
+  freeSpace?: { side: InteriorSide; u0: number; u1: number };
+  /** Floor with pink stripes in front of the priority seats: along the car, across it (x, +x left, x0 < x1). */
+  priorityFloor: { u0: number; u1: number; x0: number; x1: number };
 }
 
 const DOOR_HALF = DOOR_LEAVES_WIDTH_M / 2;
 
-/**
- * Seats between the doors: as many as fit, at most seven, centred in the gap.
- * At the gangway end of the cab car: priority seats on the left (+x) side next
- * to the door, the free space opposite (PLACEHOLDER(e235-interior): sides
- * after the mod screenshots). No seats between the cab and its nearest door.
- */
-export function cabCarSaloon(): SaloonLayout {
-  const layout = cabCarSide();
-  const doors = [...layout.doors].sort((a, b) => a - b);
-  const u0 = END_WALL_M;
-  const u1 = layout.length - CAB_BACK_FROM_FACE_M - END_WALL_M;
+/** Seats between the doors: as many as fit, at most seven, centred in the gap; on both sides. */
+function benchesBetweenDoors(doors: readonly number[]): Bench[] {
   const benches: Bench[] = [];
   for (let i = 0; i + 1 < doors.length; i++) {
     const a = doors[i]! + DOOR_HALF + BENCH_CLEARANCE_M;
@@ -118,7 +116,58 @@ export function cabCarSaloon(): SaloonLayout {
     const half = (seats * SEAT_WIDTH_M) / 2;
     for (const side of [1, -1] as const) benches.push({ u0: mid - half, u1: mid + half, seats, side, priority: false });
   }
+  return benches;
+}
+
+/** Seats that fit between the end wall at `wall` and the door clearance at `door`. */
+function endSeats(wall: number, door: number): number {
+  return Math.min(BENCH_MAX_SEATS, Math.floor((Math.abs(door - wall) - END_BENCH_GAP_M) / SEAT_WIDTH_M + 1e-9));
+}
+
+/**
+ * Cab car: benches between the doors; at the gangway end priority seats on
+ * the left (+x) side next to the door, the free space opposite
+ * (PLACEHOLDER(e235-interior): sides after the mod screenshots). No seats
+ * between the cab and its nearest door. `mirrored`: priority seats and free
+ * space change sides (the second cab car, クハE234, mirrors the first).
+ */
+export function cabCarSaloon(mirrored = false): SaloonLayout {
+  const layout = cabCarSide();
+  const doors = [...layout.doors].sort((a, b) => a - b);
+  const u0 = END_WALL_M;
+  const u1 = layout.length - CAB_BACK_FROM_FACE_M - END_WALL_M;
+  const benches = benchesBetweenDoors(doors);
+  const side: InteriorSide = mirrored ? -1 : 1;
   const end = doors[0]! - DOOR_HALF - BENCH_CLEARANCE_M;
-  benches.push({ u0: end - PRIORITY_SEATS * SEAT_WIDTH_M, u1: end, seats: PRIORITY_SEATS, side: 1, priority: true });
-  return { u0, u1, doors, benches, freeSpace: { side: -1, u0, u1: doors[0]! - DOOR_HALF } };
+  benches.push({ u0: end - PRIORITY_SEATS * SEAT_WIDTH_M, u1: end, seats: PRIORITY_SEATS, side, priority: true });
+  const freeSpace = { side: -side as InteriorSide, u0, u1: doors[0]! - DOOR_HALF };
+  // Stripes from the edge of the free space across to the front of the priority seats.
+  const xs = [-side * (WALL_X_M - FREE_SPACE.width), side * (WALL_X_M - SEAT.depth)];
+  const priorityFloor = { u0, u1: freeSpace.u1, x0: Math.min(...xs), x1: Math.max(...xs) };
+  return { u0, u1, front: 'cab', doors, benches, freeSpace, priorityFloor };
+}
+
+/**
+ * Middle car (サハ, モハ; all alike, TF3 mod 18.12.2026): seven-seat benches
+ * between the doors, three-seat benches at both ends, on both sides. At the
+ * rear end both end benches are priority seats with the striped floor
+ * between them. PLACEHOLDER(e235-interior): the real car also has a free
+ * space at one end (Wikipedia (ja)); the mod shows none.
+ */
+export function middleCarSaloon(): SaloonLayout {
+  const layout = middleCarSide();
+  const doors = [...layout.doors].sort((a, b) => a - b);
+  const u0 = END_WALL_M;
+  const u1 = layout.length - END_WALL_M;
+  const benches = benchesBetweenDoors(doors);
+  const rear = doors[0]! - DOOR_HALF - BENCH_CLEARANCE_M;
+  const front = doors[doors.length - 1]! + DOOR_HALF + BENCH_CLEARANCE_M;
+  const nRear = endSeats(u0, rear);
+  const nFront = endSeats(u1, front);
+  for (const side of [1, -1] as const) {
+    benches.push({ u0: rear - nRear * SEAT_WIDTH_M, u1: rear, seats: nRear, side, priority: true });
+    benches.push({ u0: front, u1: front + nFront * SEAT_WIDTH_M, seats: nFront, side, priority: false });
+  }
+  const x = WALL_X_M - SEAT.depth;
+  return { u0, u1, front: 'gangway', doors, benches, priorityFloor: { u0, u1: doors[0]! - DOOR_HALF, x0: -x, x1: x } };
 }
