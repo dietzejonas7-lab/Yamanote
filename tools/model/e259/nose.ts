@@ -1,73 +1,59 @@
 /**
  * Front end of the E259 cab cars (2023 colours): the raised canopy
- * (canopy.ts), the face (face.ts) and under it white bumper pods either
- * side of the coupler recess over a full-width skirt, a black stripe above
- * a white lip; their fronts lean back. Shapes after the mod screenshots,
- * heights after photos of Ne003/Ne007/Ne010 (Wikimedia Commons).
+ * (canopy.ts), the face (face.ts) with the coupler notch at the bottom of
+ * its panel, the skirt (skirt.ts) and the coupler between the pods. Shapes
+ * after the mod screenshots, heights after photos of Ne003/Ne007/Ne010
+ * (Wikimedia Commons).
  * PLACEHOLDER(e259-front): proportions measured on the photos (≈).
  */
 import { E259_CANOPY_FROM_TIP_M } from '../../../src/sim/e259.ts';
 import { COUPLER_HEIGHT_M } from '../../../src/sim/e235Front.ts';
-import type { MaterialName } from '../materials.ts';
 import type { Parts } from '../parts.ts';
-import type { Pt } from '../profile.ts';
 import { boxFromTo } from '../shapes.ts';
-import { addCoupler } from '../underfloor.ts';
 import { addCanopy, canopyRing } from './canopy.ts';
-import { addFace, faceEdges, faceZ, halfWidth, onFace } from './face.ts';
-import { at, type FaceZ, rows } from './facePatch.ts';
+import { addFace, FACE_BACK_M, faceEdges, faceZ, halfWidth, NOTCH } from './face.ts';
+import type { FaceZ } from './facePatch.ts';
 import { addFrontLettering } from './lettering.ts';
-import { planRect, stack } from './plinth.ts';
+import { addSkirt, SKIRT } from './skirt.ts';
 import type { BandRing } from './section.ts';
 
-/** Coupler recess under the centre panel. */
-const RECESS = { half: 0.56, bottom: 0.62, top: 1.06, depth: 0.55 };
-/**
- * Lower front, bottom to top: white lip, black stripe, white pods. `reach`
- * = how far the layer's front stands ahead of the face foot at its bottom
- * and at its top (the fronts lean back), `back` how far its sides run back
- * behind it; `inner` = pods start this far out.
- */
-const LOWER: { material: MaterialName; y0: number; y1: number; reach: [number, number]; back: [number, number]; inner: number }[] = [
-  { material: 'nexWhite', y0: 0.3, y1: 0.4, reach: [0.36, 0.33], back: [0.45, 0.6], inner: 0 },
-  { material: 'black', y0: 0.4, y1: 0.62, reach: [0.33, 0.24], back: [0.6, 1.0], inner: 0 },
-  { material: 'nexWhite', y0: 0.62, y1: 0.98, reach: [0.2, 0.02], back: [1.0, 1.3], inner: RECESS.half + 0.02 },
-];
-
-/**
- * Layer from y[0] to y[1] between x0 and x1: its front leans from front[0]
- * (bottom) to front[1] (top), its rear edge along the side rises backwards
- * from back[0] to back[1], so the skirt reads as a wedge from the side.
- */
-function layer(x0: number, x1: number, back: [number, number], front: [number, number], y: [number, number], round: number[]) {
-  const plan = (z0: number, z1: number): Pt[] => planRect(x0, x1, z0, z1, 0.5, round);
-  return stack([
-    { y: y[0], plan: plan(back[0], front[0]) },
-    { y: y[1], plan: plan(back[1], front[1]) },
-  ]);
+/** Dark box with an open front: x0..x1, y0..y1, from zBack to zFront. */
+function pocket(parts: Parts, x0: number, x1: number, y0: number, y1: number, zBack: number, zFront: number): void {
+  const t = 0.02;
+  parts.add('black', boxFromTo(x0, y0, zBack, x1, y1, zBack + t));
+  parts.add('black', boxFromTo(x0, y1 - t, zBack, x1, y1, zFront));
+  parts.add('black', boxFromTo(x0, y0, zBack, x0 + t, y1, zFront));
+  parts.add('black', boxFromTo(x1 - t, y0, zBack, x1, y1, zFront));
 }
 
-function addLowerFront(parts: Parts, w: number, zOf: FaceZ, zCoupler: number): void {
-  const zFoot = zOf(0, 1.0);
-  const xs = w - 0.09;
-  for (const l of LOWER) {
-    const front: [number, number] = [zFoot + l.reach[0], zFoot + l.reach[1]];
-    const back: [number, number] = [zFoot - l.back[0], zFoot - l.back[1]];
-    if (l.inner === 0) {
-      parts.add(l.material, layer(-xs, xs, back, front, [l.y0, l.y1], [2, 3]));
-    } else {
-      parts.add(l.material, layer(l.inner, xs, back, front, [l.y0, l.y1], [2]));
-      parts.add(l.material, layer(-xs, -l.inner, back, front, [l.y0, l.y1], [3]));
-    }
+/**
+ * Coupler as on the mod screenshots and photos: a tall head on its shank
+ * and under it the electric coupler, a dark box stepped like a stair.
+ * PLACEHOLDER(e259-coupler): sizes measured on the photos (≈).
+ */
+function addFrontCoupler(parts: Parts, zFoot: number, zCoupler: number): void {
+  const y = COUPLER_HEIGHT_M;
+  parts.add('nexCoupler', boxFromTo(-0.07, y - 0.07, zFoot - 0.7, 0.07, y + 0.07, zCoupler - 0.15));
+  parts.add('nexCoupler', boxFromTo(-0.17, y - 0.16, zCoupler - 0.22, 0.17, y + 0.15, zCoupler - 0.02));
+  parts.add('black', boxFromTo(-0.075, y - 0.06, zCoupler - 0.03, 0.075, y + 0.06, zCoupler));
+  parts.add('nexCoupler', boxFromTo(0.06, y - 0.12, zCoupler - 0.04, 0.16, y + 0.11, zCoupler));
+  parts.add('nexCoupler', boxFromTo(-0.05, y - 0.24, zCoupler - 0.2, 0.05, y - 0.15, zCoupler - 0.1));
+  const yE = y - 0.42;
+  parts.add('nexCoupler', boxFromTo(-0.21, yE - 0.03, zCoupler - 0.5, 0.21, yE + 0.21, zCoupler - 0.12));
+  for (let k = 0; k < 3; k++) {
+    const y0 = yE + 0.07 * k;
+    parts.add('wheel', boxFromTo(-0.2, y0, zCoupler - 0.2, 0.2, y0 + 0.045, zCoupler - 0.05 - 0.035 * k));
   }
-  // Coupler recess: dark box behind the opening, the opening on the face under the panel.
-  const r = RECESS;
-  parts.add('black', boxFromTo(-r.half, r.bottom, zFoot - r.depth, r.half, r.top, zFoot - 0.02));
-  onFace(parts, 'black', rows(0.95, 1.07, 0.06), at(-r.half), at(r.half), 8, zOf, 1);
-  addCoupler(parts, zFoot - 0.6, zCoupler);
-  // Electric coupler under the coupler head.
-  const yE = COUPLER_HEIGHT_M - 0.18;
-  parts.add('stainless', boxFromTo(-0.2, yE - 0.07, zCoupler - 0.22, 0.2, yE + 0.07, zCoupler - 0.05));
+}
+
+function addLowerFront(parts: Parts, w: number, zOf: FaceZ, zTip: number, zCoupler: number): void {
+  const zFoot = zOf(0, 1.0);
+  addSkirt(parts, zTip - FACE_BACK_M, w);
+  // Notch in the bottom of the panel over the coupler, and the dark space between the pods behind it.
+  const n = NOTCH;
+  pocket(parts, -n.half, n.half, SKIRT.body - 0.01, n.top, zFoot - n.depth, zFoot - 0.005);
+  parts.add('black', boxFromTo(-SKIRT.podInner - 0.05, SKIRT.band, zFoot - 0.75, SKIRT.podInner + 0.05, SKIRT.body, zFoot - 0.72));
+  addFrontCoupler(parts, zFoot, zCoupler);
 }
 
 /**
@@ -85,6 +71,6 @@ export function addNose(parts: Parts, ring: BandRing, zTip: number, zCoupler: nu
   addCanopy(parts, ring, zTip, zOf, edges);
   addFace(parts, hw, ys, edges, zOf);
   addFrontLettering(parts, zOf, set);
-  addLowerFront(parts, w, zOf, zCoupler);
+  addLowerFront(parts, w, zOf, zTip, zCoupler);
   return zTip - E259_CANOPY_FROM_TIP_M;
 }

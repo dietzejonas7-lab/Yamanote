@@ -406,7 +406,7 @@ Calls und 65–78 k Dreiecke je Bild.
     (die schräge Rot-Kante und das dunkle Dachstück sind weg).
   - Fünfeckige Scheinwerfergehäuse mit Fase, zwei gleich großen Lampen und rotem LED-Streifen.
   - Unten weiße Puffer neben der Kupplungsnische über einer durchgehenden Schürze (schwarzer Streifen,
-    weiße Lippe), Fronten schräg, seitlich als Keil (`stack` in `plinth.ts`).
+    weiße Lippe), Fronten schräg, seitlich als Keil (`stack` in `plinth.ts`; seit der siebten Fassung `skirt.ts`).
   - Schwarzes Band von der Fensterunterkante bis zur roten Schulter, Glas unten im Band, LED-Zielanzeige
     mit zwei Lämpchen über dem ersten Fenster; hellgraue Felder an fensterlosen Wagenenden statt der
     kleinen Endfenster.
@@ -444,6 +444,20 @@ Calls und 65–78 k Dreiecke je Bild.
   - Wagennummern unten am Kasten (Mod und Fotos), Türschilder wie in der Mod.
   Draw Calls je Wagen 6 (dazu Fensterglas und Innenraum); Steuerwagen ≈ 49 000 Dreiecke, Mittelwagen
   17 000–20 000.
+  Siebte Fassung (Nutzer: „Die Frontalansicht weicht noch ganz schön doll ab“, „wieder mit Modell
+  vergleichen“), Front Bild für Bild gegen die Mod-Screenshots (gerade von vorn, schräg, von unten),
+  Höhen aus dem Commons-Foto bei Sakura:
+  - Neue Schürze (`tools/model/e259/skirt.ts`, ersetzt `plinth.ts`): weiße Puffer neben einer offenen
+    Kupplungsöffnung, schwarzes Band und weiße Lippe über die ganze Breite, unten vorgeneigt; alle Kanten
+    steigen nach außen und um die Ecke an (von vorn die U-Form der Mod), seitlich Keil; dunkle Fuge zum Kasten.
+  - Kupplung größer und dunkelgrau, darunter gestufte Elektrokupplung; Mittelfeld bis 0,98 m mit Kerbe über
+    der Kupplung (echte Öffnung mit dunkler Tasche), kein weißes Band mehr unter dem Mittelfeld.
+  - Obere Ecken der Front weiß wie in der Mod: vom Seitenfenster nur ein schmales „Ohr“ neben dem
+    Scheibenrahmen; der weiße Steg schwingt oben als breite Braue über das Fenster, dessen Unterkante vorn
+    ansteigt (`FACE.ear*`, `sweep*`, `CANOPY.sillSweep`).
+  - Mittelfeld dunkler (`nexPanel`), oben heller Streifen über einem Knick; Wulstkante auf den Wangen;
+    Scheinwerfer etwas größer.
+  Innenraum: Der Nutzer schickt eigene Bilder; bis dahin unverändert.
 
 ## Ideen für später (Nutzer, 16.12.2026 – nur gemerkt, noch nicht umsetzen)
 
