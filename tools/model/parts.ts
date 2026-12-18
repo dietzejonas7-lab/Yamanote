@@ -12,6 +12,11 @@ export class Parts {
 
   private readonly recolor: Partial<Record<MaterialName, MaterialName>>;
 
+  /** Mesh names used inside the car (inside()) and outside it. */
+  private readonly insideMeshes = new Set<string>();
+  private readonly outsideMeshes = new Set<string>();
+  private insideDepth = 0;
+
   /** `recolor` swaps materials of shared parts (e.g. bogies) for a model's own. */
   constructor(recolor: Partial<Record<MaterialName, MaterialName>> = {}) {
     this.recolor = recolor;
@@ -28,6 +33,7 @@ export class Parts {
       if (mesh === material) mesh = own;
       material = own;
     }
+    (this.insideDepth > 0 ? this.insideMeshes : this.outsideMeshes).add(mesh);
     let entry = this.byKey.get(mesh);
     if (!entry) {
       entry = { material, geoms: [] };
@@ -112,6 +118,20 @@ export class Parts {
     return group;
   }
 
+  /**
+   * Parts added by `fill` are the inside of the car (rooms seen through the
+   * windows): build() marks their meshes `userData.interior`, so the game can
+   * hide them when the windows are not see-through (src/train/windowLook.ts).
+   */
+  inside(fill: () => void): void {
+    this.insideDepth++;
+    try {
+      fill();
+    } finally {
+      this.insideDepth--;
+    }
+  }
+
   /** One group with one mesh per name, in the order they were first used. */
   build(name: string): Group {
     const materials = createMaterials();
@@ -122,6 +142,10 @@ export class Parts {
       if (!merged) throw new Error(`cannot merge geometry of ${mesh}`);
       const m = new Mesh(merged, materials[material]);
       m.name = mesh;
+      if (this.insideMeshes.has(mesh)) {
+        if (this.outsideMeshes.has(mesh)) throw new Error(`${name}: mesh ${mesh} is used both inside and outside the car`);
+        m.userData.interior = true;
+      }
       group.add(m);
     }
     return group;

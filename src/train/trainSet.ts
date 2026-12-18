@@ -13,6 +13,7 @@ import { DOOR_LEAF_TRAVEL_M, parseDoorLeaf } from './doorNodes.ts';
 import { enableShadows } from '../render/scene.ts';
 import { type EndDisplay, createEndDisplay, lightEnd } from './ledDisplay.ts';
 import { type SideDisplays, createSideDisplays } from './sideLed.ts';
+import { setWindowLook } from './windowLook.ts';
 import type { LedContent } from '../sim/e235Led.ts';
 import {
   E235_CAB_CAR_E234_MODEL,
@@ -64,6 +65,8 @@ export interface TrainSet {
   ledCanvases(): HTMLCanvasElement[];
   /** Opens the passenger doors on one side of the train (+1 left, −1 right in our direction) by `open` (0…1). */
   setDoors(side: 1 | -1, open: number): void;
+  /** See-through windows with the rooms behind them, or closed dark glass (windowLook.ts). */
+  setClearWindows(clear: boolean): void;
 }
 
 interface DoorLeaves {
@@ -81,6 +84,7 @@ export function createTrainSet(parent: Object3D): TrainSet {
   let wipers: { node: Object3D; turn: number }[] = [];
   let ends: [EndDisplay, EndDisplay] | null = null;
   let sides: SideDisplays | null = null;
+  let clearWindows = true;
   const frame: CarFrame = { origin: [0, 0, 0], left: [1, 0, 0], up: [0, 1, 0], forward: [0, 0, 1] };
   const m = new Matrix4();
   const l = new Vector3();
@@ -118,6 +122,7 @@ export function createTrainSet(parent: Object3D): TrainSet {
       ends = [createEndDisplay(head.children), createEndDisplay(tail.children)];
       sides = createSideDisplays([...head.children, ...tail.children]);
     }
+    setWindowLook(root, clearWindows);
   })().catch((e: unknown) => console.error('train models:', e));
 
   return {
@@ -154,6 +159,10 @@ export function createTrainSet(parent: Object3D): TrainSet {
         const modelSide = car.turned ? -side : side;
         for (const l of car.leaves) l.node.position.z = l.side === modelSide ? l.dir * DOOR_LEAF_TRAVEL_M * open : 0;
       }
+    },
+    setClearWindows(clear) {
+      clearWindows = clear;
+      setWindowLook(root, clear);
     },
     ledCanvases: () => [...(ends?.map((e) => e.canvas) ?? []), ...(sides ? [sides.canvas] : [])],
   };

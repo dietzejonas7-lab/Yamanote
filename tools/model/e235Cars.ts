@@ -69,8 +69,10 @@ function runningGear(parts: Parts, s: BodySection, motor: boolean, acZ: number, 
 
 /** Passenger room (near view only) seen through the side windows `windows`. */
 function saloon(parts: Parts, s: BodySection, layout: SaloonLayout, windows: Pt[][]): void {
-  addSaloonShell(parts, s, layout, REAR_END_Z, windows);
-  addSaloonFittings(parts, layout, REAR_END_Z);
+  parts.inside(() => {
+    addSaloonShell(parts, s, layout, REAR_END_Z, windows);
+    addSaloonFittings(parts, layout, REAR_END_Z);
+  });
 }
 
 /** Body shell of a middle car from REAR_END_Z to its front end, which it returns. */
@@ -142,7 +144,7 @@ function cabCar(antennas: readonly RoofAntenna[], name: string, detail: Detail, 
   addSides(parts, s, REAR_END_Z, zCorner, side);
   if (detail === 'full') {
     saloon(parts, s, cabCarSaloon(mirrored), side.windows.filter((w) => w !== cabWindow));
-    addCabInterior(parts, cabFrame(zFace), s.halfWidth - GLASS_DEPTH_M);
+    parts.inside(() => addCabInterior(parts, cabFrame(zFace), s.halfWidth - GLASS_DEPTH_M));
   }
   addEnd(parts, s, REAR_END_Z, -1, detail === 'far');
   addFront(parts, s, zCorner, zFace, detail === 'full');
@@ -159,7 +161,9 @@ function cabCar(antennas: readonly RoofAntenna[], name: string, detail: Detail, 
     return far;
   }
   const car = parts.build(name);
-  car.add(...buildWipers(zFace), buildMasterHandle(cabFrame(zFace)), ledDisplayAnchor(zFace), ...displays);
+  const handle = buildMasterHandle(cabFrame(zFace));
+  handle.userData.interior = true;
+  car.add(...buildWipers(zFace), handle, ledDisplayAnchor(zFace), ...displays);
   return car;
 }
 

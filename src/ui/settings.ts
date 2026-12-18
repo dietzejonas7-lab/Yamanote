@@ -6,9 +6,11 @@ export interface Settings {
   orientation: OrientationSetting;
   /** Sound on or off. */
   sound: boolean;
+  /** Train windows see-through (rooms visible inside) or closed dark glass. */
+  clearWindows: boolean;
 }
 
-export const DEFAULT_SETTINGS: Readonly<Settings> = Object.freeze({ orientation: 'portrait', sound: true });
+export const DEFAULT_SETTINGS: Readonly<Settings> = Object.freeze({ orientation: 'portrait', sound: true, clearWindows: true });
 
 const KEY = 'yamanote.settings.v1';
 
@@ -20,6 +22,7 @@ export function parseSettings(json: string | null): Settings {
     const raw = JSON.parse(json) as Partial<Record<keyof Settings, unknown>>;
     if (raw.orientation === 'portrait' || raw.orientation === 'landscape') out.orientation = raw.orientation;
     if (typeof raw.sound === 'boolean') out.sound = raw.sound;
+    if (typeof raw.clearWindows === 'boolean') out.clearWindows = raw.clearWindows;
   } catch {
     // keep defaults
   }
