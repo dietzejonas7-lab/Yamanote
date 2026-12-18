@@ -26,6 +26,7 @@ import { createChunkManager } from './world/chunkManager.ts';
 import { createGround } from './world/ground.ts';
 import { stairwellOpenings } from './world/platformStairs.ts';
 import { createPlatforms } from './world/platforms.ts';
+import { createSmallStations } from './world/smallStation/index.ts';
 import { isLeftOfUs } from './world/platformOutline.ts';
 import { doorOpenness } from './sim/doorMotion.ts';
 import { createDoorCueCursor, pollDoorCues } from './sim/doorCues.ts';
@@ -93,6 +94,9 @@ async function main(): Promise<void> {
   const platforms = createPlatforms(route, path, stops);
   enableShadows(platforms.group);
   scene.add(platforms.group);
+  const smallStations = createSmallStations(route, path);
+  enableShadows(smallStations);
+  scene.add(smallStations);
   const furniture = createTrackFurniture(route, path);
   enableShadows(furniture);
   scene.add(furniture);

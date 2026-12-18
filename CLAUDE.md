@@ -64,7 +64,7 @@ Keine fremden Assets (Modelle, Texturen, Sounds, Logos) aus dem Netz ohne klare 
   Übergangsbögen), Nachbargleise als Abstands-Schlüsselpunkte (dazwischen weiche Sinus-Rampen),
   Bahnhöfe mit Namen (Kanji, Kana, Romaji), Nummer, Bahnsteigen (zwischen/neben welchen Gleisen).
 - `tools/line/standards.ts`: typische Auslegungswerte; `tools/line/build.ts` erzeugt und prüft.
-- `npm run build-world` → `data/processed/line.json` (Format `src/world/routeData.ts`, Version 5).
+- `npm run build-world` → `data/processed/line.json` (Format `src/world/routeData.ts`, Version 6).
 - Die frühere OSM-Pipeline (echte Strecke Tokyo–Akihabara) wurde im Dez. 2026 entfernt und ist in der
   Git-Historie (bis PR #37) wiederherstellbar.
 - Der E259 (N'EX) samt Generator `tools/model/e259/` wurde am 18.12.2026 auf Wunsch des Nutzers entfernt;
@@ -88,6 +88,8 @@ Markierung „(prüfen)“ = abgeleitet oder unsicher → mit Quellen/Fotos veri
   (gemeinsamer Bahnsteig, links) · Gleis 3 Außenring | Gleis 4 Parallellinie Gegenrichtung.
   Die Parallellinie soll später blaue Züge bekommen (Vorbild-Zug noch festzulegen); Name vorläufig 浜手線 (PLACEHOLDER).
 - JY01 千代橋 (Chiyobashi), JY02 花見坂 (Hanamizaka), JY03 青葉町 (Aobacho).
+- Hinter JY03 schwenkt das 本線-Paar auf 50/54 m rechts aus zum kleinen Bahnhof M01 萩野原 (Haginohara, PLACEHOLDER):
+  zwei Seitenbahnsteige nach Mod-Bildern des Nutzers (Baukasten `src/world/smallStation/`, `RouteData.otherStations`).
 - Weichen und Abstellgleise als kurze Nebengleise (`from`/`to`): Ende an einem anderen Gleis = Weiche,
   sonst Prellbock. Doppelte Weichenverbindung hinter JY01, Abstellgleise der Parallellinie, Mittelgleis
   zwischen den Ringen (JY02–JY03).

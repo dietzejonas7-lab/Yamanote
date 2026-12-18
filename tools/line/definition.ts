@@ -13,7 +13,7 @@
  * double crossover, storage sidings with buffer stops, a centre siding
  * between the loops and a storage siding beside the main line.
  */
-import { ISLAND_WIDTH_M, PLATFORM_LENGTH_M, TRACK_SPACING_M } from './standards.ts';
+import { ISLAND_WIDTH_M, PLATFORM_LENGTH_M, SIDE_WIDTH_M, TRACK_SPACING_M } from './standards.ts';
 import { PLATFORM_EDGE_OFFSET_M as E } from '../../src/world/trackConstants.ts';
 import type { LineName, StationName, TrackLine } from '../../src/world/routeData.ts';
 
@@ -58,6 +58,18 @@ export interface StationDefinition {
   ours: number;
 }
 
+/** A station of another line beside ours (our train passes it), e.g. on the main-line pair. */
+export interface OtherStationDefinition {
+  id: string;
+  nameJa: string;
+  nameKana: string;
+  nameEn: string;
+  line: TrackLine;
+  kit: 'small';
+  s0: number;
+  platforms: PlatformDefinition[];
+}
+
 export interface LineDefinition {
   id: string;
   line: { nameJa: string; nameEn: string };
@@ -66,6 +78,7 @@ export interface LineDefinition {
   alignment: AlignmentPiece[];
   tracks: TrackDefinition[];
   stations: StationDefinition[];
+  otherStations?: OtherStationDefinition[];
   /** The parallel line, named on the platform signs. */
   parallelLine?: LineName;
   /** Stations beyond the ends of the built line, named on the station signs. */
@@ -85,6 +98,15 @@ const S3 = 2600;
  * where it swings out at the stations, so it passes them straight.
  */
 const MAIN = -5 * D;
+/**
+ * Beyond JY03 the main-line pair swings away to the right (a 300-m sine ramp,
+ * R ≈ 480 m) to a small station of its own, a bit outside the Yamanote line
+ * (the user's wish, 18.12.2026), and stays out there to the end.
+ */
+const MAIN_OUT = MAIN - 30;
+const MAIN_SWING = [2950, 3250] as const;
+/** Platform start of the small main-line station. */
+const S_MAIN = 3350;
 /** The parallel line swings out over this length before and after a station. */
 const RAMP = 150;
 /** The ramp ends this far before the platform starts and begins this far after it ends. */
@@ -134,7 +156,8 @@ export const LINE: LineDefinition = {
     { kind: 'curve', radius: 600, arc: 220, transition: 80 },
     { kind: 'straight', length: 720 },
     { kind: 'curve', radius: -500, arc: 240, transition: 90 },
-    { kind: 'straight', length: 880 },
+    // Beyond JY03 the line runs on to the main-line station (the Yamanote track towards JY04, not built yet).
+    { kind: 'straight', length: 1880 },
   ],
   tracks: [
     // Outer loop: 4 m beside us, 8 m between JY02 and JY03 to make room for the centre siding.
@@ -148,8 +171,8 @@ export const LINE: LineDefinition = {
     { name: '留置線 1 (storage siding)', line: 'parallel', forward: true, from: 760, to: 1110, keys: [{ s: 760, offset: D }, { s: 840, offset: 2 * D }] },
     { name: '留置線 2 (storage siding)', line: 'parallel', forward: true, from: 870, to: 1100, keys: [{ s: 870, offset: 2 * D }, { s: 950, offset: 3 * D }] },
     // PLACEHOLDER(main-line): main-line pair without platforms (name and use invented).
-    { name: '本線 (main line, our direction)', line: 'main', forward: true, keys: [{ s: 0, offset: MAIN }] },
-    { name: '本線 (main line, other direction)', line: 'main', forward: false, keys: [{ s: 0, offset: MAIN - D }] },
+    { name: '本線 (main line, our direction)', line: 'main', forward: true, keys: [{ s: MAIN_SWING[0], offset: MAIN }, { s: MAIN_SWING[1], offset: MAIN_OUT }] },
+    { name: '本線 (main line, other direction)', line: 'main', forward: false, keys: [{ s: MAIN_SWING[0], offset: MAIN - D }, { s: MAIN_SWING[1], offset: MAIN_OUT - D }] },
     // Storage siding of the main line between JY01 and JY02 (in the gap left of it), buffer stop at the end.
     { name: '留置線 3 (main-line storage siding)', line: 'main', forward: true, from: 740, to: 1120, keys: [{ s: 740, offset: MAIN }, { s: 820, offset: MAIN + D }] },
     // Centre siding between the loops (JY02–JY03), joined to ours and to the outer loop.
@@ -159,6 +182,23 @@ export const LINE: LineDefinition = {
     { id: 'JY01', nameJa: '千代橋', nameKana: 'ちよばし', nameEn: 'Chiyobashi', s0: S1, track: '2', platforms: pairedIslands(), ours: 0 },
     { id: 'JY02', nameJa: '花見坂', nameKana: 'はなみざか', nameEn: 'Hanamizaka', s0: S2, track: '2', platforms: pairedIslands(), ours: 0 },
     { id: 'JY03', nameJa: '青葉町', nameKana: 'あおばちょう', nameEn: 'Aobacho', s0: S3, track: '2', platforms: pairedIslands(), ours: 0 },
+  ],
+  // PLACEHOLDER(main-station): invented small station on the main-line pair, two side platforms
+  // (相対式 2面2線) with an underpass, in the style of the user's mod pictures (18.12.2026).
+  otherStations: [
+    {
+      id: 'M01',
+      nameJa: '萩野原',
+      nameKana: 'はぎのはら',
+      nameEn: 'Haginohara',
+      line: 'main',
+      kit: 'small',
+      s0: S_MAIN,
+      platforms: [
+        { tracks: '1', left: MAIN_OUT + E + SIDE_WIDTH_M, right: MAIN_OUT + E },
+        { tracks: '2', left: MAIN_OUT - D - E, right: MAIN_OUT - D - E - SIDE_WIDTH_M },
+      ],
+    },
   ],
   // PLACEHOLDER(parallel-line-name): invented name; colour like the blue line beside the Yamanote in Tokyo.
   parallelLine: { nameJa: '浜手線', nameEn: 'Hamate Line', colour: '#00b2e5' },
