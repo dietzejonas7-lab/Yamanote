@@ -324,6 +324,15 @@ Calls und 65–78 k Dreiecke je Bild.
   W A S D / Pfeile, Q E, Umschalt = schnell, Mausrad = vor. Startet dort, wo die Kamera gerade ist; Fahrhebel
   und Tacho sind solange ausgeblendet. Die Strecke wird um die Kamera nachgeladen (`src/world/nearestS.ts`).
   Für Werkzeuge: `?free=<s>,<seitlich>,<Höhe>,<Gier°>,<Neigung°>` (`src/render/freeCamera.ts`, `src/ui/freeCamPad.ts`).
+- **萩野原 außer Sicht (18.12.2026, Wunsch des Nutzers):** Der Bahnhof war von der Yamanote aus zu sehen.
+  Jetzt schwenkt das 本線-Paar gleich nach dem letzten Bogen (s 2230–4330) in einem weiten S (Sinus-Rampe,
+  R ≈ 470 m) auf 1,5 km rechts aus; an JY03 liegt es schon 70–210 m weg. M01 liegt bei s 4430–4660 und
+  verschwindet von unserem Gleis aus im Dunst (bei 1,5 km bleibt 1 % übrig). Die Strecke ist 4900 m lang.
+  Neu im Generator: `parallel` (echte Parallele zu einem anderen Gleis, `parallelOffsets` in
+  `tools/line/sideTracksBuild.ts`), damit das Gegengleis im steilen Teil 4 m Abstand hält; die
+  Abstandsprüfung misst jetzt rechtwinklig zum Gleis. Schwellen auf einem allein schräg laufenden Gleis
+  bekommen Zwischenschwellen (`src/world/sleepers.ts`). Testpose am Bahnsteig:
+  `?free=4475,-1495.5,2.7,0,4`.
 - **Kleiner Bahnhof 萩野原, Teil C (18.12.2026):** Bahnsteigausstattung nach den Mod-Bildern, alles selbst
   gezeichnet, ohne Logos (`src/world/smallStation/platformKit.ts`, `signTextures.ts`). Dazu gehören:
   - 駅名標 unter dem Dach (Kana, Kanji, Romaji, grünes Band mit M01);
@@ -471,7 +480,8 @@ Calls und 65–78 k Dreiecke je Bild.
 - **Yamanote-Innenraum:** alle Wagen haben jetzt einen Fahrgastraum (18.12.2026). Offen, nur auf Wunsch:
   Inhalte der Türbildschirme, Aufkleber (Rollstuhl, SOS), offene Übergangstür wie im Mod
   (offene Punkte `e235-interior`).
-- **Kleiner Bahnhof 萩野原:** fertig (Teile A–C). Rückmeldung des Nutzers abwarten. Später ist er
+- **Kleiner Bahnhof 萩野原:** fertig (Teile A–C), jetzt 1,5 km abseits der Yamanote (s 4430–4660,
+  `?free=4475,-1495.5,2.7,0,4`). Rückmeldung des Nutzers abwarten. Später ist er
   ein Halt für Züge auf den Durchfahrgleisen (Zugauswahl, Verkehr; siehe Ideen).
 - **209-500:** Nutzer: „schon gut aber nicht perfekt“ – Feinschliff nur auf Wunsch.
 

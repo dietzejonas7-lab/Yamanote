@@ -58,6 +58,14 @@ export function sleeperLayout(tracks: readonly SideTrack[], s0: number, s1: numb
       const hi = group[group.length - 1]!.o;
       const straightest = group.reduce((a, b) => (Math.abs(b.slope) < Math.abs(a.slope) ? b : a));
       out.push({ s, offset: (lo + hi) / 2, length: hi - lo + SLEEPER_LENGTH_M, slope: straightest.slope });
+      // A lone track swinging out steeply runs further than our s: sleepers in between.
+      const steps = group.length === 1 ? Math.round(Math.hypot(1, straightest.slope)) : 1;
+      const t = near.find((n) => offsetAt(n, s) === lo);
+      for (let k = 1; t && k < steps; k++) {
+        const sk = s + (k * SLEEPER_SPACING_M) / steps;
+        const o = offsetAt(t, sk);
+        if (o !== undefined) out.push({ s: sk, offset: o, length: SLEEPER_LENGTH_M, slope: slopeAt(t, sk) });
+      }
       first = i;
     }
   }

@@ -23,4 +23,11 @@ describe('sleepers', () => {
     expect(far.every((p) => p.length === SLEEPER_LENGTH_M)).toBe(true);
     expect(far[1]!.slope).toBeCloseTo(0.1, 6);
   });
+  it('lays sleepers in between on a lone track that swings out steeply', () => {
+    // 100 m of a track 50 m away whose offset changes by 1.5 m per metre of our s.
+    const steep: SideTrack = { name: 's', line: 'main', forward: true, s0: 0, offsets: Array.from({ length: 101 }, (_, i) => -50 - 1.5 * i) };
+    const flat: SideTrack = { ...steep, offsets: steep.offsets.map(() => -50) };
+    const count = (t: SideTrack) => sleeperLayout([t], 10, 90).filter((p) => p.offset < -10).length;
+    expect(count(steep)).toBe(2 * count(flat));
+  });
 });
