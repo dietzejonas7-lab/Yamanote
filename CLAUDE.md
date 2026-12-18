@@ -69,6 +69,8 @@ Keine fremden Assets (Modelle, Texturen, Sounds, Logos) aus dem Netz ohne klare 
   Git-Historie (bis PR #37) wiederherstellbar.
 - Der E259 (N'EX) samt Generator `tools/model/e259/` wurde am 18.12.2026 auf Wunsch des Nutzers entfernt;
   wiederherstellbar aus der Git-Historie (bis PR #54).
+- Auf 留置線 3 steht ein 209系500番台 (Musashino-Linie, 8 Wagen) nach Mod-Bildern des Nutzers mit echten Maßen;
+  Generator `tools/model/s209/`, Maße `docs/S209_DIMENSIONS.md`.
 
 ## Bekannte Fakten (Stand Dez. 2026)
 

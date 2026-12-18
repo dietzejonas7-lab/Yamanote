@@ -44,7 +44,13 @@ export type MaterialName =
   | 'pole'
   | 'rack'
   | 'strap'
-  | 'pink';
+  | 'pink'
+  | 's209Orange'
+  | 's209Maroon'
+  | 's209White'
+  | 's209Bogie'
+  | 's209Under'
+  | 's209Step';
 
 function standard(name: string, color: number, roughness: number, metalness = 0): MeshStandardMaterial {
   return new MeshStandardMaterial({ name, color, roughness, metalness });
@@ -118,5 +124,13 @@ export function createMaterials(): Record<MaterialName, MeshStandardMaterial> {
     rack: standard('rack', 0x9a9fa4, 0.5, 0.2),
     strap: standard('strap', 0x868b90, 0.6),
     pink: standard('pink', 0xe0559a, 0.8),
+    // PLACEHOLDER(s209-livery): 209-500 (Musashino Line) colours after the user's mod screenshots:
+    // orange and maroon stripes, white line and white FRP front, brown bogies, beige-brown underfloor, rust-orange steps.
+    s209Orange: standard('s209Orange', 0xf26a24, 0.45),
+    s209Maroon: standard('s209Maroon', 0x7a2629, 0.5),
+    s209White: standard('s209White', 0xeeefec, 0.35),
+    s209Bogie: standard('s209Bogie', 0x5a4a3e, 0.75),
+    s209Under: standard('s209Under', 0x95806a, 0.8),
+    s209Step: standard('s209Step', 0xb5804f, 0.7),
   };
 }
