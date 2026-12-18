@@ -91,6 +91,22 @@ describe('generated models', () => {
     expect(scene.getObjectByName('masterHandle')).toBeDefined();
   });
 
+  it.each(['e235-kuha.glb', 'e235-kuha234.glb', 'e235-saha.glb', 'e235-moha.glb'])('marks the rooms inside %s, and only them, as interior', async (file) => {
+    const scene = await parseGlb(`public/models/${file}`);
+    const inside = new Box3();
+    const names: string[] = [];
+    scene.traverse((o) => {
+      if (o.userData.interior !== true) return;
+      names.push(o.name);
+      inside.expandByObject(o);
+    });
+    expect(names).toEqual(expect.arrayContaining(['saloonFloor', 'cushion', 'saloonGlass']));
+    for (const outside of ['body', 'roof', 'window', 'glass', 'green', 'black']) expect(names).not.toContain(outside);
+    expect(inside.max.x).toBeLessThan(BODY_WIDTH_M / 2);
+    expect(inside.min.z).toBeGreaterThan(REAR_END_Z);
+    if (file.startsWith('e235-kuha')) expect(names).toEqual(expect.arrayContaining(['cabFloor', 'cabDesk', 'masterHandle']));
+  });
+
   it('round-trips the cab: inside the body of the cab car, floor at the car floor, screens on the desk', async () => {
     const scene = await parseGlb('public/models/e235-cab.glb');
     const zFace = REAR_END_Z + BODY_LENGTH_CAB_CAR_M;

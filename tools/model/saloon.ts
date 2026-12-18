@@ -129,7 +129,7 @@ function gangwayEnd(parts: Parts, z: number, facing: 1 | -1): void {
   const [a0, b0, a1, b1] = GANGWAY_WINDOW;
   const win = rect(a0, F + b0, a1, F + b1);
   parts.add('saloonEnd', planeZ(zLeaf, facing, rect(-g.half, F, g.half, top), [win]), 'saloonEnd');
-  parts.add('glass', planeZ(zLeaf - facing * 0.005, facing, win), 'glass');
+  parts.add('glass', planeZ(zLeaf - facing * 0.005, facing, win), 'saloonGlass');
   const sw = SCREEN_21_M;
   const sy = top + 0.06;
   parts.add('interiorDark', boxFromTo(-sw.width / 2 - 0.02, sy - 0.02, z, sw.width / 2 + 0.02, sy + sw.height + 0.02, z + facing * 0.04), 'interiorDark');
@@ -144,11 +144,11 @@ function cabEnd(parts: Parts, z: number): void {
   const BD = BACK_DOOR_HALF_WIDTH_M;
   parts.add('saloonEnd', planeZ(z, -1, section({ half: BD, top: BACK_DOOR_TOP_M }), windows), 'saloonEnd');
   parts.add('saloonEnd', windows.map((w) => revealZ(w, z, z + 0.05)), 'saloonEnd');
-  parts.add('glass', windows.map((w) => planeZ(z + 0.05, -1, w)), 'glass');
+  parts.add('glass', windows.map((w) => planeZ(z + 0.05, -1, w)), 'saloonGlass');
   const doorWindow = rect(-0.18, 2.0, 0.18, 2.7);
   parts.add('stainless', revealZ(rect(-BD, F, BD, BACK_DOOR_TOP_M), z, z + 0.03), 'saloonTrim');
   parts.add('saloonEnd', planeZ(z + 0.03, -1, rect(-BD, F, BD, BACK_DOOR_TOP_M), [doorWindow]), 'saloonEnd');
-  parts.add('glass', planeZ(z + 0.035, -1, doorWindow), 'glass');
+  parts.add('glass', planeZ(z + 0.035, -1, doorWindow), 'saloonGlass');
 }
 
 /**

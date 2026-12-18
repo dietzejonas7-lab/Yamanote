@@ -89,6 +89,7 @@ async function main(): Promise<void> {
   scene.add(furniture);
   const cab = createCab(scene, route.stations);
   const train = createTrainSet(scene);
+  train.setClearWindows(settings.clearWindows);
   let outside = params.outside;
   let rearView = params.rear;
   const rearFrame = emptyCarFrame();
@@ -146,6 +147,7 @@ async function main(): Promise<void> {
     },
     credits: () => credits.open(),
     sound: (on) => audio.setEnabled(on),
+    clearWindows: (clear) => train.setClearWindows(clear),
   });
   const fpsMeter = createFpsMeter();
   const started = waitForStart(byId('start'), params.shot, () => settings.orientation);

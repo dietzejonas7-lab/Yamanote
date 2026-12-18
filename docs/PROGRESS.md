@@ -300,6 +300,11 @@ Calls und 65–78 k Dreiecke je Bild.
   Bildschirminhalte und ohne Fahrer), samt Fahrschalterhebel. Im Spiel leuchten die Führerstands-Meshes
   (`cab…`, `mc…`) wie das Führerstandsmodell mit 35 % ihrer Farbe (`fillCabInCar`, eigene Materialkopien).
   Steuerwagen nah 34 k Dreiecke, 85 Meshes. Fernfassung unverändert (geschlossene Front).
+- **Einstellung „Zugfenster“ (18.12.2026, Wunsch des Nutzers):** Durchsichtig (Standard) oder Dunkel wie vor
+  den Innenräumen. Die Generatoren markieren alles in `parts.inside(…)` (Fahrgastraum, Führerstand, Hebel) mit
+  `userData.interior` (übersteht den .glb-Export, getestet); `src/train/windowLook.ts` blendet diese Meshes aus
+  und macht das Material `window` zum dunklen Glas (wie `glass`), auch zur Laufzeit. Gespeichert in
+  `yamanote.settings.v1` (`clearWindows`). Der Modell-Viewer zeigt die Fenster immer durchsichtig.
 - Phase 3 begonnen, Kanda zuerst (14.12.2026, ohne Fotos des Nutzers): **Gleislayout und alle Bahnsteige.**
   Die Pipeline übernimmt jetzt die Nachbargleise aus OSM (`tools/lib/sideTracks.ts`): alle Gleise auf
   derselben OSM-Ebene wie unser Gleis bis 45 m seitlich, als seitlicher Abstand je Meter s

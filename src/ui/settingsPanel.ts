@@ -11,6 +11,10 @@ const SOUND: [boolean, string][] = [
   [true, 'An'],
   [false, 'Aus'],
 ];
+const WINDOWS: [boolean, string][] = [
+  [true, 'Durchsichtig'],
+  [false, 'Dunkel'],
+];
 
 export interface SettingsActions {
   /** Puts the train back to the start. */
@@ -19,6 +23,8 @@ export interface SettingsActions {
   credits(): void;
   /** Sound switched on or off. */
   sound(on: boolean): void;
+  /** Train windows see-through or closed. */
+  clearWindows(clear: boolean): void;
 }
 
 export function createSettingsPanel(root: HTMLElement, settings: Settings, actions: SettingsActions): void {
@@ -41,6 +47,10 @@ export function createSettingsPanel(root: HTMLElement, settings: Settings, actio
       <span>Ton</span>
       <div class="segmented settings-sound" role="radiogroup"></div>
     </div>
+    <div class="settings-row">
+      <span>Zugfenster</span>
+      <div class="segmented settings-windows" role="radiogroup"></div>
+    </div>
     <p class="settings-status" aria-live="polite"></p>
     <button type="button" class="settings-action settings-restart">Neu starten am ersten Bahnhof</button>
     <button type="button" class="settings-action settings-credits">Credits &amp; Lizenzen</button>
@@ -48,6 +58,7 @@ export function createSettingsPanel(root: HTMLElement, settings: Settings, actio
     <button type="button" class="settings-action settings-close">Schließen</button>`;
   const group = panel.querySelector<HTMLDivElement>('.settings-orientation')!;
   const soundGroup = panel.querySelector<HTMLDivElement>('.settings-sound')!;
+  const windowsGroup = panel.querySelector<HTMLDivElement>('.settings-windows')!;
   const status = panel.querySelector<HTMLParagraphElement>('.settings-status')!;
 
   const radio = (label: string, checked: boolean, onClick: () => void) => {
@@ -66,6 +77,16 @@ export function createSettingsPanel(root: HTMLElement, settings: Settings, actio
     soundGroup.replaceChildren(
       ...SOUND.map(([value, label]) => radio(label, settings.sound === value, () => chooseSound(value))),
     );
+    windowsGroup.replaceChildren(
+      ...WINDOWS.map(([value, label]) => radio(label, settings.clearWindows === value, () => chooseWindows(value))),
+    );
+  };
+
+  const chooseWindows = (clear: boolean) => {
+    settings.clearWindows = clear;
+    saveSettings(settings);
+    actions.clearWindows(clear);
+    render();
   };
 
   const chooseSound = (on: boolean) => {
