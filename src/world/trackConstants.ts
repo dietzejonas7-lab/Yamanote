@@ -1,5 +1,5 @@
 /**
- * Track and viaduct dimensions used by the track generator.
+ * Track dimensions used by the track generator (ground-level track on ballast).
  * y = 0 is the top of rail (Schienenoberkante) of our track.
  */
 
@@ -14,15 +14,16 @@ export const SLEEPER_WIDTH_M = 0.24;
 export const SLEEPER_HEIGHT_M = 0.17;
 export const SLEEPER_SPACING_M = 0.6;
 
-// PLACEHOLDER(viaduct-height): height of the top of rail above street level.
-export const VIADUCT_RAIL_HEIGHT_M = 8;
-// PLACEHOLDER(viaduct-deck): one graybox deck under all tracks of our level, reaching
-// DECK_WIDTH_M / 2 beyond the outer ones (real viaducts: separate structures, unknown).
-export const DECK_WIDTH_M = 4;
-/** Where tracks end or leave, the deck narrows by at most this much per metre of s (no steps). */
-export const DECK_TAPER = 0.5;
-export const DECK_TOP_BELOW_RAIL_M = 0.45;
-export const DECK_THICKNESS_M = 1.0;
+// PLACEHOLDER(ballast-bed): ground-level track on a ballast bed (the user's
+// decision, 18.12.2026: no viaduct). Typical values, not from a source.
+/** Surrounding ground (and the formation under the ballast) below the top of rail. */
+export const GROUND_BELOW_RAIL_M = 0.6;
+/** Top of the ballast between the sleepers below the top of rail. */
+export const BALLAST_TOP_BELOW_RAIL_M = 0.25;
+/** Half width of the flat ballast top: the beds of tracks 4 m apart just meet. */
+export const BALLAST_HALF_WIDTH_M = 2.0;
+/** Ballast shoulder slope, run per metre of fall. */
+export const BALLAST_SLOPE = 1.5;
 
 /** Distance from the track centreline to the centre of each rail head. */
 export const RAIL_CENTRE_OFFSET_M = (GAUGE_M + RAIL_HEAD_WIDTH_M) / 2;

@@ -314,6 +314,11 @@ Calls und 65–78 k Dreiecke je Bild.
   Klimaanlage, Drehgestelle (braun), Stromabnehmer, Kupplungen vom E235. Eine Detailstufe, zusammengefasst
   (2–8 Meshes je Wagen, 17–19 k Dreiecke). Im Spiel `src/world/parkedTrains.ts` (wiederhergestellt), im
   Modell-Viewer „209-500“ (Wagen 1 · 2 · 3).
+- **Strecke ebenerdig (18.12.2026, Entscheidung des Nutzers):** kein Viadukt mehr. Jedes Gleis liegt auf einem
+  eigenen Schotterbett (oben 4 m breit, Böschung 1 : 1,5, Abschluss an Gleisenden), rundum Gras auf
+  Formationshöhe (0,6 m unter SO, prozedurale Textur, Öffnungen über den Treppenschächten). Die Treppen der
+  Inselbahnsteige führen jetzt in Schächte unter dem Boden (Unterführung noch nicht gebaut). Offene Punkte
+  `ballast-bed`, `track-height`.
 - Phase 3 begonnen, Kanda zuerst (14.12.2026, ohne Fotos des Nutzers): **Gleislayout und alle Bahnsteige.**
   Die Pipeline übernimmt jetzt die Nachbargleise aus OSM (`tools/lib/sideTracks.ts`): alle Gleise auf
   derselben OSM-Ebene wie unser Gleis bis 45 m seitlich, als seitlicher Abstand je Meter s

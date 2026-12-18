@@ -1,5 +1,5 @@
 /**
- * The invented line: a piece of a Yamanote-like ring on a viaduct with three
+ * The invented line: a piece of a Yamanote-like ring at ground level with three
  * invented stations. Our track (inner loop) is the reference; the outer loop
  * and a parallel line pair run beside it as offsets.
  *

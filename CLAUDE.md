@@ -6,7 +6,7 @@ Mobiler Führerstand-Simulator eines Yamanote-Zuges (E235, 11 Wagen) für Androi
 (Schalter in den Einstellungen).
 Der Spieler fährt auf einem **erfundenen** Ring „山手線“ (Innenring, 内回り) mit **erfundenen japanischen Bahnhöfen**.
 Entscheidung des Nutzers (Dez. 2026): Bahnhöfe 1:1 nachzubauen ist zu schwer. Strecke, Bahnhöfe und Umgebung
-sollen deshalb aussehen und funktionieren wie bei JR in Tokio (Hochbahn, Inselbahnsteige, Bahnsteigtüren,
+sollen deshalb aussehen und funktionieren wie bei JR in Tokio (Inselbahnsteige, Bahnsteigtüren,
 Schilder, Stadt), aber keinen realen Ort nachbilden. Bahnhofsnamen und Fahrtziele sind erfunden.
 Start: drei Bahnhöfe auf ca. 3 km, später wächst die Strecke zum geschlossenen Ring.
 
@@ -78,7 +78,8 @@ Markierung „(prüfen)“ = abgeleitet oder unsicher → mit Quellen/Fotos veri
 
 ### Strecke & Bahnhöfe (erfunden)
 
-- Hochbahn wie in Tokio. Gleise in Fahrtrichtung links → rechts: Parallellinie (gleiche Richtung) | unser Gleis
+- Alle Gleise ebenerdig auf Schotter (Entscheidung des Nutzers, 18.12.2026; vorher Hochbahn auf 8 m).
+  Gleise in Fahrtrichtung links → rechts: Parallellinie (gleiche Richtung) | unser Gleis
   (Innenring) | Außenring | Parallellinie (Gegenrichtung), 4 m Abstand; an Bahnhöfen schwenken sie um die Bahnsteige.
   Rechts außen ein Durchfahrgleispaar 本線 (PLACEHOLDER) für Züge ohne Halt (Wunsch des Nutzers,
   16.12.2026): 20 und 24 m rechts von unserem Gleis, gerade durch, ohne Bahnsteige.
@@ -140,7 +141,7 @@ Markierung „(prüfen)“ = abgeleitet oder unsicher → mit Quellen/Fotos veri
 ```
 src/geo/        ORIGIN (Sonnenstand), Sonnenposition
 src/sim/        Fahrphysik, Fahrplan, Wertung (keine Three.js-Imports!)
-src/world/      Gleis-/Viadukt-/Bahnsteig-Generatoren, Chunks
+src/world/      Gleis-/Schotter-/Bahnsteig-Generatoren, Boden, Chunks
 src/render/     Szene, Licht, Kamera, Materialien
 src/ui/         HUD und Bedienung (HTML/CSS)
 src/train/      Zugmodell laden, LED-Anzeigen, Führerstand
@@ -185,7 +186,7 @@ docs/           PHASE*.md, PROGRESS.md, OPEN_QUESTIONS.md
 3. Phase 3 – Bahnhöfe: japanischer Bahnhofs-Baukasten (Bahnsteigkanten, Blindenleitstreifen, Bahnsteigtüren,
    Dächer, Säulen, Treppen, Schilder mit den erfundenen Namen) für die erfundenen Bahnhöfe.
 4. Phase 4 – Sound: Antrieb, Rollen, Bremse, Türen, Ansagen, Bahnhofsklänge.
-5. Phase 5 – Umgebung: Viadukt, Oberleitung, Parallelverkehr (andere Züge), erfundene Stadt im Tokio-Stil,
+5. Phase 5 – Umgebung: Oberleitung, Parallelverkehr (andere Züge), erfundene Stadt im Tokio-Stil,
    Leuchtreklamen.
 6. Phase 6 – Atmosphäre: Tageszeiten, Regen auf der Scheibe, Fahrgäste, Fahrplan, Wertungen.
 7. Danach weitere Bahnhöfe bis zum geschlossenen Ring.

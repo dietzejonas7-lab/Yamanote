@@ -3,8 +3,8 @@
  * the line definition (tools/line/) and read by the game. World metres:
  * x = east, z = south. Types only – no runtime code, no Three.js.
  *
- * The line and its stations are invented (Japanese commuter line on a
- * viaduct, built to typical JR values); only the train is modelled 1:1.
+ * The line and its stations are invented (Japanese commuter line at ground
+ * level, built to typical JR values); only the train is modelled 1:1.
  */
 
 export interface RouteData {
@@ -24,7 +24,7 @@ export interface RouteData {
   /** Stations of the line in travel order. */
   stations: StationData[];
   platforms: PlatformData[];
-  /** The other tracks on the viaduct beside ours. */
+  /** The other tracks beside ours. */
   sideTracks: SideTrack[];
   /** The parallel line (other trains beside ours), for the platform signs. */
   parallelLine?: LineName;
