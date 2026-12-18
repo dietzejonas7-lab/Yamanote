@@ -457,6 +457,21 @@ Calls und 65–78 k Dreiecke je Bild.
     ansteigt (`FACE.ear*`, `sweep*`, `CANOPY.sillSweep`).
   - Mittelfeld dunkler (`nexPanel`), oben heller Streifen über einem Knick; Wulstkante auf den Wangen;
     Scheinwerfer etwas größer.
+  Achte Fassung (Nutzer: „Die Kuppel oben (gerade die Seitenfenster) sehen jetzt noch weniger aus wie beim
+  Mod als vorher. Und die Scheinwerfer … irgendwie 2d“), verglichen mit der Fassung vor #53, den
+  Mod-Bildern 74/76/78/79/80 und dem Frontfoto bei Sakura:
+  - Kanzel schmaler als der Kasten (`CANOPY.inset`, ≈ 0,24 m je Seite über der Schulter): außen läuft eine
+    weiße Schulter um sie herum, wie auf Foto und Mod. Das Seitenfenster sitzt auf der Flanke als langes
+    Band ab Schulteroberkante (3,42 m) bis vorn an die Ecke, spitz nach hinten; Fensteroberkante höher,
+    Kuppel darüber flacher; Kanzelecken oben im Grundriss stärker gerundet. Das Hochziehen der
+    Fensterunterkante vorn (`sillSweep`) ist weg; die „Ohren“ auf der Front reichen bis 3,22 m hinunter.
+  - Scheinwerfer jetzt echt dreidimensional (`tools/model/e259/headlight.ts`): fünfeckige Vertiefung
+    (6 cm tief) mit schrägen dunklen Wänden (Kanten scharf, oben und außen breiter), Rückwand schwarz;
+    zwei runde Lampen (unten größer, wie in der Mod) mit Ring, hellem Reflektor und Birne; darunter ein Keil
+    aus roten LED-Punkten (10/8/6/3 je Reihe). Die Front hat dafür ein passendes Loch.
+  - Die Birnen sind das Material `lamp` (leuchtet am führenden Ende), die LED-Punkte `tailLamp`
+    (Schlusslicht). Der abgestellte N'EX zeigt seine Schlusslichter an beiden Enden (PLACEHOLDER).
+  - Gemeinsamer Baustein `tools/model/e259/mesh.ts` (Streifen, Fächer, Spiegeln) für Schürze und Scheinwerfer.
   Innenraum: Der Nutzer schickt eigene Bilder; bis dahin unverändert.
 
 ## Ideen für später (Nutzer, 16.12.2026 – nur gemerkt, noch nicht umsetzen)

@@ -117,7 +117,7 @@ export function sideText(parts: Parts, s: BodySection, text: Text, zc: number, y
 
 /** Text on the face from x0 (left seen from the front), baseline y. */
 export function faceText(parts: Parts, text: Text, x0: number, y: number, zOf: FaceZ, material: MaterialName, layer: 1 | 2): void {
-  for (const p of text.polys) facePolygon(parts, material, p.map(([u, v]): Pt => [x0 + u, y + v]), zOf, layer, undefined, 2, 0.06);
+  for (const p of text.polys) facePolygon(parts, material, p.map(([u, v]): Pt => [x0 + u, y + v]), zOf, layer, 2, 0.06);
 }
 
 /** Front: "SERIES E259" on the centre panel, "JR" and the set number (e.g. Ne001) low on its right. */

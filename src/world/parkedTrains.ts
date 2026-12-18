@@ -11,6 +11,7 @@ import {
   E259_MIDDLE_CAR_LENGTH_M,
 } from '../sim/e259.ts';
 import { E259_MODELS } from '../train/e259Models.ts';
+import { lightEnd } from '../train/ledDisplay.ts';
 import { loadModel } from '../train/trainModel.ts';
 import type { RouteData } from './routeData.ts';
 import { sideTrackEnd, sideTrackPath } from './sideTracks.ts';
@@ -79,6 +80,9 @@ export function createParkedTrains(route: RouteData, path: TrackPath): ParkedTra
       placeCar(sidingPath, car, obj.matrix);
       obj.matrixWorldNeedsUpdate = true;
       enableShadows(obj);
+      // The set waits with its tail lamps on at both ends (only the cab cars have any).
+      // PLACEHOLDER(e259-parked-lamps): typical for powered sets on sidings, not checked.
+      lightEnd([obj], 'tail');
       group.add(obj);
     }
   })().catch((e: unknown) => console.error('parked trains:', e));

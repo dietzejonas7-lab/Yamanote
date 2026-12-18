@@ -8,10 +8,11 @@
  * wedge under the body.
  * PLACEHOLDER(e259-front): heights measured on the photos (≈).
  */
-import { BufferGeometry, Float32BufferAttribute } from 'three';
+import type { BufferGeometry } from 'three';
 import type { MaterialName } from '../materials.ts';
 import type { Parts } from '../parts.ts';
 import { FACE, smoothstep } from './face.ts';
+import { MeshBuilder, type P3 } from './mesh.ts';
 
 export const SKIRT = {
   /** Heights at the front: lip bottom, band bottom, band top (= pod bottom), pod top; the body bottom over it. */
@@ -32,7 +33,6 @@ export const SKIRT = {
   frontRise: 0.5,
 };
 
-type P3 = [number, number, number];
 /** A point on the skirt's plan line: position, outward normal, arc from where the corner starts, how far the edges have risen (t). */
 interface PlanPt {
   x: number;
@@ -96,31 +96,13 @@ function outer(p: PlanPt, y: number, arc: number, extra = 0): P3 {
   return [p.x + p.nx * lean, y, p.z + p.nz * lean];
 }
 
-/** Quads between rows a[i] and b[i], each wound so that its normal points along hint(i). */
-function strip(pos: number[], index: number[], a: P3[], b: P3[], hint: (i: number) => P3): void {
-  const base = pos.length / 3;
-  for (const p of [...a, ...b]) pos.push(...p);
-  const n = a.length;
-  for (let i = 0; i + 1 < n; i++) {
-    const [p0, p1, q0] = [a[i]!, a[i + 1]!, b[i]!];
-    const e1 = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]];
-    const e2 = [q0[0] - p0[0], q0[1] - p0[1], q0[2] - p0[2]];
-    const c = [e1[1]! * e2[2]! - e1[2]! * e2[1]!, e1[2]! * e2[0]! - e1[0]! * e2[2]!, e1[0]! * e2[1]! - e1[1]! * e2[0]!];
-    const h = hint(i);
-    const [i0, i1, j0, j1] = [base + i, base + i + 1, base + n + i, base + n + i + 1];
-    if (c[0]! * h[0] + c[1]! * h[1] + c[2]! * h[2] >= 0) index.push(i0, i1, j1, i0, j1, j0);
-    else index.push(i0, j1, i1, i0, j0, j1);
-  }
-}
-
 /**
  * One layer of the skirt on both sides: between the edges that start at
  * y0 and y1 at the front, from x = ±xFrom outwards, `depth` deep. With
  * `cap` the inner end (x = ±xFrom) is closed.
  */
 function skirtLayer(zFront: number, w: number, plan: Plan, y0: number, y1: number, xFrom: number, depth: number, cap: boolean, extra = 0): BufferGeometry {
-  const pos: number[] = [];
-  const index: number[] = [];
+  const m = new MeshBuilder();
   const arc = (plan.r * Math.PI) / 2;
   const total = runOut(plan);
   for (const sign of [1, -1] as const) {
@@ -129,19 +111,15 @@ function skirtLayer(zFront: number, w: number, plan: Plan, y0: number, y1: numbe
     const hi = line.map((p) => outer(p, edge(y1, p.t, total), arc, extra));
     const back = (row: P3[]) => row.map((q, i): P3 => [q[0] - line[i]!.nx * depth, q[1], q[2] - line[i]!.nz * depth]);
     const normal = (i: number): P3 => [line[i]!.nx + line[i + 1]!.nx, 0, line[i]!.nz + line[i + 1]!.nz];
-    strip(pos, index, lo, hi, normal);
-    strip(pos, index, hi, back(hi), () => [0, 1, 0]);
-    strip(pos, index, lo, back(lo), () => [0, -1, 0]);
+    m.strip(lo, hi, normal);
+    m.strip(hi, back(hi), () => [0, 1, 0]);
+    m.strip(lo, back(lo), () => [0, -1, 0]);
     if (cap) {
       const [l, h] = [lo[0]!, hi[0]!];
-      strip(pos, index, [l, h], back([l, h]), () => [-sign, 0, 0]);
+      m.strip([l, h], back([l, h]), () => [-sign, 0, 0]);
     }
   }
-  const g = new BufferGeometry();
-  g.setAttribute('position', new Float32BufferAttribute(pos, 3));
-  g.setIndex(index);
-  g.computeVertexNormals();
-  return g;
+  return m.geometry();
 }
 
 /** The skirt under a face whose foremost line lies at zFront; w = body half-width. */
