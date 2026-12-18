@@ -305,6 +305,15 @@ Calls und 65–78 k Dreiecke je Bild.
   `userData.interior` (übersteht den .glb-Export, getestet); `src/train/windowLook.ts` blendet diese Meshes aus
   und macht das Material `window` zum dunklen Glas (wie `glass`), auch zur Laufzeit. Gespeichert in
   `yamanote.settings.v1` (`clearWindows`). Der Modell-Viewer zeigt die Fenster immer durchsichtig.
+- **209系500番台 (Musashino-Linie) auf 留置線 3 (18.12.2026, Wunsch des Nutzers):** 8 Wagen (クハ209 · モハ209 ·
+  モハ208 · サハ209 · サハ209 · モハ209 · モハ208 · クハ208) nach den Mod-Bildern des Nutzers mit den echten Maßen aus
+  ja.wikipedia (20 m, Kasten 19,5 m, 2,95 m breit, Dach 3,67 m, Fußboden 1,18 m, Drehzapfen 13,8 m), siehe
+  `docs/S209_DIMENSIONS.md`. Generator `tools/model/s209/` (`npm run model` → `public/models/s209-*.glb`, vier Modelle,
+  Wagen 8 = Wagen 1 gedreht). Streifen sind Teil der Wand (keine Auflagen, kein Flimmern); weiße FRP-Front mit
+  geneigter Stirn, Fensterfeld, Lampen in Vertiefungen, Schürze mit Spitze. Kein Innenraum, dunkle Scheiben.
+  Klimaanlage, Drehgestelle (braun), Stromabnehmer, Kupplungen vom E235. Eine Detailstufe, zusammengefasst
+  (2–8 Meshes je Wagen, 17–19 k Dreiecke). Im Spiel `src/world/parkedTrains.ts` (wiederhergestellt), im
+  Modell-Viewer „209-500“ (Wagen 1 · 2 · 3).
 - Phase 3 begonnen, Kanda zuerst (14.12.2026, ohne Fotos des Nutzers): **Gleislayout und alle Bahnsteige.**
   Die Pipeline übernimmt jetzt die Nachbargleise aus OSM (`tools/lib/sideTracks.ts`): alle Gleise auf
   derselben OSM-Ebene wie unser Gleis bis 45 m seitlich, als seitlicher Abstand je Meter s
@@ -419,7 +428,8 @@ Calls und 65–78 k Dreiecke je Bild.
 - **Yamanote-Innenraum:** alle Wagen haben jetzt einen Fahrgastraum (18.12.2026). Offen, nur auf Wunsch:
   Inhalte der Türbildschirme, Aufkleber (Rollstuhl, SOS), offene Übergangstür wie im Mod
   (offene Punkte `e235-interior`).
-- **Danach neues Zugmodell:** Der Nutzer sucht ein neues Vorbild/Modell (statt des N'EX).
+- **209-500:** Rückmeldung des Nutzers abwarten (Front, Seite). Danach Detailbilder eines kleineren Bahnhofs
+  (außerhalb der Yamanote-Hauptbahnhöfe), die der Nutzer schickt.
 
 - **Blaue Züge der Parallellinie:** Vorbild klären (Nutzer meint die blauen Züge wie in Kanda, also
   Keihin-Tōhoku, E233-1000) – als realer Zug nach denselben Regeln wie der E235 (Maße aus Quellen).
