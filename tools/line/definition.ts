@@ -36,6 +36,12 @@ export interface TrackDefinition {
   from?: number;
   to?: number;
   keys: TrackKey[];
+  /**
+   * Instead of keys: a true parallel to another (whole) track at this distance
+   * (positive = left), so the spacing holds where that track swings out
+   * steeply. Exact where our track is straight or the other runs beside ours.
+   */
+  parallel?: { to: string; distance: number };
 }
 
 export interface PlatformDefinition {
@@ -99,14 +105,16 @@ const S3 = 2600;
  */
 const MAIN = -5 * D;
 /**
- * Beyond JY03 the main-line pair swings away to the right (a 300-m sine ramp,
- * R ≈ 480 m) to a small station of its own, a bit outside the Yamanote line
- * (the user's wish, 18.12.2026), and stays out there to the end.
+ * After the last curve the main-line pair swings away to the right in a wide
+ * S (a 2.1-km sine ramp, R ≥ 470 m; past JY03 at 70–210 m) to a small station
+ * of its own 1.5 km beside our line: out of sight from the Yamanote line in
+ * the haze (the user's wish, 18.12.2026). It stays out there to the end.
  */
-const MAIN_OUT = MAIN - 30;
-const MAIN_SWING = [2950, 3250] as const;
-/** Platform start of the small main-line station. */
-const S_MAIN = 3350;
+const MAIN_OUT = MAIN - 1480;
+const MAIN_SWING = [2230, 4330] as const;
+const MAIN_NAME = '本線 (main line, our direction)';
+/** Platform start of the main-line station. */
+const S_MAIN = 4430;
 /** The parallel line swings out over this length before and after a station. */
 const RAMP = 150;
 /** The ramp ends this far before the platform starts and begins this far after it ends. */
@@ -156,8 +164,8 @@ export const LINE: LineDefinition = {
     { kind: 'curve', radius: 600, arc: 220, transition: 80 },
     { kind: 'straight', length: 720 },
     { kind: 'curve', radius: -500, arc: 240, transition: 90 },
-    // Beyond JY03 the line runs on to the main-line station (the Yamanote track towards JY04, not built yet).
-    { kind: 'straight', length: 1880 },
+    // Beyond JY03 the line runs on (the Yamanote track towards JY04, not built yet), as far as the main-line station.
+    { kind: 'straight', length: 2680 },
   ],
   tracks: [
     // Outer loop: 4 m beside us, 8 m between JY02 and JY03 to make room for the centre siding.
@@ -171,8 +179,9 @@ export const LINE: LineDefinition = {
     { name: '留置線 1 (storage siding)', line: 'parallel', forward: true, from: 760, to: 1110, keys: [{ s: 760, offset: D }, { s: 840, offset: 2 * D }] },
     { name: '留置線 2 (storage siding)', line: 'parallel', forward: true, from: 870, to: 1100, keys: [{ s: 870, offset: 2 * D }, { s: 950, offset: 3 * D }] },
     // PLACEHOLDER(main-line): main-line pair without platforms (name and use invented).
-    { name: '本線 (main line, our direction)', line: 'main', forward: true, keys: [{ s: MAIN_SWING[0], offset: MAIN }, { s: MAIN_SWING[1], offset: MAIN_OUT }] },
-    { name: '本線 (main line, other direction)', line: 'main', forward: false, keys: [{ s: MAIN_SWING[0], offset: MAIN - D }, { s: MAIN_SWING[1], offset: MAIN_OUT - D }] },
+    { name: MAIN_NAME, line: 'main', forward: true, keys: [{ s: MAIN_SWING[0], offset: MAIN }, { s: MAIN_SWING[1], offset: MAIN_OUT }] },
+    // A true parallel, so the pair stays 4 m apart in the steep part of the swing.
+    { name: '本線 (main line, other direction)', line: 'main', forward: false, keys: [], parallel: { to: MAIN_NAME, distance: -D } },
     // Storage siding of the main line between JY01 and JY02 (in the gap left of it), buffer stop at the end.
     { name: '留置線 3 (main-line storage siding)', line: 'main', forward: true, from: 740, to: 1120, keys: [{ s: 740, offset: MAIN }, { s: 820, offset: MAIN + D }] },
     // Centre siding between the loops (JY02–JY03), joined to ours and to the outer loop.

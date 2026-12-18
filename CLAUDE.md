@@ -82,14 +82,18 @@ Markierung „(prüfen)“ = abgeleitet oder unsicher → mit Quellen/Fotos veri
   Gleise in Fahrtrichtung links → rechts: Parallellinie (gleiche Richtung) | unser Gleis
   (Innenring) | Außenring | Parallellinie (Gegenrichtung), 4 m Abstand; an Bahnhöfen schwenken sie um die Bahnsteige.
   Rechts außen ein Durchfahrgleispaar 本線 (PLACEHOLDER) für Züge ohne Halt (Wunsch des Nutzers,
-  16.12.2026): 20 und 24 m rechts von unserem Gleis, gerade durch, ohne Bahnsteige.
+  16.12.2026): 20 und 24 m rechts von unserem Gleis, an JY01–JY03 gerade vorbei, ohne Bahnsteige.
 - Richtungsbetrieb wie Yamanote/Keihin-Tōhoku zwischen Tamachi und Tabata (Wunsch des Nutzers, 16.12.2026):
   An jedem Bahnhof zwei Inselbahnsteige, je einer pro Richtung. Gleis 1 Parallellinie | Gleis 2 unser Gleis
   (gemeinsamer Bahnsteig, links) · Gleis 3 Außenring | Gleis 4 Parallellinie Gegenrichtung.
   Die Parallellinie soll später blaue Züge bekommen (Vorbild-Zug noch festzulegen); Name vorläufig 浜手線 (PLACEHOLDER).
 - JY01 千代橋 (Chiyobashi), JY02 花見坂 (Hanamizaka), JY03 青葉町 (Aobacho).
-- Hinter JY03 schwenkt das 本線-Paar auf 50/54 m rechts aus zum kleinen Bahnhof M01 萩野原 (Haginohara, PLACEHOLDER):
-  zwei Seitenbahnsteige nach Mod-Bildern des Nutzers (Baukasten `src/world/smallStation/`, `RouteData.otherStations`).
+- Nach dem letzten Bogen (ab s 2230, an JY03 schon 70–210 m entfernt) schwenkt das 本線-Paar in einem weiten S
+  auf 1,5 km rechts aus zum kleinen Bahnhof M01 萩野原 (Haginohara, PLACEHOLDER, s 4430–4660). Er soll von der
+  Yamanote aus nicht zu sehen sein (Wunsch des Nutzers, 18.12.2026); der Dunst verdeckt ihn. Zwei Seitenbahnsteige
+  nach Mod-Bildern des Nutzers (Baukasten `src/world/smallStation/`, `RouteData.otherStations`).
+  Das Gegengleis ist eine echte Parallele (`parallel` in der Streckenbeschreibung), damit der Abstand auch im
+  steilen Teil des Schwenks 4 m bleibt.
 - Weichen und Abstellgleise als kurze Nebengleise (`from`/`to`): Ende an einem anderen Gleis = Weiche,
   sonst Prellbock. Doppelte Weichenverbindung hinter JY01, Abstellgleise der Parallellinie, Mittelgleis
   zwischen den Ringen (JY02–JY03).

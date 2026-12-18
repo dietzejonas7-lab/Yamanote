@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildLine } from './build.ts';
-import { offsetFromKeys } from './sideTracksBuild.ts';
+import { offsetFromKeys, parallelOffsets } from './sideTracksBuild.ts';
 import { LINE } from './definition.ts';
 
 describe('line builder', () => {
@@ -46,6 +46,28 @@ describe('line builder', () => {
     expect(offsetFromKeys(keys, 300)).toBe(-11);
     // no kink at the ends of the ramp
     expect(offsetFromKeys(keys, 101) - offsetFromKeys(keys, 100)).toBeLessThan(1e-4);
+  });
+
+  it('keeps a true parallel at its distance across a steep swing', () => {
+    const keys = [
+      { s: 100, offset: 0 },
+      { s: 600, offset: -300 },
+    ];
+    const base = Array.from({ length: 701 }, (_, s) => offsetFromKeys(keys, s));
+    const par = parallelOffsets(base, -4);
+    for (let s = 50; s <= 650; s += 25) {
+      let d = Infinity;
+      for (let k = 0; k <= 700; k++) d = Math.min(d, Math.hypot(k - s, par[k]! - base[s]!));
+      expect(d).toBeGreaterThan(3.95);
+      expect(d).toBeLessThan(4.05);
+    }
+    expect(par[0]).toBe(-4);
+    expect(par[700]).toBe(-304);
+  });
+
+  it('puts the main-line station out of sight of our line', () => {
+    const { route } = buildLine(LINE);
+    for (const p of route.otherStations.flatMap((st) => st.platforms)) expect(Math.min(Math.abs(p.left), Math.abs(p.right))).toBeGreaterThan(1400);
   });
 
   it('refuses a definition with tracks too close together', () => {

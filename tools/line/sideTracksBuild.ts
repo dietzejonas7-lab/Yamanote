@@ -30,6 +30,28 @@ export function offsetFromKeys(keys: readonly TrackKey[], s: number): number {
   return keys[keys.length - 1]!.offset;
 }
 
+/**
+ * Offsets of a true parallel at `distance` (positive = left) to a track given
+ * by its offsets from s0 = 0, treating (s, offset) as a plane: each point
+ * moves along the track's normal, then the result is sampled at every metre.
+ */
+export function parallelOffsets(base: readonly number[], distance: number): number[] {
+  const n = base.length;
+  const pts = base.map((o, i) => {
+    const m = (base[Math.min(n - 1, i + 1)]! - base[Math.max(0, i - 1)]!) / (Math.min(n - 1, i + 1) - Math.max(0, i - 1));
+    const k = 1 / Math.hypot(1, m);
+    return [i - distance * m * k, o + distance * k] as const;
+  });
+  let j = 0;
+  return base.map((_, i) => {
+    while (j < n - 2 && pts[j + 1]![0] < i) j++;
+    const [s0, o0] = pts[j]!;
+    const [s1, o1] = pts[j + 1]!;
+    const t = Math.min(1, Math.max(0, (i - s0) / (s1 - s0)));
+    return round3(o0 + (o1 - o0) * t);
+  });
+}
+
 function slope(t: SideTrack | undefined, s: number): number {
   if (!t) return 0;
   const a = Math.max(t.s0, s - 1);
@@ -47,8 +69,14 @@ export function buildSideTracks(def: LineDefinition, length: number, errors: str
       line: t.line,
       forward: t.forward,
       s0: from,
-      offsets: Array.from({ length: to - from + 1 }, (_, i) => round3(offsetFromKeys(t.keys, from + i))),
+      offsets: t.parallel ? [] : Array.from({ length: to - from + 1 }, (_, i) => round3(offsetFromKeys(t.keys, from + i))),
     };
+  });
+  def.tracks.forEach((t, k) => {
+    if (!t.parallel) return;
+    const base = tracks.find((b) => b.name === t.parallel!.to);
+    if (!base || base.s0 !== 0 || base.offsets.length !== last + 1) errors.push(`${t.name}: no whole track ${t.parallel.to} to run parallel to`);
+    else tracks[k]!.offsets = parallelOffsets(base.offsets, t.parallel.distance);
   });
 
   // Swing radius relative to ours: partial tracks (switches, sidings) may be tighter.
@@ -86,7 +114,9 @@ export function buildSideTracks(def: LineDefinition, length: number, errors: str
     for (let i = 1; i < all.length; i++) {
       const a = all[i - 1]!;
       const b = all[i]!;
-      if (b.o - a.o < TRACK_SPACING_M - 1e-3 && !inSwitch(a.t, s) && !inSwitch(b.t, s)) {
+      // Spacing square to the tracks: a steep swing brings them closer than their offsets differ.
+      const m = Math.max(Math.abs(slope(a.t, s)), Math.abs(slope(b.t, s)));
+      if ((b.o - a.o) / Math.hypot(1, m) < TRACK_SPACING_M - 0.02 && !inSwitch(a.t, s) && !inSwitch(b.t, s)) {
         errors.push(`tracks closer than ${TRACK_SPACING_M} m at s=${s}`);
         s = last + 1;
         break;
