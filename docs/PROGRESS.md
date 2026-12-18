@@ -324,6 +324,19 @@ Calls und 65–78 k Dreiecke je Bild.
   W A S D / Pfeile, Q E, Umschalt = schnell, Mausrad = vor. Startet dort, wo die Kamera gerade ist; Fahrhebel
   und Tacho sind solange ausgeblendet. Die Strecke wird um die Kamera nachgeladen (`src/world/nearestS.ts`).
   Für Werkzeuge: `?free=<s>,<seitlich>,<Höhe>,<Gier°>,<Neigung°>` (`src/render/freeCamera.ts`, `src/ui/freeCamPad.ts`).
+- **Kleiner Bahnhof 萩野原, Teil C (18.12.2026):** Bahnsteigausstattung nach den Mod-Bildern, alles selbst
+  gezeichnet, ohne Logos (`src/world/smallStation/platformKit.ts`, `signTextures.ts`). Dazu gehören:
+  - 駅名標 unter dem Dach (Kana, Kanji, Romaji, grünes Band mit M01);
+  - Gleisnummern „1“/„2“ an den Stützen;
+  - gelbes 出口-Schild über der Treppe („↑ 階段 / ↑ 改札口 / 出口 Exit / 駅前広場“);
+  - quadratische gelbe Bahnhofsuhr, die die Gerätezeit zeigt und jede Minute neu gezeichnet wird;
+  - Holzbänke am Zaun;
+  - Notrufknöpfe mit Schild „STOP 非常停止ボタン“;
+  - ein Spiegel am Abfahrtsende;
+  - Trichterlautsprecher.
+
+  Kleine Teile werfen keinen Schatten (`userData.noShadow` in `enableShadows`). An der Station sind es
+  125 Draw Calls statt 112 ohne Bahnhof. Maße: `small-station-furniture`.
 - **Kleiner Bahnhof 萩野原, Teil B (18.12.2026):** Unterführung quer unter den Gleisen (Boden 4,1 m unter
   SO, 3 m breit, Leuchten an der Decke), Treppe aus der Mitte jedes Bahnsteigs hinunter (Brüstung,
   Sturz über der Öffnung, Handläufe), gefliester Vorplatz hinter Bahnsteig 1 (7 × 50 m) mit zwei
@@ -458,8 +471,8 @@ Calls und 65–78 k Dreiecke je Bild.
 - **Yamanote-Innenraum:** alle Wagen haben jetzt einen Fahrgastraum (18.12.2026). Offen, nur auf Wunsch:
   Inhalte der Türbildschirme, Aufkleber (Rollstuhl, SOS), offene Übergangstür wie im Mod
   (offene Punkte `e235-interior`).
-- **Kleiner Bahnhof 萩野原:** Teil C (駅名標, Gleisnummern, 出口-Schild, Uhr, Bänke, Notrufknopf,
-  Spiegel, Lautsprecher) nach den Mod-Bildern.
+- **Kleiner Bahnhof 萩野原:** fertig (Teile A–C). Rückmeldung des Nutzers abwarten. Später ist er
+  ein Halt für Züge auf den Durchfahrgleisen (Zugauswahl, Verkehr; siehe Ideen).
 - **209-500:** Nutzer: „schon gut aber nicht perfekt“ – Feinschliff nur auf Wunsch.
 
 - **Blaue Züge der Parallellinie:** Vorbild klären (Nutzer meint die blauen Züge wie in Kanda, also

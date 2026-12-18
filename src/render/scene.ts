@@ -37,7 +37,8 @@ export function enableShadows(root: Object3D, cast = true): void {
     // See-through parts (windows, partitions) let the sun through.
     const material = (o as Mesh).material;
     const clear = !Array.isArray(material) && material.transparent;
-    o.castShadow = cast && !clear;
+    // Small parts marked userData.noShadow (signs, buttons) skip the shadow pass.
+    o.castShadow = cast && !clear && !o.userData.noShadow;
     o.receiveShadow = true;
   });
 }

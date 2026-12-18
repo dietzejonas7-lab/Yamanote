@@ -14,6 +14,7 @@ import { smallPlatforms } from './layout.ts';
 import { createSmallStationMaterials } from './materials.ts';
 import { createPlaza, padRect } from './plaza.ts';
 import { createPlazaFurniture } from './plazaFurniture.ts';
+import { createSmallPlatformKit } from './platformKit.ts';
 import { createUnderpass } from './underpass.ts';
 
 export function createSmallStations(route: RouteData, path: TrackPath): Group {
@@ -31,6 +32,7 @@ export function createSmallStations(route: RouteData, path: TrackPath): Group {
       createUnderpass(path, access, m),
       createPlaza(path, access, m),
       createPlazaFurniture(path, access, st),
+      createSmallPlatformKit(path, platforms, access, st, m),
     );
   }
   return group;
