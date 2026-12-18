@@ -67,6 +67,8 @@ Keine fremden Assets (Modelle, Texturen, Sounds, Logos) aus dem Netz ohne klare 
 - `npm run build-world` → `data/processed/line.json` (Format `src/world/routeData.ts`, Version 5).
 - Die frühere OSM-Pipeline (echte Strecke Tokyo–Akihabara) wurde im Dez. 2026 entfernt und ist in der
   Git-Historie (bis PR #37) wiederherstellbar.
+- Der E259 (N'EX) samt Generator `tools/model/e259/` wurde am 18.12.2026 auf Wunsch des Nutzers entfernt;
+  wiederherstellbar aus der Git-Historie (bis PR #54).
 
 ## Bekannte Fakten (Stand Dez. 2026)
 
@@ -76,7 +78,7 @@ Markierung „(prüfen)“ = abgeleitet oder unsicher → mit Quellen/Fotos veri
 
 - Hochbahn wie in Tokio. Gleise in Fahrtrichtung links → rechts: Parallellinie (gleiche Richtung) | unser Gleis
   (Innenring) | Außenring | Parallellinie (Gegenrichtung), 4 m Abstand; an Bahnhöfen schwenken sie um die Bahnsteige.
-  Rechts außen ein Durchfahrgleispaar 本線 (PLACEHOLDER) für Züge ohne Halt wie den N'EX (Wunsch des Nutzers,
+  Rechts außen ein Durchfahrgleispaar 本線 (PLACEHOLDER) für Züge ohne Halt (Wunsch des Nutzers,
   16.12.2026): 20 und 24 m rechts von unserem Gleis, gerade durch, ohne Bahnsteige.
 - Richtungsbetrieb wie Yamanote/Keihin-Tōhoku zwischen Tamachi und Tabata (Wunsch des Nutzers, 16.12.2026):
   An jedem Bahnhof zwei Inselbahnsteige, je einer pro Richtung. Gleis 1 Parallellinie | Gleis 2 unser Gleis
