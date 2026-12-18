@@ -1,0 +1,65 @@
+.free-pad {
+  position: absolute;
+  right: max(env(safe-area-inset-right), 12px);
+  bottom: max(env(safe-area-inset-bottom), 12px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.free-pad[hidden] {
+  display: none;
+}
+
+.free-climb {
+  display: flex;
+  gap: 10px;
+}
+
+.free-climb-button {
+  width: 52px;
+  height: 52px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.5);
+  color: #fff;
+  font-size: 20px;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+}
+
+.free-climb-button:active {
+  background: rgba(154, 205, 50, 0.55);
+}
+
+.free-stick {
+  position: relative;
+  width: 132px;
+  height: 132px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.4);
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.free-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 56px;
+  height: 56px;
+  margin: -28px 0 0 -28px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.75);
+  pointer-events: none;
+}
+
+/* Cab controls make way in the free view. */
+.driver-hud[data-view='free'] .mc,
+.driver-hud[data-view='free'] .speedo {
+  display: none;
+}

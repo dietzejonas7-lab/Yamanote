@@ -8,6 +8,9 @@
  * - `?flowers`: the rear LED display shows the flower from the start.
  * - `?rear`: the outside view looks at the rear end of the train.
  * - `?doors`: screenshot mode: train and platform doors at the stop stand open.
+ * - `?free` or `?free=<s>,<lateral>,<height>,<yaw°>,<pitch°>`: start with the
+ *   free camera, optionally placed beside the track (lateral to the left,
+ *   height above our rail, yaw turned left of ahead, pitch up).
  */
 export interface AppParams {
   /** Start position along s; undefined = default start (first station). */
@@ -18,6 +21,9 @@ export interface AppParams {
   flowers: boolean;
   rear: boolean;
   doors: boolean;
+  free: boolean;
+  /** Start pose of the free camera: s, lateral, height, yaw°, pitch°. */
+  freePose: [number, number, number, number, number] | undefined;
 }
 
 export function parseParams(search: string): AppParams {
@@ -32,5 +38,12 @@ export function parseParams(search: string): AppParams {
     flowers: q.has('flowers'),
     rear: q.has('rear'),
     doors: q.has('doors'),
+    free: q.has('free'),
+    freePose: pose(q.get('free')),
   };
+}
+
+function pose(raw: string | null): AppParams['freePose'] {
+  const v = (raw ?? '').split(',').map(Number);
+  return v.length === 5 && v.every(Number.isFinite) ? (v as [number, number, number, number, number]) : undefined;
 }

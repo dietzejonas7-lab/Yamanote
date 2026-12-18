@@ -8,7 +8,7 @@ import { createDriveSession, restartDrive, setAutopilot, setLever, stepDrive } f
 import { createFixedStepper } from './sim/fixedStep.ts';
 import { startAutoUpdate } from './ui/autoUpdate.ts';
 import { createCreditsPanel } from './ui/credits.ts';
-import { createDriverHud } from './ui/driverHud.ts';
+import { createDriverHud, type ViewMode } from './ui/driverHud.ts';
 import { createDebugHud, createFpsMeter } from './ui/hud.ts';
 import { waitForStart } from './ui/screenMode.ts';
 import { loadSettings } from './ui/settings.ts';
@@ -16,6 +16,9 @@ import { createSettingsPanel } from './ui/settingsPanel.ts';
 import { createCab } from './train/cab.ts';
 import { createTrainSet } from './train/trainSet.ts';
 import { attachOrbitInput, defaultOrbit, orbitPose } from './render/outsideCamera.ts';
+import { attachFreeKeys, attachFreeLook, emptyFreeMove, freeCamAt, freeLookDir, lookAlong, stepFreeCam } from './render/freeCamera.ts';
+import { createFreeCamPad } from './ui/freeCamPad.ts';
+import { nearestS } from './world/nearestS.ts';
 import { createWiper, stepWiper, wiperAngle } from './sim/wiper.ts';
 import { createRearLed, frontLed, rearLed, sideLed, stepRearLed } from './sim/e235Led.ts';
 import { cabView, emptyCabView, emptyCarFrame, rearEnd } from './world/carBody.ts';
@@ -43,6 +46,8 @@ declare global {
     __yamanoteLed?: HTMLCanvasElement[];
     /** Screenshot mode: the outside camera's orbit (azimuth, pitch, distance), for tools. */
     __yamanoteOrbit?: { azimuth: number; pitch: number; distance: number };
+    /** Screenshot mode: the free camera (x, y, z, yaw, pitch), for tools. */
+    __yamanoteFree?: { x: number; y: number; z: number; yaw: number; pitch: number };
   }
 }
 
@@ -54,6 +59,8 @@ const TELEPORT_M = 100;
  * console stays in view in landscape too.
  */
 const VIEW_PITCH_DOWN = Math.tan((6 * Math.PI) / 180);
+/** Free camera: the shadowed area is centred this far ahead of it (rendering choice). */
+const FREE_SHADOW_AHEAD_M = 20;
 /** Cab view: the shadowed area is centred this far ahead of the eye (rendering choice). */
 const SHADOW_AHEAD_M = 45;
 /** Mixing choice: how far door sounds lean to the platform side. */
@@ -94,17 +101,29 @@ async function main(): Promise<void> {
   const cab = createCab(scene, route.stations);
   const train = createTrainSet(scene);
   train.setClearWindows(settings.clearWindows);
-  let outside = params.outside;
+  let view: ViewMode = params.free ? 'free' : params.outside ? 'outside' : 'cab';
   let rearView = params.rear;
   const rearFrame = emptyCarFrame();
-  const setOutside = (on: boolean) => {
-    outside = on;
-    cab.setVisible(!on);
-    train.setVisible(on);
+  const freeCam = params.freePose ? freeCamAt(path, ...params.freePose) : freeCamAt(path, params.startS ?? stops[0] ?? 0, -6, 3, 150, -10);
+  const freeMove = emptyFreeMove();
+  const pad = createFreeCamPad(byId('hud'), freeMove);
+  const setView = (mode: ViewMode) => {
+    // The free camera starts where the camera is.
+    if (mode === 'free' && view !== 'free') {
+      Object.assign(freeCam, { x: camera.position.x, y: camera.position.y, z: camera.position.z });
+      const d = camera.getWorldDirection(new Vector3());
+      lookAlong(freeCam, d.x, d.y, d.z);
+    }
+    view = mode;
+    cab.setVisible(mode === 'cab');
+    train.setVisible(mode !== 'cab');
+    pad.setVisible(mode === 'free');
   };
-  setOutside(outside);
+  setView(view);
   const orbit = defaultOrbit();
-  attachOrbitInput(renderer.domElement, orbit, () => outside);
+  attachOrbitInput(renderer.domElement, orbit, () => view === 'outside');
+  attachFreeLook(renderer.domElement, freeCam, () => view === 'free');
+  attachFreeKeys(window, freeMove, () => view === 'free');
   const wiper = createWiper();
   const rearLedState = createRearLed();
   rearLedState.flowers = params.flowers;
@@ -139,9 +158,9 @@ async function main(): Promise<void> {
     lever: (n) => setLever(drive, n),
     autopilot: (on) => setAutopilot(drive, on),
     wiper: (on) => (wiper.on = on),
-    outside: setOutside,
+    view: setView,
     rear: (on) => (rearView = on),
-  }, outside, rearView);
+  }, view, rearView);
   const credits = createCreditsPanel(hud, __BUILD_ID__);
   createSettingsPanel(hud, settings, {
     restart() {
@@ -170,8 +189,11 @@ async function main(): Promise<void> {
     last = now;
     const alpha = stepper.advance(frameSeconds);
     const s = sPrev + (sCurr - sPrev) * alpha;
-    chunks.update(s, Math.abs(s - lastS) > TELEPORT_M ? Infinity : 1);
-    lastS = s;
+    // Chunks stream round the train, or round the free camera.
+    if (view === 'free') stepFreeCam(freeCam, freeMove, frameSeconds);
+    const sView = view === 'free' ? nearestS(route, freeCam.x, freeCam.z) : s;
+    chunks.update(sView, Math.abs(sView - lastS) > TELEPORT_M ? Infinity : 1);
+    lastS = sView;
 
     cabView(path, s, eye);
     stepWiper(wiper, frameSeconds);
@@ -195,7 +217,15 @@ async function main(): Promise<void> {
     if (!params.flowers) stepRearLed(rearLedState, drive.train.v);
     // PLACEHOLDER(flower-motifs): the month comes from the device date; only November is drawn.
     train.showLed(frontLed(ledClock), rearLed(rearLedState, ledClock, new Date().getMonth() + 1), sideLed(ledClock));
-    if (outside) {
+    if (view === 'free') {
+      const [dx, dy, dz] = freeLookDir(freeCam);
+      camera.position.set(freeCam.x, freeCam.y, freeCam.z);
+      camera.lookAt(freeCam.x + dx, freeCam.y + dy, freeCam.z + dz);
+      const h = Math.hypot(dx, dz) || 1;
+      camTarget[0] = freeCam.x + (dx / h) * FREE_SHADOW_AHEAD_M;
+      camTarget[1] = freeCam.y;
+      camTarget[2] = freeCam.z + (dz / h) * FREE_SHADOW_AHEAD_M;
+    } else if (view === 'outside') {
       orbitPose(orbit, rearView ? rearEnd(path, s, rearFrame) : eye.body, camPos, camTarget);
       camera.position.set(...camPos);
       camera.lookAt(...camTarget);
@@ -205,7 +235,7 @@ async function main(): Promise<void> {
       const [fx, fy, fz] = eye.body.forward;
       camera.lookAt(eye.x + fx, eye.y + fy - VIEW_PITCH_DOWN, eye.z + fz);
     }
-    if (outside) focus.set(...camTarget);
+    if (view !== 'cab') focus.set(...camTarget);
     else focus.set(eye.x + eye.body.forward[0] * SHADOW_AHEAD_M, eye.y, eye.z + eye.body.forward[2] * SHADOW_AHEAD_M);
     daylight.update(camera.position, focus);
     renderer.render(scene, camera);
@@ -226,6 +256,7 @@ async function main(): Promise<void> {
     if (params.shot && modelsReady && ++framesRendered === 10) {
       window.__yamanoteLed = train.ledCanvases();
       window.__yamanoteOrbit = orbit;
+      window.__yamanoteFree = freeCam;
       window.__yamanoteReady = true;
     }
   });
