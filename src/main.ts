@@ -23,6 +23,7 @@ import { createWiper, stepWiper, wiperAngle } from './sim/wiper.ts';
 import { createRearLed, frontLed, rearLed, sideLed, stepRearLed } from './sim/e235Led.ts';
 import { cabView, emptyCabView, emptyCarFrame, rearEnd } from './world/carBody.ts';
 import { createChunkManager } from './world/chunkManager.ts';
+import { createCity } from './world/city/index.ts';
 import { createGround } from './world/ground.ts';
 import { stairwellOpenings } from './world/platformStairs.ts';
 import { createPlatforms } from './world/platforms.ts';
@@ -91,6 +92,8 @@ async function main(): Promise<void> {
   enableShadows(ground, false);
   scene.add(ground);
   const chunks = createChunkManager(scene, path, route.sideTracks);
+  const city = createCity(route, path);
+  scene.add(city.group);
   const platforms = createPlatforms(route, path, stops);
   enableShadows(platforms.group);
   scene.add(platforms.group);
@@ -153,6 +156,7 @@ async function main(): Promise<void> {
     sCurr = drive.train.s;
   });
   chunks.update(sCurr, Infinity);
+  city.update(sCurr, Infinity);
 
   const audio = createAudioEngine(settings.sound && !params.shot);
   const doorCues = createDoorCueCursor(drive.tracker);
@@ -196,7 +200,9 @@ async function main(): Promise<void> {
     // Chunks stream round the train, or round the free camera.
     if (view === 'free') stepFreeCam(freeCam, freeMove, frameSeconds);
     const sView = view === 'free' ? nearestS(route, freeCam.x, freeCam.z) : s;
-    chunks.update(sView, Math.abs(sView - lastS) > TELEPORT_M ? Infinity : 1);
+    const jumped = Math.abs(sView - lastS) > TELEPORT_M;
+    chunks.update(sView, jumped ? Infinity : 1);
+    city.update(sView, jumped ? Infinity : undefined);
     lastS = sView;
 
     cabView(path, s, eye);

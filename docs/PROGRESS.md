@@ -466,6 +466,30 @@ Calls und 65–78 k Dreiecke je Bild.
   allgemeinen Bausteine `Parts.buildMerged` (zusammengefasste Modelle, unbeleuchteter Innenraum) und
   `new Parts(recolor)` für spätere Züge.
 
+- **Erste Stadt mit Skyline (25.12.2026, Phase 5):** erfundene Stadt im Tokio-Stil beiderseits der Strecke
+  (`src/world/city/`, Einstieg `createCity` in `index.ts`).
+  - **Aufbau:** alles im Rahmen unseres Gleises (s, seitlicher Abstand). In Bögen gehört jedem Punkt
+    das nächstgelegene Stück Strecke (Grenze ≈ Radius), daher keine Überfaltungen.
+  - **Bahngelände** = Bänder ±4,5 m um alle Gleise, mit Zaun, wo Stadt angrenzt. Davor eine 5-m-Straße,
+    dann Blockreihen parallel zur Strecke mit Gassen, breiteren Straßen und Querstraßen. Blöcke werden
+    zu Grundstücken: Haus, アパート, マンション, 雑居ビル, Büro, Laden, Hochhaus, Parkplatz, Park, Feld,
+    Vorplatz.
+  - **Nutzung** nach der Nähe zu Bahnhof und Hochhausviertel (bei JY02 links, JY01 rechts, JY03 links
+    voraus). Um M01 liegt ein Vorort; der Bahnhof selbst bleibt frei.
+  - **Gebäude:** Wände mit Fenstern, Balkonen, Laubengängen und Läden, alles im Shader gezeichnet
+    (`facadeMaterial.ts`, keine Texturen, ein Material). Sattel- und Walmdächer, Attiken mit
+    Treppenhaus, Wassertank und Klimageräten. Hochhäuser mit Sockel, Rücksprung, Lamellenkrone,
+    Flugwarnleuchten und Hubschrauber-Landefläche.
+  - **Boden:** Asphalt mit Mittellinien, Grundstücke 12 cm höher, Parkplätze mit Linien.
+  - **Streaming:** in denselben 250-m-Abschnitten wie das Gleis. Gebaut wird höchstens 4 ms je Bild
+    (`cityChunk.ts` als Generator, Schritte ≤ 3 ms in Node). Je Abschnitt: Gebäude nah (werfen
+    Schatten), Gebäude fern, Boden, Zaun.
+  - **Kosten:** etwa 35 Draw Calls und 300 k Dreiecke mehr. Headless bei s 1200: 356 Draw Calls, 1,2 M
+    Dreiecke.
+  - **Tests** in `city.test.ts`: nichts auf Bahngelände oder an M01, keine Überlappungen, jedes Mal
+    dieselbe Stadt, gültige Geometrie.
+  - **Platzhalter:** `city-plan`, `city-buildings`, `city-ground`, `railway-land`, `railway-fence`.
+
 ## Ideen für später (Nutzer, 16.12.2026 – nur gemerkt, noch nicht umsetzen)
 
 - **Zugauswahl im Hauptmenü:** Man wählt, welchen Zug man fährt (E235 Yamanote, später weitere).
@@ -476,6 +500,14 @@ Calls und 65–78 k Dreiecke je Bild.
   gesteuert durch die Gegend.
 
 ## Als Nächstes
+
+- **Stadt (25.12.2026):** erste Fassung fertig. Rückmeldung des Nutzers abwarten (fps auf dem Handy!).
+  Mögliche nächste Schritte:
+  - Straßenbäume und Grün, Gehwege, Zebrastreifen, Ampeln;
+  - Leuchtreklamen und Dachwerbung an den Bahnhöfen;
+  - Strommasten mit Leitungen;
+  - Bahnhofsgebäude und Verteilerebene;
+  - Detailstufen (LOD) für ferne Gebäude, falls die fps nicht reichen.
 
 - **Yamanote-Innenraum:** alle Wagen haben jetzt einen Fahrgastraum (18.12.2026). Offen, nur auf Wunsch:
   Inhalte der Türbildschirme, Aufkleber (Rollstuhl, SOS), offene Übergangstür wie im Mod
